@@ -15,7 +15,10 @@ a column no program reads."""
 import argparse
 import base64
 import csv
+import fractions
 import datetime as dt
+import math
+from collections import Counter
 import os
 import subprocess
 import sys
@@ -78,12 +81,14 @@ def trace(T, p, lanes, spaces):
     except (TypeError, KeyError, AttributeError):
         v = "held"
     steps, edge = {}, ""
-    for _, name, out in tr:
+    for _, name, out in tr:   # the first step that passes a lane's edge is where the compiled program stops (C53-F9)
         steps[name] = show(out)
-        if isinstance(out, (int, float)) and not isinstance(out, bool):
-            if isinstance(out, float) and not out.is_integer():
+        if isinstance(out, (int, float, fractions.Fraction)) and not isinstance(out, bool) and not edge:
+            if isinstance(out, float) and not math.isfinite(out):
+                edge = "wide"
+            elif out != int(out):
                 edge = "fraction"
-            elif abs(out) > 2147483647 and not edge:
+            elif not -2147483648 <= out <= 2147483647:
                 edge = "wide"
     return {"answer": show(v), "steps": steps, "edge": edge}
 
@@ -115,6 +120,8 @@ def data():
         runs = {}
         for n in nudges:
             lo, hi, st = int(n["lo"]), int(n["hi"]), int(n["step"])
+            if st <= 0 or hi < lo:
+                continue  # check() reports the bad bounds
             col = n["column"]
             for d in range(lo, hi + 1, st):
                 lanes = {c: list(v) for c, v in base.items()}
@@ -124,27 +131,42 @@ def data():
                     lanes[col][0] += d
                 key = n["nudge"] + ":" + str(d)
                 runs[key] = {"lanes": lanes, "progs": {p: trace(T, p, lanes, k == 10) for p in progs}}
-        cast.append({"id": b["id"], "buster": b["buster"], "row": i, "should": b["what the dashboard should do"], "lanes": base, "runs": runs})
+        cast.append({"spaces": k == 10, "id": b["id"], "buster": b["buster"], "row": i, "should": b["what the dashboard should do"], "lanes": base, "runs": runs})
+    shows = {r["word"]: r["shows"] for r in rows("shows.csv")}
     programs = []
     for p, prog in progs.items():
         c_src = to_lang.Writer(prog, B.slug(p), "c").source()
         programs.append({"program": p, "export": B.slug(p), "inputs": prog.inputs, "gives": prog.answer,
                          "kind": [x for x in prog.steps if x["name"] == prog.answer][0]["kind"],
+                         "shows": shows.get([x for x in prog.steps if x["name"] == prog.answer][0]["word"], "number"),
                          "says": T.programs[(p, B.SCOPE)]["says"], "about": T.programs[(p, B.SCOPE)]["about"],
                          "steps": [{"name": r["name"], "word": r["word"], "args": r["args"]} for r in T.steps[(p, B.SCOPE)]],
                          "c": c_src[c_src.index("\nvoid ") + 1:]})
+    with open(os.path.join(BROWSER, "..", "metal", "backends.csv"), encoding="utf-8", newline="") as f:
+        counts = Counter(row["lang"] for row in csv.DictReader(f))
     return {"programs": programs, "cast": cast, "nudges": nudges, "answers": rows("answers.csv"), "edges": rows("edges.csv"), "wasm": wasm,
             "columns": B.COLUMNS + list(B.SCENARIO), "note": NOTE, "epoch": B.lower.EPOCH.isoformat(),
-            "backends": len(list(csv.DictReader(open(os.path.join(BROWSER, "..", "metal", "backends.csv"), encoding="utf-8"))))}
+            "backends": sum(counts.values()), "backends_by_lang": counts}
 
 
 def check(d):
     reads = {i for p in d["programs"] for i in p["inputs"]}
     bad = ["program %r has no lowered C" % p["program"] for p in d["programs"] if "/* " not in p["c"]]
     bad += ["nudge %r names column %r, which no program reads" % (n["nudge"], n["column"]) for n in d["nudges"] if n["column"] not in reads]
+    bad += ["unknown format " + p["shows"] for p in d["programs"] if p["shows"] not in ("number", "month")]
+    expected = {"paid:0"}
+    for n in d["nudges"]:
+        lo, hi, step = (int(n[k]) for k in ("lo", "hi", "step"))
+        if step <= 0 or hi < lo:
+            bad.append("invalid bounds for " + n["nudge"])
+        else:
+            expected.update(n["nudge"] + ":" + str(i) for i in range(lo, hi + 1, step))
+    for c in d["cast"]:
+        for key in sorted(expected - c["runs"].keys()):
+            bad.append("bill %s missing run %s" % (c["id"], key))
     bad += ["program %r gives a step the interpreter never traced" % p["program"] for p in d["programs"]
-            if any(p["gives"] not in r["progs"][p["program"]]["steps"] and r["progs"][p["program"]]["answer"][0] != "held"
-                   for c in d["cast"][:1] for r in c["runs"].values())]
+            if any(p["program"] not in r["progs"] or p["gives"] not in r["progs"][p["program"]]["steps"] and r["progs"][p["program"]]["answer"][0] != "held"
+                   for c in d["cast"] for r in c["runs"].values())]
     return bad
 
 

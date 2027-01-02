@@ -35,6 +35,7 @@ P,accent-token::semantic-layer/ux/app.html,1,Studio's colours pasted per page; t
 P,accent-token::semantic-layer/ux/architecture_app.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/ux/tall_table_app.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::site/index.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::site/house.html,3,"House front page: each of its three looks (paper, night blueprint, 8-bit) sets its own accent, and feel.css reads --accent so the sound and feel controls match the look; moves to tokens.css when that exists"
 P,accent-token::site/record/og_card.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::tools/core-line/map.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/pocket/app/pocket.css,2,"Derpy Pocket is served from its own host (installable phone page, offline shell) so it can't load Studio's tokens.css; its two looks set their own accent. Bake tokens.css in like rows.js once tokens.css exists"

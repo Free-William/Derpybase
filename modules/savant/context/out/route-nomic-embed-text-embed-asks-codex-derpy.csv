@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+cd01,bi,none,none,none,order-disputes 0.577,meaning-router embed nomic-embed-text,proposed
+cd02,studio-suite,none,studio-suite,studio-suite,studio-suite 0.591,meaning-router embed nomic-embed-text,proposed
+cd03,food-safety,food-safety,food-safety,food-safety,food-safety-inspector 0.705,meaning-router embed nomic-embed-text,proposed
+cd04,kitchen,kitchen,kitchen,kitchen,kitchen 0.630,meaning-router embed nomic-embed-text,proposed
+cd05,healthcare,none,population-health,population-health,population-health 0.570,meaning-router embed nomic-embed-text,proposed
+cd06,population-health,none,population-health,population-health,population-health 0.559,meaning-router embed nomic-embed-text,proposed
+cd07,electronic-music,electronic-music,none,electronic-music,electronic-music 0.627,meaning-router embed nomic-embed-text,proposed
+cd08,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn 0.725,meaning-router embed nomic-embed-text,proposed
+cd09,tabletop,ironsworn,none,ironsworn,ironsworn 0.544,meaning-router embed nomic-embed-text,proposed
+cd10,judged-events,none,none,none,judged-events 0.581,meaning-router embed nomic-embed-text,proposed
+cd11,ledger,none,ledger,ledger,ledger 0.634,meaning-router embed nomic-embed-text,proposed
+cd12,library-circulation,none,none,none,library-circulation 0.603,meaning-router embed nomic-embed-text,proposed
+cd13,order-disputes,none,order-disputes,order-disputes,order-disputes 0.588,meaning-router embed nomic-embed-text,proposed
+cd14,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns 0.635,meaning-router embed nomic-embed-text,proposed
+cd15,rain-tank,none,rain-tank,rain-tank,rain-tank 0.680,meaning-router embed nomic-embed-text,proposed
+cd16,solar,none,solar,solar,solar 0.671,meaning-router embed nomic-embed-text,proposed
+cd17,booking,none,booking,booking,booking 0.549,meaning-router embed nomic-embed-text,proposed
+cd18,bike-station,none,bike-station,bike-station,bike-station 0.683,meaning-router embed nomic-embed-text,proposed
+cd19,bike-desk,bike-desk,bike-desk,bike-desk,bike-desk 0.676,meaning-router embed nomic-embed-text,proposed
+cd20,ticketing,none,none,none,parcel-returns 0.567,meaning-router embed nomic-embed-text,proposed
+cd21,service-hours,none,none,none,booking 0.570,meaning-router embed nomic-embed-text,proposed
+cd22,receipt-replay,none,receipt-replay,receipt-replay,receipt-replay 0.667,meaning-router embed nomic-embed-text,proposed
+cd23,receipt-scope,none,receipt-scope,receipt-scope,receipt-scope 0.654,meaning-router embed nomic-embed-text,proposed
+cd24,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts 0.749,meaning-router embed nomic-embed-text,proposed
+cd25,electronic-music,electronic-music,electronic-music,electronic-music,electronic-music 0.586,meaning-router embed nomic-embed-text,proposed
+cd26,bi ledger,bi,bi,bi,bi 0.646,meaning-router embed nomic-embed-text,proposed
+cd27,rain-tank solar,rain-tank,rain-tank,rain-tank,rain-tank 0.718,meaning-router embed nomic-embed-text,proposed
+cd28,food-safety kitchen,kitchen,none,kitchen,food-safety-inspector 0.551,meaning-router embed nomic-embed-text,proposed
+cd29,ironsworn tabletop,ironsworn,ironsworn,ironsworn,ironsworn 0.683,meaning-router embed nomic-embed-text,proposed
+cd30,healthcare population-health,none,population-health,population-health,population-health 0.676,meaning-router embed nomic-embed-text,proposed
+cd31,none,none,receipt-replay,receipt-replay,receipt-replay 0.553,meaning-router embed nomic-embed-text,proposed
+cd32,none,none,none,none,service-hours 0.542,meaning-router embed nomic-embed-text,proposed
+cd33,none,none,none,none,tester-breaks 0.478,meaning-router embed nomic-embed-text,proposed
+cd34,none,none,none,none,judged-events 0.509,meaning-router embed nomic-embed-text,proposed
+cd35,none,none,none,none,tester-breaks 0.519,meaning-router embed nomic-embed-text,proposed
+cd36,none,none,none,none,studio-suite 0.494,meaning-router embed nomic-embed-text,proposed
+cd37,none,none,studio-suite,studio-suite,studio-suite 0.501,meaning-router embed nomic-embed-text,proposed
+cd38,none,none,none,none,bike-desk 0.505,meaning-router embed nomic-embed-text,proposed

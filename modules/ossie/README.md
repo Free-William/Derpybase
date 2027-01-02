@@ -51,4 +51,6 @@ python modules/ossie/mutate.py                                  # deliberate bre
 
 Standard library only. PyYAML is needed for YAML, though JSON always works. jsonschema and sqlglot are needed for the two format checks, and the tests skip them by name when those aren't installed.
 
+**How portable the Heronwood export is, by size:** about three quarters of it (77% of the JSON-serialized `examples/heronwood_claims.yaml` on 2026-12-26; an outside blind read measured 75.6% another way) sits in `nonportable_extensions`. That is where the rows that have no Ossie slot ride: holds, proposals, folder paths, hierarchies and value meanings. A plain Ossie consumer gets the fields, metrics and relationships, and the table above lists what falls back or is blocked. No converter round trip (dbt, MetricFlow) has been run yet.
+
 **Next check, for any box:** re-run Apache's validator on the regenerated Heronwood export (it should now pass with no warning). Then try a converter from `apache/ossie-converters` (dbt first, since that's how we reach MetricFlow) on our export.

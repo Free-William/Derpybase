@@ -48,6 +48,7 @@
   derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
+  derpy update --refresh     reinstall master with data tools and existing timer and PostgreSQL choices
   derpy update --auto on|off let it update itself from GitHub every six hours (asked at install; default off)
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
 
@@ -1030,13 +1031,14 @@ class Home(http.server.BaseHTTPRequestHandler):
         extra = {}
         if root == REPO:
             extra["Content-Security-Policy"] = "sandbox allow-scripts allow-downloads; connect-src 'none'; form-action 'none'"
+        safe_name = re.sub(r'["\\\r\n]', "_", p.name)
         if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
             # Files in the workspace may have come from anywhere: never run them on Home's origin.
             ctype = "text/plain; charset=utf-8"
             extra["Content-Security-Policy"] = "sandbox"
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         return self._send(200, p.read_bytes(), ctype, extra)
 
     def do_HEAD(self):
@@ -1401,8 +1403,8 @@ def restart_home_if_running():
     cfg = load_config()
     if cfg.get("home_pid") and cfg.get("home_token") and _home_running(
             int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]):
-        stop_background()
-        time.sleep(1)
+        if stop_background():
+            return False
         start_background()
         return True
     return False
@@ -1586,10 +1588,10 @@ def record_extra(option):
     save_config(cfg)
 
 
-def update(quiet=False):
+def update(quiet=False, *, refresh=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
-    ref = cfg.get("ref") or "master"
+    ref = "master" if refresh else (cfg.get("ref") or "master")
     if not ref_ok(ref):              # "local copy": a zip or folder install updates from master; never a climb
         ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
@@ -1599,7 +1601,10 @@ def update(quiet=False):
     else:
         cmd = ["sh", str(installer), "--ref", ref, "--yes", "--no-open"]
     extras = cfg.get("extras", [])
-    if "everything" not in extras:
+    if refresh and (not isinstance(cfg.get("work"), str) or not cfg["work"].strip()
+                    or not isinstance(cfg.get("extras"), list)):
+        raise SystemExit("Refresh needs an existing workspace and readable installer choices.")
+    if not refresh and "everything" not in extras:
         cmd.append("-Core" if WINDOWS else "--core")
     if "postgres" in extras:
         cmd += ["-With", "postgres"] if WINDOWS else ["--with", "postgres"]
@@ -1607,10 +1612,27 @@ def update(quiet=False):
         cmd.append("--no-postgres")
     else:
         cmd.append("-NoPostgres")
-    if (PGDATA / "PG_VERSION").exists():
-        pg_stop(note)                   # the binaries are about to be replaced
     kw = {"creationflags": 0x08000000} if quiet and os.name == "nt" else {}   # no console window from the timer
-    return subprocess.call(cmd, **kw)
+    if refresh:
+        # Let the installer read the saved booleans. Ignore stale install-time overrides.
+        env = os.environ.copy()
+        for key in ("DERPY_CORE", "DERPY_WITH", "DERPY_SOURCE", "DERPY_AUTO_UPDATE", "DERPY_WAKE"):
+            env.pop(key, None)
+        env["DERPY_WORK"] = str(cfg.get("work") or WORK)
+        kw["env"] = env
+    # The timer manages Home itself. Never act on a stale PID alone.
+    restart = (not quiet and cfg.get("home_pid") and cfg.get("home_token") and _home_running(
+        int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]))
+    if restart and stop_background():
+        return 1
+    try:
+        if (PGDATA / "PG_VERSION").exists():
+            pg_stop(note)               # the binaries are about to be replaced
+        rc = subprocess.call(cmd, **kw)
+    finally:
+        if restart:
+            home_rc = start_background()
+    return rc or (home_rc if restart else 0)
 
 
 # --------------------------------------------------------------------------------------------- CLI
@@ -1673,20 +1695,57 @@ def start_background(wait=30):
     return 1
 
 
+def _home_pid_gone(pid):
+    if WINDOWS:
+        result = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"],
+                                capture_output=True, creationflags=NO_WINDOW, timeout=2)
+        if result.returncode or not result.stdout.strip():
+            raise OSError("could not check the Home process")
+        # tasklist emits a localized, unquoted message if no processes match.
+        return not any(row.lstrip().startswith(b'"') for row in result.stdout.splitlines())
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    return False
+
+
 def stop_background():
     cfg = load_config()
     pid = cfg.get("home_pid")
     if not pid:
         note("Derpy Home isn't running in the background")
         return 0
+    token = cfg.get("home_token")
     try:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, creationflags=NO_WINDOW)
+        port = int(cfg.get("home_live_port") or cfg.get("home_port") or 8765)
+        pid = int(pid)
+        if pid <= 0:
+            raise ValueError("invalid Home PID")
+        if WINDOWS:
+            result = subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True,
+                                    creationflags=NO_WINDOW, timeout=10)
+            if result.returncode and not _home_pid_gone(pid):
+                raise OSError("taskkill exited with code %d" % result.returncode)
         else:
             import signal
-            os.kill(int(pid), signal.SIGTERM)
-    except (OSError, ProcessLookupError):
-        pass
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        # A signal can return before Home exits. Keep the saved PID on any uncertainty.
+        deadline = time.monotonic() + 5
+        for _ in range(50):
+            if (not token or not _home_running(port, token)) and _home_pid_gone(pid):
+                break
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Home is still running")
+            time.sleep(.1)
+        else:
+            raise TimeoutError("Home is still running")
+    except (OSError, TypeError, ValueError, OverflowError, subprocess.TimeoutExpired) as exc:
+        bad("Could not confirm Derpy Home stopped (%s). Close it and try again." % exc)
+        return 1
     cfg.pop("home_pid", None)
     save_config(cfg)
     ok("Derpy Home stopped")
@@ -1767,7 +1826,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
-    idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+    idle = not updates_on(cfg) and not may_wake and not cfg.get("link_path")
     if schedule_it is None:
         schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
@@ -1776,7 +1835,7 @@ def agents_setup(install=None, schedule_it=None):
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is True),
+            does = [w for w, yes in (("keeps DERPYBase up to date", updates_on(cfg)),
                                      ("wakes the agents you allowed", bool(on)),
                                      ("links your computers", bool(cfg.get("link_path")))) if yes]
             ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
@@ -1797,7 +1856,7 @@ def ensure_timer(cfg):
     when there's something for it to do, take it away when there's nothing."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    busy = cfg.get("auto_update") is True or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    busy = updates_on(cfg) or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
     if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
         save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
         return
@@ -1825,26 +1884,35 @@ def auto_update_cli(argv):
         cfg["auto_update"] = what == "on"
         save_config(cfg)
         ensure_timer(cfg)
-    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is True else "off"))
+    say("  updates by itself: %s" % ("on" if updates_on(cfg) else "off"))
     return 0
 
 
 # ------------------------------------------------------------------------------- staying up to date
 
 def valid_update_ref(ref):
-    return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
-        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
+    return ref_ok(ref)
 def updates_on(cfg):
-    """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
-    says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
-    return cfg.get("auto_update") is True
+    """Whether this copy updates by itself. Both installers write the person's answer as true or false, and only
+    true turns it on. A copy installed before the question existed has no key: it keeps updating as it always did,
+    the same way both installers carry it over on a reinstall (Will 2027-01-01, C110 F05; README "keeps doing what
+    it did"). Anything else (a string, null) is off, and so is a config that isn't a real install's: load_config()
+    gives {} when config.json can't be read, and that must never turn on updates a stored false switched off
+    (Codex on BEAST, PR 265). Every install writes ref, so a config without one is not an older install."""
+    if not isinstance(cfg, dict):
+        return False
+    if "auto_update" in cfg:
+        return cfg["auto_update"] is True
+    return bool(cfg.get("ref"))
 
 
 def ref_ok(ref):
-    """A branch, tag or commit name of this repository, never a path or an option (AG-P0-7a, audit3):
-    codeload.github.com/REPO/tar.gz/REF normalises .. segments, so ../../other/repo/tar.gz/x would fetch another
-    repository, and a leading - reads as an option. install.sh and install.ps1 check the same before anything."""
-    return valid_update_ref(ref) and not ref.endswith(".lock")   # P71's rule plus the .lock git refuses
+    """Shared canonical L1 git ref check via connect.ref_ok -> mirror.ref_ok (CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import connect as link
+    return link.ref_ok(ref)
 
 
 def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
@@ -1907,13 +1975,18 @@ def owner_only(cmd, argv, rows=None, headless=True):
     # Every --from counts, not only the first: the CLIs take the last one (audit3 round 2, Antigravity), and say/ask
     # also take one back out of a swallowed text word ("hello --from will", _unswallow).
     senders = [words[i + 1] for i, w in enumerate(words[:-1]) if w == "--from"]
+    parsed_files = None
     if cmd == "majordomo":             # its own parser decides who is speaking: "owner" when no --from was read
         senders = [majordomo_args(words)[0]]
     if cmd in ("say", "ask"):          # the very parser link_cli uses, so no shape slips between the two (round 3)
-        a, _, seen = say_args(words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words,
-                              read=False)
+        sub_words = words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words
+        a, _, seen, parsed_files = say_args(sub_words, read=False, with_files=True)
         # only what say_args itself read counts: a "--from x" after "--" or eaten by "--to" is text, not a sender
         senders = seen + ([a["sender"]] if a["sender"] else [])
+    if cmd == "publish":
+        pub_opts, _name, pub_senders, pub_files = publish_args(words)
+        senders = pub_senders + ([pub_opts["--from"]] if pub_opts["--from"] else [])
+        parsed_files = pub_files
     for r in rows:
         if r["command"] != cmd or (r["who"] == "headless" and not headless):
             continue
@@ -1938,7 +2011,8 @@ def owner_only(cmd, argv, rows=None, headless=True):
             apps = {x["app"] for x in link.runners(retired=True)}
             hit = not senders or any(not x or x not in apps for x in senders)
         elif kind == "file-outside-work":
-            files = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
+            files = parsed_files if parsed_files is not None else [
+                words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
             hit = any(not _inside(WORK, Path(f).expanduser()) for f in files)
         else:
             raise ValueError("owner-only.csv: unknown match %r" % r["match"])
@@ -2012,8 +2086,25 @@ def self_update():
     new agent rows, fixes and command lines arrive with no one typing."""
     cfg = load_config()
     was = bool(cfg.get("home_pid"))
-    if was:
-        stop_background()
+    if was and WINDOWS:
+        # Closing the console can leave a PID behind. Never kill a possibly
+        # reassigned PID or reopen a Home the user already closed.
+        try:
+            pid = int(cfg["home_pid"])
+            if pid <= 0:
+                raise ValueError("invalid Home PID")
+            port = int(cfg.get("home_live_port") or cfg.get("home_port") or 8765)
+            if not cfg.get("home_token") or not _home_running(port, cfg["home_token"]):
+                if not _home_pid_gone(pid):
+                    raise OSError("saved PID still exists but Home is not answering")
+                cfg.pop("home_pid")
+                save_config(cfg)
+                was = False
+        except (OSError, TypeError, ValueError, OverflowError, subprocess.TimeoutExpired) as exc:
+            bad("Could not confirm Derpy Home state (%s). Close it and try again." % exc)
+            return 1
+    if was and stop_background():
+        return 1
     rc = update(quiet=True)
     if rc != 0:                                       # say why where a person or an agent will look
         blocked = [c["name"] for c in network_checks() if not c["ok"]]
@@ -2058,12 +2149,32 @@ def push_cli(argv):
                          "team-out/Process/handoffs/ instead" % (sender or "?", box or "this computer"))
     if branch and not any(branch.startswith(p) for p in prefixes):
         branch = prefixes[0] + branch.split("/")[-1]
-    if not branch or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch) or ".." in branch:
+    if not branch or not ref_ok(branch):
         raise SystemExit("derpy push --from %s NAME   (pushes HEAD to %sNAME)" % (sender, prefixes[0]))
     rc = subprocess.call(["git", "push", "origin", "HEAD:refs/heads/" + branch])
     if rc == 0:
         ok("pushed to %s" % branch)
     return rc
+
+
+def publish_args(argv):
+    """Shared parser for `derpy publish` and `owner_only` (CG-02): returns (opts, name, senders_seen, files_seen)."""
+    argv = list(argv)
+    opts, name, senders, files = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, "", [], []
+    while argv:
+        w = argv.pop(0)
+        if w in opts and argv:
+            v = argv.pop(0)
+            opts[w] = v
+            if w == "--from":
+                senders.append(v)
+            elif w == "--body-file":
+                files.append(v)
+        elif w == "--pr" and argv:
+            opts["--title"] = argv.pop(0)
+        else:
+            name = w
+    return opts, name, senders, files
 
 
 def publish_cli(argv):
@@ -2072,15 +2183,7 @@ def publish_cli(argv):
     request. Works from any sandbox that can write the workspace; inside a container use /work/.derpy/publish.sh."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    opts, name = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, ""
-    while argv:
-        w = argv.pop(0)
-        if w in opts and argv:
-            opts[w] = argv.pop(0)
-        elif w == "--pr" and argv:
-            opts["--title"] = argv.pop(0)
-        else:
-            name = w
+    opts, name, _, _ = publish_args(argv)
     if not (opts["--from"] and name):
         raise SystemExit("derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F]")
     body = Path(opts["--body-file"]).read_text("utf-8") if opts["--body-file"] else ""
@@ -2229,13 +2332,13 @@ def agents_cli(argv):
     return 0
 
 
-def say_args(argv, read=True):
-    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen). The last --from wins,
-    and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only() calls this
-    same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves --file
-    unread (owner_only only needs the names)."""
+def say_args(argv, read=True, with_files=False):
+    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen[, file paths]). The last
+    --from wins, and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only()
+    calls this same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves
+    --file unread (owner_only only needs the names)."""
     argv = list(argv)
-    a, words, seen, files = {"sender": "", "to": ""}, [], [], []
+    a, words, seen, files, file_paths = {"sender": "", "to": ""}, [], [], [], []
     while argv:
         w = argv.pop(0)
         if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
@@ -2248,12 +2351,14 @@ def say_args(argv, read=True):
                 seen.append(v)
         elif w == "--file" and argv:
             f = argv.pop(0)
+            file_paths.append(f)
             files.append(Path(f).read_text("utf-8").strip() if read else "")
         else:
             words.append(w)
     # A file's text is the message, never flags: only the typed words give back a swallowed --from (audit3
     # round 3b, Antigravity), so reading the file or not can't change who is speaking.
-    return a, [w for w in _unswallow(words, a) + files if w], seen
+    cleaned = [w for w in _unswallow(words, a) + files if w]
+    return (a, cleaned, seen, file_paths) if with_files else (a, cleaned, seen)
 
 
 def _unswallow(words, a):
@@ -2871,8 +2976,14 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
-        if argv and argv[0] == "--auto":
+        if argv and argv[0] == "--auto" and (len(argv) == 1 or argv[1:] in (["on"], ["off"], ["status"])):
             return auto_update_cli(argv[1:])
+        if argv == ["--refresh"]:
+            if under_an_agent() or headless_agent():
+                raise SystemExit("Run derpy update --refresh in your own terminal on the host")
+            return update(refresh=True)
+        if argv and argv != ["--here"]:
+            raise SystemExit("Usage: derpy update [--refresh | --here | --auto on|off]")
         if (under_an_agent() or headless_agent()) and "--here" not in argv:   # a woken agent asks too (round 5)
             return request_update()
         return update()

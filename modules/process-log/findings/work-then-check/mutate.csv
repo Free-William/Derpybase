@@ -1,0 +1,5 @@
+key,value
+suite,python -m unittest -q test_work_then_check.py
+timeout,120
+skips_ok,0
+links,yes

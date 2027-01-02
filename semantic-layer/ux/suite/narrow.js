@@ -227,9 +227,10 @@
 
     /* Per-field coverage & distinct stats (used by both signals and mart_rules) */
     fs.forEach(function (f) {
-      var fn = f.field, covS = 0, covA = 0, valsS = {}, valsA = {};
+      var fn = f.field, covS = 0, covA = 0, eligible = 0, valsS = {}, valsA = {};
       set.forEach(function (r) {
         var w = weightOf(r, hasW), v = r[fn];
+        if (f.kind === 'measure' ? num(v) : isFilled(v)) eligible += w;
         if (isFilled(v)) { covS += w; valsS[String(v)] = (valsS[String(v)] || 0) + w; }
       });
       all.forEach(function (r) {
@@ -239,7 +240,7 @@
       var distinctS = Object.keys(valsS).length, distinctA = Object.keys(valsA).length;
       fieldStats[fn] = {
         field: fn, label: flabel(ds, fn), kind: f.kind,
-        coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
+        filled_keys: eligible, coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
         distinct_in_set: distinctS, distinct_all: distinctA,
         vals_set: valsS, vals_all: valsA,
         constant: distinctS <= 1,
@@ -259,6 +260,9 @@
     }
 
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
+    // Keep coverage for the mart, but every signal (including pairs and levels)
+    // must use only fields with enough contributing keys.
+    fs = fs.filter(function (f) { return fieldStats[f.field].filled_keys >= minKeys; });
     var spanMin = LIM('span', 3);
     var shiftHi = LIM('shift_high', 1.5);
     var shiftLo = LIM('shift_low', 0.67);
@@ -446,8 +450,9 @@
 
   function buildEnc(ds, vizId, sig, prof) {
     var fs = S.fieldsOf(ds);
-    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.filter(function (f) { return f.kind === 'measure'; })[0] || {}).field;
-    var firstDim = (fs.filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && prof.fields[f.field] && !prof.fields[f.field].constant; })[0] || {}).field;
+    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.find(function (f) { return f.kind === 'measure' && S.additive(ds, f.field); }) || fs.find(function (f) { return f.kind === 'measure'; }) || {}).field;
+    var dims = fs.filter(function (f) { return f.kind === 'dim' && prof.fields[f.field] && !prof.fields[f.field].constant; });
+    var firstDim = (dims.find(function (f) { return prof.fields[f.field].distinct_all <= (+S.rule('colour_auto_max') || 12); }) || dims[0] || {}).field;
     var want = {};
     if (sig.signal === 'size') {
       if (firstDim) want.x = firstDim;
@@ -459,8 +464,8 @@
       want.x = sig.field;
       if (firstMeasure) want.y = firstMeasure;
     } else if (sig.signal === 'measure_shift') {
-      want.y = sig.field;
-      if (firstDim) want.x = firstDim;
+      want.x = sig.field;
+      if (firstDim) want.y = firstDim;
     } else if (sig.signal === 'pairs') {
       want.x = sig.field;
       want.y = sig.field2;
@@ -472,13 +477,25 @@
       want.x = sig.field;
       if (firstMeasure) want.size = firstMeasure;
     }
-    var enc = S.fit(ds, vizId, want);
+    var enc = S.fit(ds, vizId, want, {strict:true});
     if (enc) return { viz: vizId, enc: enc };
     /* Fallback to a fitting viz in the same family or bar/table */
     var fam = (R.families || []).filter(function (x) { return x.views.split('|').indexOf(vizId) >= 0; })[0];
     var cands = (fam ? fam.views.split('|') : []).concat(['bar', 'table']);
     for (var i = 0; i < cands.length; i++) {
-      var e2 = S.fit(ds, cands[i], want);
+      var fresh = {};
+      if (cands[i] === 'bar' || cands[i] === 'table') {
+        var field = S.fieldOf(ds, sig.field);
+        fresh.x = field && (field.kind === 'dim' || field.kind === 'time') ? sig.field : firstDim;
+        fresh.y = sig.signal === 'measure_shift' ? sig.field : firstMeasure;
+        if (!fresh.x) delete fresh.x;
+        if (!fresh.y) delete fresh.y;
+      } else {
+        S.slotsOf(S.byId('viz', cands[i])).forEach(function (slot) {
+          if (want[slot.slot]) fresh[slot.slot] = want[slot.slot];
+        });
+      }
+      var e2 = S.fit(ds, cands[i], fresh, {strict:true});
       if (e2) return { viz: cands[i], enc: e2 };
     }
     return { viz: 'table', enc: S.fit(ds, 'table', {}) || {} };
@@ -531,9 +548,13 @@
     var fired = {}; prof.signals.forEach(function (s) { if (s.field) fired[s.field] = s; if (s.field2) fired[s.field2] = s; });
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
     var narrow = {}; (flag.narrow_fields || []).forEach(function (x) { narrow[x] = 1; });
-    var kept = [], dropped = [], restrictedCount = 0;
+    var tables = window.SUITE_SECURITY && SUITE_SECURITY.report && SUITE_SECURITY.report.tables;
+    var hidden = (tables && tables[ds] && tables[ds].hidden) || [];
+    var kept = [], dropped = [], restrictedCount = hidden.length;
 
-    S.fieldsOf(ds).forEach(function (f) {
+    // The rights report includes fields already removed from the catalog.
+    // Skip any still present before applying additional per-field restrictions.
+    S.fieldsOf(ds).filter(function (f) { return hidden.indexOf(f.field) < 0; }).forEach(function (f) {
       var fn = f.field, stF = prof.fields[fn] || { coverage_in_set: 0, distinct_in_set: 0, constant: true, row_id: '' };
       var base = { field: fn, label: flabel(ds, fn), kind: f.kind, coverage: pct(stF.coverage_in_set), distinct: stF.distinct_in_set, row_id: stF.row_id };
       /* Rights precede required fields, even when the narrowing fixes their values. */

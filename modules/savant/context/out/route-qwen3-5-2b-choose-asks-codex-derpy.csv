@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+cd01,bi,none,bi,bi,bi [7.9s],meaning-router choose qwen3.5:2b,proposed
+cd02,studio-suite,none,studio-suite,studio-suite,studio-suite [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd03,food-safety,food-safety,food-safety,food-safety,"food-safety, food-safety-inspector [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd04,kitchen,kitchen,bi food-safety kitchen receipt-replay ticketing,kitchen,"bi, food-safety, kitchen, receipt-replay, ticketing [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd05,healthcare,none,healthcare,healthcare,healthcare [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd06,population-health,none,healthcare population-health,healthcare population-health,"healthcare, population-health [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd07,electronic-music,electronic-music,bi electronic-music,electronic-music,"bi, electronic-music [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd08,ironsworn,ironsworn,ironsworn willows,ironsworn,"ironsworn, willows [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd09,tabletop,ironsworn,none,ironsworn,none [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd10,judged-events,none,bi,bi,bi [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd11,ledger,none,ledger,ledger,ledger [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd12,library-circulation,none,bi bike-desk bike-station booking electronic-music food-safety healthcare judged-events kitchen ledger library-circulation,bi bike-desk bike-station booking electronic-music food-safety healthcare judged-events kitchen ledger library-circulation,"bi, bike-desk, bike-station, booking, food-safety-inspector, healthcare-developer, judged-events, kitchen, ledger, library-circulation, music-production, order-disput [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd13,order-disputes,none,ticketing,ticketing,ticketing [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd14,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd15,rain-tank,none,rain-tank,rain-tank,rain-tank [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd16,solar,none,bi,bi,bi [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd17,booking,none,pm-status,pm-status,pm-status [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd18,bike-station,none,bike-desk bike-station,bike-desk bike-station,"bike-desk, bike-station [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd19,bike-desk,bike-desk,bike-desk bike-station receipt-scope,bike-desk,"bike-desk, bike-station, receipt-scope [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd20,ticketing,none,ticketing,ticketing,ticketing [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd21,service-hours,none,bike-desk pm-status,bike-desk pm-status,"pm-status, bike-desk [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd23,receipt-scope,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd24,reviewer-receipts,none,receipt-scope reviewer-receipts,receipt-scope reviewer-receipts,"reviewer-receipts, receipt-scope [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd25,electronic-music,electronic-music,bi electronic-music,electronic-music,"bi, electronic-music [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd26,bi ledger,bi,ledger reviewer-receipts,bi,"ledger, reviewer-receipts [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd27,rain-tank solar,rain-tank,bi rain-tank solar,rain-tank,"bi, solar, rain-tank [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd28,food-safety kitchen,kitchen,food-safety kitchen,kitchen,"kitchen, food-safety-inspector [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd29,ironsworn tabletop,ironsworn,ironsworn willows,ironsworn,"ironsworn, willows [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd30,healthcare population-health,none,healthcare population-health,healthcare population-health,"healthcare, population-health [0.2s]",meaning-router choose qwen3.5:2b,proposed
+cd31,none,none,bi bike-desk bike-station booking food-safety healthcare ironsworn judged-events kitchen ledger,bi bike-desk bike-station booking food-safety healthcare ironsworn judged-events kitchen ledger,"bi, bike-desk, bike-station, booking, food-safety, food-safety-inspector, healthcare, healthcare-developer, ironsworn, judged-events, kitchen, ledger, library [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd32,none,none,bike-desk bike-station booking electronic-music food-safety healthcare kitchen ledger library-circulation order-disputes parcel-returns,bike-desk bike-station booking electronic-music food-safety healthcare kitchen ledger library-circulation order-disputes parcel-returns,"bike-desk, bike-station, booking, food-safety-inspector, healthcare-developer, kitchen, ledger, library-circulation, music-production, order-disputes, parcel-returns [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd33,none,none,bi bike-desk bike-station booking food-safety healthcare ironsworn judged-events kitchen ledger,bi bike-desk bike-station booking food-safety healthcare ironsworn judged-events kitchen ledger,"bi, bike-desk, bike-station, booking, food-safety, food-safety-inspector, healthcare, healthcare-developer, ironsworn, judged-events, kitchen, ledger, library [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd34,none,none,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen ledger,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen ledger,"bi, bike-desk, bike-station, booking, electronic-music, food-safety-inspector, healthcare-developer, ironsworn, judged-events, kitchen, ledger, library-circ [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd35,none,none,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen ledger,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen ledger,"bi, bike-desk, bike-station, booking, electronic-music, food-safety-inspector, healthcare-developer, ironsworn, judged-events, kitchen, ledger, library-circ [0.4s]",meaning-router choose qwen3.5:2b,proposed
+cd36,none,none,tester-breaks,tester-breaks,tester-breaks [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd37,none,none,bi,bi,bi [0.2s],meaning-router choose qwen3.5:2b,proposed
+cd38,none,none,healthcare ticketing,healthcare ticketing,"healthcare, healthcare-developer, ticketing [0.2s]",meaning-router choose qwen3.5:2b,proposed

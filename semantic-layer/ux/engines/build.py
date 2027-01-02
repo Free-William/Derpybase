@@ -68,6 +68,30 @@ def check_rows(R):
             v = float(fx[k])
             if v < lo or v > hi:
                 bad.append("effect %s:%s %s=%s outside [%s,%s]" % (fx["look"], fx["mark"], k, v, lo, hi))
+    seen_share = set()
+    for sh in R.get("share", []):
+        mode = (sh.get("mode") or "").strip()
+        if not mode:
+            bad.append("share row has empty mode")
+        elif mode in seen_share:
+            bad.append("duplicate share mode %s" % mode)
+        seen_share.add(mode)
+        for cap in filter(None, (sh.get("set_aside") or "").split("|")):
+            if cap not in caps:
+                bad.append("share %s sets aside unknown capability %s" % (mode, cap))
+        if sh.get("power_preference") not in ("high-performance", "low-power"):
+            bad.append("share %s invalid power_preference %s" % (mode, sh.get("power_preference")))
+        if sh.get("gpu_light") not in ("on", "off"):
+            bad.append("share %s invalid gpu_light %s" % (mode, sh.get("gpu_light")))
+        if not (sh.get("label") or "").strip() or not (sh.get("why") or "").strip():
+            bad.append("share %s missing label or why" % mode)
+    modes_csv = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "modules", "gpu-share", "rows", "modes.csv")
+    if seen_share and os.path.exists(modes_csv):
+        import csv as _csv
+        with open(modes_csv, newline="", encoding="utf-8") as fh:
+            gpu_modes = {r["id"] for r in _csv.DictReader(fh)}
+        if seen_share != gpu_modes:
+            bad.append("share.csv modes %s != modules/gpu-share/rows/modes.csv %s" % (sorted(seen_share), sorted(gpu_modes)))
     bad += check_guards(R)
     if bad:
         raise SystemExit("\n".join(bad))

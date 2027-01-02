@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import entry  # noqa: E402  the entry page drawn from site/entry/*.csv
+import house  # noqa: E402  the front page: one house, drawn from site/house/*.csv
 
 import evidence
 
@@ -267,13 +268,22 @@ def entry_page(rows, allow_stale, ships=None):
     return page
 
 
+def house_page(rows, ships=None):
+    """The front page (Will 12-31): the whole of DERPYBase as one house on one screen, drawn by site/house.py from
+    site/house/*.csv and the entry rows. The long entry page above is kept beside it as all.html."""
+    problems = house.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in (rows if ships is None else ships) if a["link"]} | {"suite", "all.html"})
+    assert not problems, "\n".join(problems)
+    return house.page()
+
+
 def main(out):
     rows = stage_apps()
     page = entry_page(rows, "--allow-stale" in sys.argv)
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "images"))
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(house_page(rows))
+    open(os.path.join(out, "all.html"), "w", encoding="utf-8").write(page)   # everything on one page, the earlier front
     for name, text in entry.files().items():   # the walkthrough as JSON and plain text, for any AI guide
         open(os.path.join(out, name), "w", encoding="utf-8").write(text)
     for p in PAGES:
@@ -331,10 +341,12 @@ if __name__ == "__main__":
         # (not an app row, so /_entry/... is never served; the gateway serves it at / and Studio at /studio.html)
         door = os.path.join(STAGE, "_entry")
         os.makedirs(door, exist_ok=True)
-        open(os.path.join(door, "index.html"), "w", encoding="utf-8").write(entry_page(rows, True, ships=None if "--no-build" not in sys.argv else apps()))
+        ships = None if "--no-build" not in sys.argv else apps()
+        open(os.path.join(door, "index.html"), "w", encoding="utf-8").write(house_page(rows, ships))
+        open(os.path.join(door, "all.html"), "w", encoding="utf-8").write(entry_page(rows, True, ships=ships))
         for name, text in entry.files().items():
             open(os.path.join(door, name), "w", encoding="utf-8").write(text)
-        print("staged the entry page in _apps/_entry/")
+        print("staged the house front page and the long entry page (all.html) in _apps/_entry/")
         sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0] if args else os.path.join(ROOT, "_site"))

@@ -146,6 +146,72 @@ def _condition_always_true(obj):
     return _condition_kind(obj) in ("default", "true", "success", "always")
 
 
+PR_DEFAULT_TYPES = ("opened", "synchronize")  # a pull request's first push and every later one
+PR_BRANCHES_OK = ("master", "*", "**")
+
+
+def _as_list(v):
+    return [v] if isinstance(v, str) else v if isinstance(v, list) else None
+
+
+def _runs_on_pull_request(doc):
+    """True when a workflow document's `on:` plainly runs it for every pull request into master (opened and each
+    push to it), MISSING when the document declares no `on:` at all (test fixtures; tools/unrun-tests checks that
+    every committed workflow declares one), else False. YAML 1.1 reads a bare `on` key as True, so both count.
+    pull_request_target runs the base branch's code, not the pull request's, so it never counts. A `types:` list
+    must keep opened and synchronize, `branches:` must name master, `*` or `**` after its last negative pattern, and
+    `branches-ignore:` leaves
+    nothing plain. `paths:` filters are allowed (a narrower known gap, see README)."""
+    keys = [k for k in ("on", True) if k in doc]
+    if not keys:
+        return MISSING
+    on = doc[keys[0]]
+    if isinstance(on, (str, list)):
+        return "pull_request" in _as_list(on)
+    if not isinstance(on, dict) or "pull_request" not in on:
+        return False
+    pr = on["pull_request"]
+    if pr is None:
+        return True
+    if not isinstance(pr, dict):
+        return False
+    if "branches-ignore" in pr:
+        return False
+    if "types" in pr:
+        types = _as_list(pr["types"])
+        if types is None or not all(t in types for t in PR_DEFAULT_TYPES):
+            return False
+    if "branches" in pr:
+        branches = _as_list(pr["branches"])
+        if branches is None or not all(isinstance(b, str) for b in branches):
+            return False
+        # GitHub reads branch patterns in order, so a later exclusion can undo a match (["**", "!master"]).
+        # Any negative pattern clears credit until a later master, * or ** restores it; no guessing which globs
+        # match master, so an unrelated trailing exclusion costs one extra fallback run (codex-derpy C96 review).
+        included = False
+        for pattern in branches:
+            if pattern.startswith("!"):
+                included = False
+            elif pattern in PR_BRANCHES_OK:
+                included = True
+        if not included:
+            return False
+    return True
+
+
+def _continues_on_error(obj):
+    """True unless a job or step omits `continue-on-error` or sets it to false, either the YAML boolean or the
+    constant expression `${{ false }}` (no input can change it): otherwise a failing test fails nothing, so the
+    step can't vouch for the file. Any other expression (matrix.experimental, inputs.x) or string (even a quoted
+    "false") fails closed to the fallback, as does null or 0 (codex-derpy C96 rows and overlap check)."""
+    if not isinstance(obj, dict):
+        return False
+    val = obj.get("continue-on-error", False)
+    if val is False:
+        return False
+    return not (isinstance(val, str) and re.fullmatch(r"\$\{\{\s*false\s*\}\}", val, re.I))
+
+
 def _job_needs(job):
     """Return list of prerequisite job IDs for a job mapping, or None if `needs` is malformed."""
     if not isinstance(job, dict) or "needs" not in job or job["needs"] is None:
@@ -212,6 +278,8 @@ def workflow_steps(text):
     parser reads it. Only steps whose job (including its transitive `needs` graph, unless overridden by `if: always()`
     on a valid acyclic graph) and step both omit `if` or set a provably true condition are returned for coverage
     credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the same job.
+    A document whose `on:` doesn't plainly run on every pull request into master credits nothing, nor does a job or
+    step that sets `continue-on-error` to anything but false (see _runs_on_pull_request, _continues_on_error).
     Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
     runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True when
     workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier step in
@@ -229,8 +297,9 @@ def workflow_steps(text):
         elif isinstance(doc, dict) and isinstance(doc.get("jobs"), dict):
             doc_env = doc.get("env")
             jobs_map = {k: v for k, v in doc["jobs"].items() if isinstance(k, str) and isinstance(v, dict)}
-            live_ids = _live_job_ids(jobs_map)
-            jobs = [(jid in live_ids, j, j.get("steps") or []) for jid, j in jobs_map.items()]
+            live_ids = _live_job_ids(jobs_map) if _runs_on_pull_request(doc) is not False else set()
+            jobs = [(jid in live_ids and not _continues_on_error(j), j, j.get("steps") or [])
+                    for jid, j in jobs_map.items()]
         elif isinstance(doc, dict) and "run" in doc:
             jobs = [(True, {"runs-on": "ubuntu-latest"}, [doc])]
         else:
@@ -248,7 +317,7 @@ def workflow_steps(text):
             for st in job_steps if isinstance(job_steps, list) else []:
                 if not (isinstance(st, dict) and isinstance(st.get("run"), str)):
                     continue
-                if job_live and _condition_always_true(st):
+                if job_live and _condition_always_true(st) and not _continues_on_error(st):
                     own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
                     folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
                                    run_default(doc, "working-directory"))
@@ -846,6 +915,7 @@ PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
 WORKFLOW_CONDITION_CHECK = True
+CONTINUE_ON_ERROR_CHECK = True
 DIRECT_SCRIPT_NO_ARGS = True
 UNITTEST_CREDIT_REQUIRES_PURE_TESTCASE = True
 LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")

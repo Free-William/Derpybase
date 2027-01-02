@@ -6,7 +6,7 @@ The semantic layer and the dashboards, charts and views drawn on it. 46 features
 
 ## Game feel: a filter you can watch and hear
 
-<img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.">
+<img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can&#x27;t use it, with a knock and a nodding badge.">
 
 **With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.**
 
@@ -54,7 +54,7 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows
 
 ## Slicers and click to cross-filter
 
-<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style, one of Studio&#x27;s twelve interfaces.">
 
 **A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style, one of Studio's twelve interfaces.**
 
@@ -66,7 +66,7 @@ Read more: PR 58 · added 2026-12-04
 
 ## Crosstab with totals by meaning
 
-<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Cockpit (the Pilot room) work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Cockpit (the Pilot room) work style, one of Studio&#x27;s twelve interfaces.">
 
 **Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Cockpit (the Pilot room) work style, one of Studio's twelve interfaces.**
 
@@ -78,7 +78,7 @@ Read more: PR 58 · added 2026-12-04
 
 ## ZIP3 map with small-cell suppression
 
-<img src="../images/studio-map.gif" width="720" alt="PMPM by ZIP3 on hex tiles over New England: areas with fewer than 11 members are hatched and marked &lt;11 with no value, and an area with no member is an outline, not a zero. Taken in the Night owl work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-map.gif" width="720" alt="PMPM by ZIP3 on hex tiles over New England: areas with fewer than 11 members are hatched and marked &lt;11 with no value, and an area with no member is an outline, not a zero. Taken in the Night owl work style, one of Studio&#x27;s twelve interfaces.">
 
 **PMPM by ZIP3 on hex tiles over New England: areas with fewer than 11 members are hatched and marked <11 with no value, and an area with no member is an outline, not a zero. Taken in the Night owl work style, one of Studio's twelve interfaces.**
 
@@ -90,7 +90,7 @@ Read more: PR 58 · added 2026-12-04
 
 ## The AI builds a dashboard from words
 
-<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style, one of Studio's twelve interfaces.">
+<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style, one of Studio&#x27;s twelve interfaces.">
 
 **A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style, one of Studio's twelve interfaces.**
 
@@ -102,7 +102,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 ## Snap pieces: a measure fits, or is refused with a reason
 
-<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner (the Field guide room) work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can&#x27;t sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner (the Field guide room) work style, one of Studio&#x27;s twelve interfaces.">
 
 **A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner (the Field guide room) work style, one of Studio's twelve interfaces.**
 
@@ -114,7 +114,7 @@ Read more: [Snap pieces (`snap.js`, `snap.css`)](../../semantic-layer/ux/snap/RE
 
 ## Choose your pieces from the whole semantic layer
 
-<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Learner work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project&#x27;s pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Learner work style, one of Studio&#x27;s twelve interfaces.">
 
 **Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Learner work style, one of Studio's twelve interfaces.**
 
@@ -126,7 +126,7 @@ Read more: PR 58 · added 2026-12-05
 
 ## Parameters and hierarchy stacks
 
-<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Tinkerer work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-links.gif" width="720" alt="A filter&#x27;s baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Tinkerer work style, one of Studio&#x27;s twelve interfaces.">
 
 **A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Tinkerer work style, one of Studio's twelve interfaces.**
 
@@ -138,7 +138,7 @@ Read more: [Snap pieces (`snap.js`, `snap.css`): Parameters and hierarchy stacks
 
 ## Pull lines and Member's attributes
 
-<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side&#x27;s attributes with their spread. Taken in the Night owl work style, one of Studio&#x27;s twelve interfaces.">
 
 **Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style, one of Studio's twelve interfaces.**
 
@@ -150,7 +150,7 @@ Read more: [Snap pieces (`snap.js`, `snap.css`): Pull lines and Member's attribu
 
 ## Hover links: a field lights the tiles it feeds
 
-<img src="../images/semantic-motion-hover-links.gif" width="720" alt="Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim. Taken in the Pasta bar work style, one of Studio's twelve interfaces.">
+<img src="../images/semantic-motion-hover-links.gif" width="720" alt="Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don&#x27;t use it dim. Taken in the Pasta bar work style, one of Studio&#x27;s twelve interfaces.">
 
 **Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim. Taken in the Pasta bar work style, one of Studio's twelve interfaces.**
 
@@ -162,7 +162,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 ## Tooltips that know what a field means
 
-<img src="../images/semantic-motion-tooltips.gif" width="720" alt="PMPM's tooltip shows its definition, approval, sources, value, sparkline and caveat; Age band's shows its spread; Specialty's warns of a chasm trap; one click opens the field's page. Taken in the Learner (the Field guide room) work style, one of Studio's twelve interfaces.">
+<img src="../images/semantic-motion-tooltips.gif" width="720" alt="PMPM&#x27;s tooltip shows its definition, approval, sources, value, sparkline and caveat; Age band&#x27;s shows its spread; Specialty&#x27;s warns of a chasm trap; one click opens the field&#x27;s page. Taken in the Learner (the Field guide room) work style, one of Studio&#x27;s twelve interfaces.">
 
 **PMPM's tooltip shows its definition, approval, sources, value, sparkline and caveat; Age band's shows its spread; Specialty's warns of a chasm trap; one click opens the field's page. Taken in the Learner (the Field guide room) work style, one of Studio's twelve interfaces.**
 
@@ -210,7 +210,7 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 ## Patient journeys: the calendar week
 
-<img src="../images/patient-journeys-week.gif" width="720" alt="A week at an emergency department on real time, Monday to Sunday, with nights darkening the map and the ER's daily tide on the strip below.">
+<img src="../images/patient-journeys-week.gif" width="720" alt="A week at an emergency department on real time, Monday to Sunday, with nights darkening the map and the ER&#x27;s daily tide on the strip below.">
 
 **A week at an emergency department on real time, Monday to Sunday, with nights darkening the map and the ER's daily tide on the strip below.**
 
@@ -234,7 +234,7 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 ## The Flows tab
 
-<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style, one of Studio's twelve interfaces.">
+<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style, one of Studio&#x27;s twelve interfaces.">
 
 **One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style, one of Studio's twelve interfaces.**
 
@@ -246,7 +246,7 @@ Read more: PR 58 · added 2026-12-04
 
 ## Patient journeys, as a Flows mode
 
-<img src="../images/flows-journeys.gif" width="720" alt="On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far. Taken in the Night owl work style, one of Studio's twelve interfaces.">
+<img src="../images/flows-journeys.gif" width="720" alt="On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member&#x27;s first claim while the tiles count visits and paid so far. Taken in the Night owl work style, one of Studio&#x27;s twelve interfaces.">
 
 **On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far. Taken in the Night owl work style, one of Studio's twelve interfaces.**
 
@@ -366,7 +366,7 @@ Read more: PR 63 · added 2026-12-05
 
 ## Payer exit test, step by step
 
-<img src="../images/bramble-payer-exit.gif" width="720" alt="Each payer linked to the providers it pays, sized by dollars, beside each payer's exposure if one provider left. The bench steps through the recipe one piece at a time.">
+<img src="../images/bramble-payer-exit.gif" width="720" alt="Each payer linked to the providers it pays, sized by dollars, beside each payer&#x27;s exposure if one provider left. The bench steps through the recipe one piece at a time.">
 
 **Each payer linked to the providers it pays, sized by dollars, beside each payer's exposure if one provider left. The bench steps through the recipe one piece at a time.**
 
@@ -402,7 +402,7 @@ Read more: PR 63 · added 2026-12-05
 
 ## Bars that open into their network, step by step
 
-<img src="../images/opus-bars-open.gif" width="720" alt="Paid by specialty as bars cut into their providers; a bar opens into its providers' shared-patient network, with lines to the specialties that see the same patients. The bench steps through the recipe one piece at a time.">
+<img src="../images/opus-bars-open.gif" width="720" alt="Paid by specialty as bars cut into their providers; a bar opens into its providers&#x27; shared-patient network, with lines to the specialties that see the same patients. The bench steps through the recipe one piece at a time.">
 
 **Paid by specialty as bars cut into their providers; a bar opens into its providers' shared-patient network, with lines to the specialties that see the same patients. The bench steps through the recipe one piece at a time.**
 
@@ -462,7 +462,7 @@ Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop 
 
 ## Energy flow with loops
 
-<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance. Taken in the Cockpit work style, one of Studio's twelve interfaces.">
+<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance. Taken in the Cockpit work style, one of Studio&#x27;s twelve interfaces.">
 
 **A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance. Taken in the Cockpit work style, one of Studio's twelve interfaces.**
 
@@ -474,7 +474,7 @@ Read more: PR 77 · added 2026-12-05
 
 ## Layered energy flow of the US, one layer per year
 
-<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards. Taken in the Storyteller work style, one of Studio's twelve interfaces.">
+<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards. Taken in the Storyteller work style, one of Studio&#x27;s twelve interfaces.">
 
 **The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards. Taken in the Storyteller work style, one of Studio's twelve interfaces.**
 
@@ -488,7 +488,7 @@ Read more: PR 77 · added 2026-12-05
 
 > **In review, PR 141.** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/studio-styles.gif" width="720" alt="One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room's layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.">
+<img src="../images/studio-styles.gif" width="720" alt="One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room&#x27;s layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.">
 
 **One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room's layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.**
 
@@ -500,7 +500,7 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Work styles](..
 
 ## One session, six rooms: the same data in different interfaces
 
-<img src="../images/studio-rooms.gif" width="720" alt="The same Build session runs at once in six rooms: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each rests on a field, adds Age band from that field's own menu, adds Claims, takes a step back, then rests on a bar and opens the bar's menu. No two right-clicks or hovers look alike: a list, a fan of cards, a pie wheel, a type-to-order sheet, tiles and a ring; a card, a margin note, a heads-up lock, a spotlight, an inspector and a bubble. The pieces stand in different places, and every menu sits on a dark lift so it never reads as part of the page. It ends on the cells of each room's row in feel/work_styles.csv that differ from Studio's: 10 to 17 cells, same data, same answer, no code changed.">
+<img src="../images/studio-rooms.gif" width="720" alt="The same Build session runs at once in six rooms: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each rests on a field, adds Age band from that field&#x27;s own menu, adds Claims, takes a step back, then rests on a bar and opens the bar&#x27;s menu. No two right-clicks or hovers look alike: a list, a fan of cards, a pie wheel, a type-to-order sheet, tiles and a ring; a card, a margin note, a heads-up lock, a spotlight, an inspector and a bubble. The pieces stand in different places, and every menu sits on a dark lift so it never reads as part of the page. It ends on the cells of each room&#x27;s row in feel/work_styles.csv that differ from Studio&#x27;s: 10 to 17 cells, same data, same answer, no code changed.">
 
 **The same Build session runs at once in six rooms: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each rests on a field, adds Age band from that field's own menu, adds Claims, takes a step back, then rests on a bar and opens the bar's menu. No two right-clicks or hovers look alike: a list, a fan of cards, a pie wheel, a type-to-order sheet, tiles and a ring; a card, a margin note, a heads-up lock, a spotlight, an inspector and a bubble. The pieces stand in different places, and every menu sits on a dark lift so it never reads as part of the page. It ends on the cells of each room's row in feel/work_styles.csv that differ from Studio's: 10 to 17 cells, same data, same answer, no code changed.**
 
@@ -512,7 +512,7 @@ Read more: [Forms: one Studio, many interfaces](../../semantic-layer/ux/forms/RE
 
 ## The workspace adapts to the task
 
-<img src="../images/studio-adapt.gif" width="720" alt="Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset. Taken in the Studio default work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-adapt.gif" width="720" alt="Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset. Taken in the Studio default work style, one of Studio&#x27;s twelve interfaces.">
 
 **Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset. Taken in the Studio default work style, one of Studio's twelve interfaces.**
 
@@ -524,7 +524,7 @@ Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.m
 
 ## Start from a source
 
-<img src="../images/studio-source.gif" width="720" alt="The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider. Taken in the Pasta bar work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-source.gif" width="720" alt="The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider. Taken in the Pasta bar work style, one of Studio&#x27;s twelve interfaces.">
 
 **The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider. Taken in the Pasta bar work style, one of Studio's twelve interfaces.**
 
@@ -538,7 +538,7 @@ Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.m
 
 > **In review, PR 146.** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/adapt-task-shape.gif" width="720" alt="In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Night owl work style, one of Studio's twelve interfaces.">
+<img src="../images/adapt-task-shape.gif" width="720" alt="In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Night owl work style, one of Studio&#x27;s twelve interfaces.">
 
 **In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Night owl work style, one of Studio's twelve interfaces.**
 
@@ -552,7 +552,7 @@ Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.m
 
 > **In review, PR 146.** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/adapt-refused.gif" width="720" alt="A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Ledger work style, one of Studio's twelve interfaces.">
+<img src="../images/adapt-refused.gif" width="720" alt="A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Ledger work style, one of Studio&#x27;s twelve interfaces.">
 
 **A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Ledger work style, one of Studio's twelve interfaces.**
 

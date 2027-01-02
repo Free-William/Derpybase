@@ -1,0 +1,51 @@
+kind,target,pattern,question,why
+query_lead,*,^(?:what|which|who|where|when|how|show|find|list|return|give|select|compute|calculate|get|display|please\s+(?:show|list|find|return|give)|count\s+(?:the|all|distinct|unique|number|how))\b,,Data-query openers block slot-initial statement/act phrasings ({1} for {2} etc.) from hijacking questions.
+multi_sentence,*,[?.!;]\s*[a-z],,Multiple clauses separated by sentence punctuation or semicolons are never a single High word.
+lead_strip,*,please show,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please list,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please find,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please return,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please give me,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please give,,Polite/verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,show me,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,give me,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,tell me,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,what is,,Question lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,what are,,Question lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,find,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,show,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,list,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,return,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,compute,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,calculate,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,get,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,display,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,give,,Verb lead-in stripped before matching aggregate/query phrasings.
+lead_strip,*,please,,Polite lead-in stripped before matching aggregate/query phrasings.
+lead_word,count by,,,High aggregate word eligible for lead-in stripping.
+lead_word,count where,,,High aggregate word eligible for lead-in stripping.
+lead_word,average of,,,High aggregate word eligible for lead-in stripping.
+lead_word,add up each,,,High aggregate word eligible for lead-in stripping.
+lead_word,total of,,,High aggregate word eligible for lead-in stripping.
+lead_word,count different,,,High aggregate word eligible for lead-in stripping.
+lead_word,share where,,,High aggregate word eligible for lead-in stripping.
+existential_tail,count where,there,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,listed,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,available,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,present,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,recorded,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,registered,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,released,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,offered,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,in total,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,overall,,Bare existential predicate is unfiltered count rather than count where.
+existential_tail,count where,altogether,,Bare existential predicate is unfiltered count rather than count where.
+filter_cue,count where,\b(?:below|above|over|under|with|from|in|who|that|which|whose|after|before|without|between|greater than|less than|more than|at least|at most|older|younger|heavier|lighter|higher|lower|longer|shorter|not)\b,,Real filter condition inside slot 1 keeps count where even with an existential tail.
+slot_block,lasting:2,^(?:each|every|all|the)\b,,Grouping or definite-article targets after 'for' are not a lasting duration.
+slot_block,count where:*,\b(?:each|per|every)\b,,A grouping cue inside count where belongs to count by rather than count where.
+slot_block,count where:1,^(?:distinct|different|unique)\b,,A distinct-count ask belongs to count different rather than count where.
+slot_block,average of:1,"(?:,\s*|\band\s+)(?:maximum|minimum|max|min|total|sum|count|median|average|mean|number|highest|lowest|largest|smallest|most|least)\b|\b(?:average|mean|total|sum|count)\s+and\s+",,Multiple measures in one ask must never land as a single average of.
+pathway_ask,count where:*,\b(?:largest|smallest|highest|lowest|most|least|fewest|maximum|minimum|average|mean)\b,"Does '{slot}' need its own summary step first?",A superlative or summary inside a filter slot implies a nested step.
+pathway_ask,count where:*,\b(?:not|never|no|any|ever|named)\b,"Is '{slot}' a filter on one table or a check against another table?",Negation or existential phrasing often hides an anti-join or cross-table check.
+pathway_ask,count where:*,\b(?:owned|raised|created|managed|taught|treated|used|hired|directed)\s+by\b,"Is '{slot}' a filter on one table or a check against another table?",Passive 'by'-agent clauses often cross to a second table.
+pathway_ask,average of:1,(?<![\w-])for(?![\w-]),"Which {slot} count: only a filtered subset?",A 'for' clause inside average of often narrows to a subset.

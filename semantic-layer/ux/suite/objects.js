@@ -32,9 +32,9 @@
       return out;
     }
     function names(e) {   /* the connections this object has, forward and backward, with how many each */
-      var o = {};
+      var o = Object.create(null);
       (by[e] || []).forEach(function (r) { if (r[1] in rel) o[r[1]] = (o[r[1]] || 0) + 1; });
-      (refsIn[e] || []).forEach(function (x) { Object.keys(inv).forEach(function (n) { if (inv[n].indexOf(x[1]) >= 0) o[n] = (o[n] || 0) + 1; }); });
+      Object.keys(inv).forEach(function (n) { var hit = follow(e, n); if (hit.length) o[n] = hit.length; });
       return o;
     }
     return { rows: rows, by: by, order: order, rel: rel, inv: inv, one: one, all: all, follow: follow, names: names,
@@ -80,7 +80,7 @@
       facts[f] = 1; if (why) no(why);
     });
     /* one value: a one-value word, or a relationship whose rel: says nothing about many, across this edit and what is kept */
-    var one = {}, mine = {}; rows.forEach(function (r) { if (good(r)) mine[r[0]] = 1; });
+    var one = Object.create(null), mine = Object.create(null); rows.forEach(function (r) { if (good(r)) mine[r[0]] = 1; });
     all.forEach(function (r) { var a = r[1]; if (!mine[r[0]]) return;
       var single = own(X.rel, a) ? !X.rel[a] : ((own(X.by, 'term:' + a) && X.one('term:' + a, 'many') !== '1') || (r[0].indexOf('term:') === 0 && own(SEED, a))); if (!single) return;
       var k = r[0] + '\u0001' + a;
@@ -196,7 +196,7 @@
     };
     /* a wide row -> object rows (the spin-off read backwards) */
     self.transpose = function (wide, origin, res) {
-      var rows = [], seen = {}, seenRow = {}, counts = {};
+      var rows = [], seen = Object.create(null), seenRow = Object.create(null), counts = Object.create(null);
       function add(r) { var k = r[0] + '\u0001' + r[1] + '\u0001' + r[2]; if (!seenRow[k]) { seenRow[k] = 1; rows.push(r); } }
       var paths = self.pairs && new Map();
       var pairCols = self.pairs && self.cols.filter(function (d) { return d.ref && d.attr === self.pairs; });

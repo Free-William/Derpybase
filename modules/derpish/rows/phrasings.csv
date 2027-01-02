@@ -131,3 +131,49 @@ set aside,"{1} that are {2} on their own, even if",person,f7 round.
 first where,the first time {1} is {2},person,f7 round.
 is between,{1} between {2} and {3},person,f7 round.
 distance between,how much {1} moved from {2},person,f7 round.
+count by,how many {1} are in each {2},person,C59: everyday in-each grouping question.
+count by,how many {1} are from each {2},person,C59: everyday from-each grouping question.
+count by,how many {1} are there in each {2},person,C59: existential in-each grouping question.
+count by,how many {1} are there of each {2},person,C59: existential of-each grouping question.
+count by,how many {1} are there for each {2},person,C59: existential for-each grouping question.
+count by,how many {1} in each {2},person,C59: short in-each grouping question.
+count by,how many {1} per {2},person,C59: short per grouping question.
+count by,"for each {2}, how many {1} are there",person,C59: fronted for-each grouping question.
+count by,"for each {2}, the number of {1}",person,C59: fronted for-each report phrase.
+count by,the number of {1} for each {2},person,C59: noun phrase for-each grouping (works with lead-ins).
+count by,the number of {1} in each {2},person,C59: noun phrase in-each grouping (works with lead-ins).
+count by,the number of {1} from each {2},person,C59: noun phrase from-each grouping (works with lead-ins).
+count by,the number of {1} of each {2},person,C59: noun phrase of-each grouping (works with lead-ins).
+count by,the number of {1} per {2},person,C59: noun phrase per grouping (works with lead-ins).
+count by,count the number of {1} for each {2},model,C59: imperative count-by for-each.
+count by,count the number of {1} in each {2},model,C59: imperative count-by in-each.
+count by,count the number of {1} per {2},model,C59: imperative count-by per.
+count where,how many {1} have {2},person,C59: everyday attribute-filter count question.
+count where,how many {1} has {2},person,C59: singular verb attribute-filter count question.
+count where,how many {1} were {2},person,C59: past-tense filter count question.
+count where,how many {1} with {2},person,C59: prepositional with-filter count question.
+count where,how many {1} whose {2},person,C59: possessive relative filter count question.
+count where,how many {1} that {2},person,C59: relative that-filter count question.
+count where,how many {1} who {2},person,C59: relative who-filter count question.
+count where,the number of {1} with {2},person,C59: noun phrase with-filter count (works with lead-ins).
+count where,the number of {1} whose {2},person,C59: noun phrase whose-filter count (works with lead-ins).
+count where,the number of {1} that {2},person,C59: noun phrase that-filter count (works with lead-ins).
+count where,the number of {1} who {2},person,C59: noun phrase who-filter count (works with lead-ins).
+count where,the number of {1} in {2},person,C59: noun phrase in-filter count (works with lead-ins).
+count where,the number of {1} from {2},person,C59: noun phrase from-filter count (works with lead-ins).
+count where,the number of {1} were {2},person,C59: noun phrase past-tense filter count (works with lead-ins).
+count where,count the number of {1} with {2},model,C59: imperative with-filter count.
+count where,count the number of {1} in {2},model,C59: imperative in-filter count.
+count where,count the number of {1} from {2},model,C59: imperative from-filter count.
+count where,count the number of {1} that {2},model,C59: imperative that-filter count.
+count where,count {1} with {2},model,C59: short imperative with-filter count.
+count where,count {1} in {2},model,C59: short imperative in-filter count.
+count where,count {1} between {2},model,C59: short imperative range-filter count.
+average of,the average {1},person,C59: noun phrase average (works with lead-ins find/show/return/compute).
+add up each,the total {2} per {1},person,C59: grouped sum per form (works with lead-ins).
+add up each,the total {2} for each {1},person,C59: grouped sum for-each form (works with lead-ins).
+add up each,the total {2} by {1},person,C59: grouped sum by form (works with lead-ins).
+count different,how many distinct {1} are there,person,C59: distinct existential count question.
+count different,how many distinct {1},person,C59: short distinct count question.
+count different,how many unique {1} are there,person,C59: unique existential count question.
+count different,how many unique {1},person,C59: short unique count question.

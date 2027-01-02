@@ -188,6 +188,13 @@ def _owner_problems(conn, entity):
     return problems
 
 
+def _check_signin_subject(entity, v, problems):
+    if not _words(v or ""):
+        problems.append("%s cannot use a blank acct.subject" % entity)
+    elif "".join(_words(v)) == rt.ERASED_LOGIN.casefold():
+        problems.append("%s cannot use %r as acct.subject" % (entity, v))
+
+
 def _signin_problems(conn, entity):
     """A sign-in cannot be approved with an erased or blank subject/issuer or an unaccepted method (C112 F01). A blank
     value the gate dropped counts as missing, and "[erased]" with invisible characters or odd spacing is still erased
@@ -198,28 +205,24 @@ def _signin_problems(conn, entity):
         if approval == "proposed" or attr not in now:
             now[attr] = value
     proposed = {attr: value for attr, value, approval in rows if approval == "proposed"}
-    problems = []
-    v = now.get("acct.subject")
-    if not _words(v or ""):
-        problems.append("%s cannot use a blank acct.subject" % entity)
-    elif "".join(_words(v)) == rt.ERASED_LOGIN.casefold():
-        problems.append("%s cannot use %r as acct.subject" % (entity, v))
-    # issuer and method are checked as proposed; sign_in refuses a sign-in that names no method (break-it ACCT-03)
-    if "acct.issuer" in proposed and not _words(proposed["acct.issuer"] or ""):
-        problems.append("%s cannot use a blank acct.issuer" % entity)
-    if "acct.method" in proposed and proposed["acct.method"] not in METHODS:
-        problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
     if _inv("signin", "validate_every_row") == "yes":
-        for attr, value, approval in rows:
-            if attr == "acct.subject":
-                if not _words(value or ""):
-                    problems.append("%s cannot use a blank acct.subject" % entity)
-                elif "".join(_words(value)) == rt.ERASED_LOGIN.casefold():
-                    problems.append("%s cannot use %r as acct.subject" % (entity, value))
-            elif approval == "proposed" and attr == "acct.issuer" and not _words(value or ""):
-                problems.append("%s cannot use a blank acct.issuer" % entity)
-            elif approval == "proposed" and attr == "acct.method" and value not in METHODS:
-                problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
+        subjects = [value for attr, value, _ in rows if attr == "acct.subject"] or [None]
+        issuers = [value for attr, value, approval in rows if approval == "proposed" and attr == "acct.issuer"]
+        methods = [value for attr, value, approval in rows if approval == "proposed" and attr == "acct.method"]
+    else:
+        subjects = [now.get("acct.subject")]
+        issuers = [proposed["acct.issuer"]] if "acct.issuer" in proposed else []
+        methods = [proposed["acct.method"]] if "acct.method" in proposed else []
+    problems = []
+    for v in subjects:
+        _check_signin_subject(entity, v, problems)
+    # issuer and method are checked as proposed; sign_in refuses a sign-in that names no method (break-it ACCT-03)
+    for iss in issuers:
+        if not _words(iss or ""):
+            problems.append("%s cannot use a blank acct.issuer" % entity)
+    for m in methods:
+        if m not in METHODS:
+            problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
     return list(dict.fromkeys(problems))
 
 def _lifecycle_problems(conn, entity, at, snap=None, by=None):

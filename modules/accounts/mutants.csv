@@ -1,10 +1,10 @@
 file,old,new,why
 accounts.py,"if a.get(""acct.status"") != ""active"":\n                out[""refused""] = ""the account","if a.get(""acct.status"") == ""closed"":\n                out[""refused""] = ""the account",suspended signs in
-accounts.py,if not methods:,if not methods and not pending:,proposed sign-in counts
+accounts.py,"methods = [(e, d) for e, d in sorted(snap.approved.items()) if e.startswith(""signin:"")","methods = [(e, d) for e, d in sorted({**snap.proposed, **snap.approved}.items()) if e.startswith(""signin:"")",proposed sign-in counts
 accounts.py,"> 1:\n                out[""refused""] = ""that identity","> 9:\n                out[""refused""] = ""that identity",doubled identity
 accounts.py,if by in proposers:,if False:,four eyes off
 accounts.py,"if not snap.can(by, a[""capability""], a[""object""])[""allowed""]:",if False:,approver capability off
-accounts.py,"if (approved[-1], new) not in allowed:",if False:,any lifecycle move
+accounts.py,"    if (approved[-1], new) not in allowed:\n        return [""lifecycle.csv has no move from %s to %s"" % (approved[-1], new)]\n    need = next(r[""capability""] for r in read_csv(""lifecycle.csv"") if (r[""from_status""], r[""to_status""]) == (approved[-1], new))","    need = ""set_accounts""",any lifecycle move
 accounts.py,"raise k.Refusal([""no approvers row covers","return k.approve(conn, entity, by, decision_id, at)\n        raise k.Refusal([""no approvers row covers",unknown prefix approved
 accounts.py,"_require(_rights_on(conn, at), asker, (""audit_rights"", ""set_rights""), ""rights"")",pass,what-if open to all
 accounts.py,"e.get(""to"") in leave","e.get(""to"") in ()",what-if ignores leave

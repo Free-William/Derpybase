@@ -49,6 +49,7 @@ class C104AccountsSecurity(unittest.TestCase):
         # Propose a closing move on acct:m06 under carol's alias, then try to approve closing as user:carol
         ac.ask(c, "req:c104-alias-cl", "acct:m06", "forget", "user:member-m06", "2026-12-12T06:01Z", why="erase")
         st = ac.handle(c, "req:c104-alias-cl", "user:pat", "2026-12-12T06:02Z", on=TODAY)
+        self.assertEqual(st["status"], "waiting")
         st = ac.resume_request(c, st, "user:dana", "2026-12-12T06:03Z",
                                approve_it=True, decision_id="d-c104-er", digest=st["ctx"]["erase_digest"])
         ac.change_status(c, "acct:m06", "closed", "USER:CAROL", "2026-12-12T06:04Z", batch="alias-close")
@@ -88,6 +89,7 @@ class C104AccountsSecurity(unittest.TestCase):
         ac.approve(c, "acct:temp2", "user:carol", "d-t2-2", "2026-12-12T06:10Z")
         # Suspended -> active must succeed (would fail as active -> active if trimmed active beat suspended)
         ac.change_status(c, "acct:temp2", "active", "user:sam", "2026-12-12T06:11Z")
+        self.assertEqual(ac._lifecycle_problems(c, "acct:temp2", "2026-12-12T06:12Z"), [])
         ac.approve(c, "acct:temp2", "user:carol", "d-t2-3", "2026-12-12T06:12Z")
 
         # Legacy store with raw-approved closed earlier than an approved active still treats closed as terminal
@@ -221,6 +223,33 @@ class C104AccountsSecurity(unittest.TestCase):
         inv = ac.security_invariants()
         self.assertGreaterEqual(len(inv), 11)
         self.assertTrue(all(r["id"] and r["enforced"] == "yes" for r in inv))
+
+    def test_step_runner_stops_on_failed_step_and_waits_on_person_step(self):
+        import steps as st_mod
+        ran = []
+        tools = {
+            "t:fail": lambda ctx: (False, "blocked"),
+            "t:after": lambda ctx: (ran.append("after") or True, "ok"),
+        }
+        state = {
+            "steps": [
+                {"step": "s1", "done_by": "tool", "tool": "t:fail", "does": "check", "check": "c"},
+                {"step": "s2", "done_by": "tool", "tool": "t:after", "does": "after", "check": "c"},
+            ],
+            "ctx": {},
+            "next": 0,
+        }
+        out = st_mod.run(state, tools, lambda *a: None)
+        self.assertEqual((out["status"], out.get("failed_at")), ("failed", "s1"))
+        self.assertEqual(ran, [])
+
+        pstate = {
+            "steps": [{"step": "p1", "done_by": "person", "tool": "", "does": "approve", "check": "c"}],
+            "ctx": {},
+            "next": 0,
+        }
+        pout = st_mod.run(pstate, tools, lambda *a: None)
+        self.assertEqual((pout["status"], pout.get("waiting_on")), ("waiting", "p1"))
 
 
 if __name__ == "__main__":

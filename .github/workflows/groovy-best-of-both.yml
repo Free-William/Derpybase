@@ -1,0 +1,30 @@
+name: Groovy best-of-both rows and browser checks
+on:
+  pull_request:
+    paths: ["modules/groovy/best-of-both/**", ".github/workflows/groovy-best-of-both.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  best-of-both:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Rows pass the rules and the built page is current
+        working-directory: modules/groovy/best-of-both
+        run: |
+          python build.py
+          git diff --exit-code index.html
+      - name: Antigravity's checks
+        run: node modules/groovy/best-of-both/tests/verify_all.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Best-of-both browser checks
+        run: node modules/groovy/best-of-both/tests/e2e_best_of_both.mjs

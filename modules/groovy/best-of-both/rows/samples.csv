@@ -1,0 +1,4 @@
+sample,recipe,seconds,source,about
+vox,220:1 440:0.6 660:0.3 880:0.2 noise:0.05 vib:5,2,recipe,"A sung-ish vowel made from partials (from Claude's ride), so the studio ships no recorded audio; drop a file or record to replace it"
+hum_a,174.6:1 349.2:0.45 523.8:0.2 698.4:0.08 noise:0.02 vib:4,4,recipe,"Demo take A: a hummed F with slow vibrato, so comping works before anyone records"
+hum_b,174.6:0.8 261.6:0.5 349.2:0.35 523.8:0.15 noise:0.03 vib:6,4,recipe,"Demo take B: the same hum with the fifth added and a faster wobble"

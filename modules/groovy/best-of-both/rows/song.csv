@@ -1,0 +1,21 @@
+param,value,unit,about
+title,Window seat,,"Default song: the slow warm lo-fi tune from Claude's ride (Will found the old house loops jarring, 12-31)"
+artist,Groovy best-of-both,,Composer credit stored as data
+bpm,86,bpm,Laid-back head-nod tempo
+time_num,4,beats,Beats per bar (numerator)
+time_den,4,note,Beat unit (denominator)
+key,F,,Piano roll scale guide root
+scale,major,,F major
+swing,58,%,Percent; 50 is straight
+humanize,0.2,,Seeded nudges to timing and loudness
+seed,2026,,"Deterministic PRNG seed for humanize, chance, and noise"
+mode,song,,Playback mode: song (arrangement) or pattern (selected loop)
+loop,0,,1 loops between loop_start_bar and loop_end_bar
+loop_start_bar,9,bar,Cycle loop start bar (1-indexed inclusive)
+loop_end_bar,12,bar,Cycle loop end bar (1-indexed inclusive)
+master_volume,0.88,,Master output fader (0..1.5)
+metronome,0,,"Click track on/off (starts off, remembered per user)"
+sound_enabled,0,,Browser audio gate: always starts off until user enables
+snap,1/16,,Grid quantization snap: 1/4|1/8|1/16|1/32
+theme,studio-dark,,Visual theme: studio-dark|paper-light|high-contrast
+workspace_preset,hybrid,,Layout preset: hybrid|logic-split|fl-rack

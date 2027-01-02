@@ -1,0 +1,5 @@
+scene,name,drums,bass,keys,lead,chops
+sc1,Intro,d1,,k1,,
+sc2,Verse,d1,b2,k2,,
+sc3,Lift,d1x,b3,k3,l1,
+sc4,Home,d1x,b1,k1,l1,ch1

@@ -1,0 +1,6 @@
+cc_id,pattern,track,step,lane,value
+cc01,l1,lead,0,mod,0
+cc02,l1,lead,8,mod,0.35
+cc03,l1,lead,12,mod,0.6
+cc04,l1,lead,14,bend,0.25
+cc05,l1,lead,15,bend,0

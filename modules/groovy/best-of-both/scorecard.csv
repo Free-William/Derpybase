@@ -1,0 +1,49 @@
+feature,area,name,logic,fl,ours,note
+F01,Transport,Play / Stop / Return-to-Zero & Bar:Beat:Step LCD,yes,yes,built,Space/Enter shortcuts and live Bar:Beat:Step readout
+F02,Transport,BPM Numeric & Tap Tempo,yes,yes,built,40-240 BPM numeric row control plus T-key / button Tap Tempo
+F03,Transport,Cycle / Loop Bar Range,yes,yes,built,Draggable ruler loop region and In/Out bar controls in song.csv
+F04,Transport,Song vs Pattern Mode Toggle,yes,yes,built,Instant toggle between full 16-bar arrangement and active pattern loop
+F05,Transport,Metronome Click Track,yes,yes,built,Web Audio accented beat click; starts OFF with remembered mute
+F06,Transport,Global Swing & Per-Track Opt-Out,yes,yes,built,50-75% 16th swing in song.csv; tracks.csv swing_opt lets kick stay straight
+F07,Transport,Seeded Humanize (Timing & Velocity),yes,yes,built,Deterministic Mulberry32 seed in song.csv so renders repeat byte-for-byte
+F08,Transport,Time Signature Change Mid-Song,yes,yes,built,"best-of-both: meters.csv rows change the bar length from any bar (Alt+click the ruler: 4/4 3/4 7/8 6/8 5/4); playback, metronome, automation and MIDI time-signature events follow it (e2e B06, B08)"
+F09,Arrangement,Multi-Track Pattern Clip Timeline,yes,yes,built,Draggable and resizable pattern clips on 8 tracks from clips.csv
+F10,Arrangement,Clip Split at Playhead / Duplicate / Mute / Delete,yes,yes,built,S key or toolbar splits clip into two clips.csv rows; duplicate/mute/delete undoable
+F11,Arrangement,Double-Click / Add Clip on Any Lane,yes,yes,built,Click-add new clip row for active pattern at clicked bar
+F12,Arrangement,Overview Song Minimap,yes,yes,built,Full-song bar minimap strip above ruler showing clip density and playhead
+F13,Arrangement,Track Mute / Solo / Record-Arm / Color,yes,yes,built,Solo-wins-over-mute per track in tracks.csv with live hit pulse rings
+F14,Arrangement,Audio Region Recording & Comping (Mic/Line In),yes,yes,partial,"best-of-both: mic takes (getUserMedia) and dropped files land as takes.csv rows in lanes on the Voice Takes track with real waveforms; click a take to comp it in, S splits every take at the playhead so each stretch is comped separately (B10, B14). No crossfade at comp edges yet Antigravity's audit (BUG-01/07) fixed; still partial: takes can't be dragged, no crossfades, small lanes."
+F15,Arrangement,Multi-Clip Marquee Select & Group Move,yes,yes,built,"best-of-both: drag on empty space to marquee-select clips, drag any of them to move all as one undoable edit; Del removes them all (B09)"
+F16,Step Sequencer,Channel Rack 16th Step Grid (Drag Paint),yes,yes,built,Click or drag-paint steps across 8 channels writing directly to notes.csv
+F17,Step Sequencer,Per-Step Velocity / Pitch / Gate / Chance / Ratchet Lanes,yes,yes,built,Interactive bar-graph lane under step grid editing each note row column
+F18,Step Sequencer,Pattern Ops (New / Dup / Clear / Fill 2-4 / Shift / Random),yes,yes,built,Pattern selector and one-click/menu ops with seeded randomization
+F19,Step Sequencer,Euclidean Polyrhythm Generator,yes,yes,built,Generate k-pulses-in-n-steps directly into notes.csv (e.g. 5-in-16 shaker)
+F20,Piano Roll,Chromatic Note Draw / Move / Resize / Delete,yes,yes,built,Interactive canvas editor reading and writing notes.csv with grid snap
+F21,Piano Roll,Scale Highlight Guide (Minor/Major/Dorian/Pentatonic),yes,yes,built,Live row-bound scale tint overlay across piano roll rows
+F22,Piano Roll,Velocity Stalk Lane under Notes,yes,yes,built,Click/drag vertical velocity stems synchronized to note positions
+F23,Piano Roll,Chord Stamp Tool (Triad / 7th / Sus4),yes,yes,built,One-click stamp chord notes into notes.csv at selected root and step
+F24,Piano Roll,Arpeggiator Bake-to-Rows,yes,yes,built,Arpeggiate chord notes into rhythmic 16th note rows in notes.csv
+F25,Piano Roll,MIDI Pitch-Bend / Mod-Wheel CC Lanes,yes,yes,built,"best-of-both: bend and mod lanes (cc.csv) under the piano roll, drawn with the mouse or recorded from a MIDI keyboard while Rec is on; heard in synth voices and exported as MIDI pitch-bend and CC1 (B07, B11)"
+F26,Piano Roll,Live QWERTY Musical Typing & Clickable Keyboard,yes,yes,built,Audition and live-record notes via on-screen keyboard or computer keys
+F27,Instruments,Row-Driven Subtractive Dual-Osc + Sub + Noise Synth,yes,yes,built,Every dial generated from controls.csv reading/writing params.csv
+F28,Instruments,Additive / Procedural Partial Voice Recipes,yes,yes,built,partials.csv defines harmonic overtones for Rhodes chords and bell lead
+F29,Instruments,Interactive Draggable Amp ADSR Envelope,yes,yes,built,Visual ADSR curve synced bidirectionally with params.csv A/D/S/R rows
+F30,Instruments,Live Filter Frequency Response Curve & Oscilloscope,yes,yes,built,Real-time biquad magnitude plot plus live master waveform scope
+F31,Instruments,Third-Party VST3 / AU Plugin Hosting,yes,yes,held,Browser sandbox Web Audio API only; native VST/AU plugins cannot load in browser
+F32,Instruments,Audio Sample Import & Keygroup Slicing (.wav/.aiff),yes,yes,built,"best-of-both (from Claude's ride): drop or pick a .wav/.mp3 into the sampler, or use a recipe sample from samples.csv; cut into equal slices, each note plays one (B04, B13). No per-key keygroup map"
+F33,Mixer,Channel Strips with Fader / Pan / Mute / Solo,yes,yes,built,13 strips (8 tracks + 2 group buses + 2 FX returns + master) from strips.csv
+F34,Mixer,Per-Strip 3-Band EQ (Low / Mid / High),yes,yes,built,Biquad lowshelf/peaking/highshelf controls bound to strips.csv
+F35,Mixer,Group Buses & Pre/Post Aux FX Sends,yes,yes,built,Hierarchical Drums/Music buses and Echo/Room sends from routes.csv
+F36,Mixer,Insert FX Chain Slots with Bypass & Live Parameter Edit,yes,yes,built,7 built-in Web Audio DSP units (drive/filter/comp/chorus/delay/reverb/limiter)
+F37,Mixer,Live Peak/RMS Meters & Master FFT Spectrum + Limiter GR,yes,yes,built,Live AnalyserNode meters with static numeric fallback for reduced motion
+F38,Mixer,Sidechain Compression Ducking (Kick -> Bass),yes,yes,built,best-of-both (from Claude's ride): a Kick Duck insert keyed to any track dips the strip on each hit and breathes back; depth and release are knobs (B03)
+F39,Routing,Visual Signal-Flow Node & Ribbon Graph (Patcher/Env),yes,yes,built,Interactive node-ribbon graph with live level pulses and drag-to-patch routes
+F40,Routing,Cycle-Safe Feedback Loop Prevention,yes,yes,built,rules.csv R23 DFS cycle detector refuses circular bus routing at build and runtime
+F41,Automation,Time-Varying Breakpoint Automation Curves,yes,yes,built,"automation.csv drives filter sweep, reverb swell, and master fade live & offline"
+F42,Automation,Interactive Breakpoint Add / Drag / Delete on Timeline,yes,yes,built,Edit automation points directly in Arrangement lane with undo/redo
+F43,Data & I/O,Offline Whole-Song WAV Render (44.1 kHz Stereo PCM),yes,yes,built,Deterministic OfflineAudioContext WAV export with peak/RMS receipt
+F44,Data & I/O,Standard MIDI File Export (SMF Type 1 .mid),yes,yes,built,Exports multi-track tempo + note events parseable by external DAWs
+F45,Data & I/O,Full CSV Bundle Export / Import & Tall EAV objects.csv,no,no,built,Above baseline: 100% lossless CSV round-trip and tall EAV bridge
+F46,Data & I/O,Row Lens + A/B Mix Snapshot Row-Diff + Replay from Empty,no,no,built,Above baseline: every gesture shows its CSV diff; instant A/B/C mix snapshots
+F47,UX & Reach,Keyboard Shortcuts Sheet (?) & Multi-Theme WCAG AA+,yes,yes,built,"shortcuts.csv modal, skip link, ARIA roles, 3 themes, reduced-motion fallback"
+F48,UX & Reach,Hardware MIDI Controller Input (Web MIDI API),yes,yes,built,"best-of-both (from Claude's ride): Web MIDI notes play and record, bend/mod wheel record into lanes, MIDI Learn maps CCs to any knob (midimap.csv) (B11, B12). Tested with simulated MIDI messages; no hardware keyboard on hand"

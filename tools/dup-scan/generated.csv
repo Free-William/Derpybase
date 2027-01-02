@@ -50,3 +50,7 @@ modules/definition-asks/index.html,modules/definition-asks/page.html,modules/def
 data/examples/gearwell/pipeline/dashboard/measures.html,data/examples/gearwell/pipeline/dashboard/page.html,data/examples/gearwell/pipeline/dashboard/build_page.py
 data/examples/gearwell/pipeline/reality/reality.html,data/examples/gearwell/pipeline/reality/page.html,data/examples/gearwell/pipeline/reality/build_page.py
 semantic-layer/ux/relationships/relationships.html,semantic-layer/ux/relationships/page.html,semantic-layer/ux/relationships/build.py
+modules/groovy/best-of-both/index.html,modules/groovy/best-of-both/src/ui_draw.js,modules/groovy/best-of-both/build.py
+modules/groovy/best-of-both/index.html,modules/groovy/best-of-both/src/audio_engine.js,modules/groovy/best-of-both/build.py
+modules/groovy/best-of-both/index.html,modules/groovy/best-of-both/src/csv_store.js,modules/groovy/best-of-both/build.py
+modules/groovy/best-of-both/index.html,modules/groovy/best-of-both/src/styles.css,modules/groovy/best-of-both/build.py

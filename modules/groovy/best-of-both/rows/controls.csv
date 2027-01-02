@@ -1,0 +1,63 @@
+control_id,panel,section,target_table,target_key,param,kind,label,lo,hi,step,unit,curve,options,tip,order
+tr_bpm,transport,tempo,song,bpm,bpm,number,BPM,40,240,1,bpm,lin,,Song tempo in beats per minute,1
+tr_swing,transport,groove,song,swing,swing,knob,Swing,50,75,1,%,lin,,"Delays every odd 16th note (50% straight, 66% triplet)",2
+tr_human,transport,groove,song,humanize,humanize,knob,Human,0,1,0.02,,lin,,Seeded micro-timing and velocity drift,3
+tr_seed,transport,groove,song,seed,seed,number,Seed,1,99999,1,,lin,,Deterministic PRNG seed so renders repeat identically,4
+tr_snap,transport,grid,song,snap,snap,select,Snap,0,3,1,,lin,1/4|1/8|1/16|1/32,Grid snap resolution for Piano Roll and Arrangement,5
+tr_scale,transport,grid,song,scale,scale,select,Scale,0,4,1,,lin,minor|major|dorian|pentatonic|chromatic,Scale highlight guide in the Piano Roll,6
+tr_mode,transport,play,song,mode,mode,toggle,Song/Pat,0,1,1,,lin,song|pattern,Play full Arrangement (Song) or loop current Pattern,7
+tr_loop,transport,play,song,loop,loop,toggle,Cycle,0,1,1,,lin,0|1,Loop between cycle start and end bars,8
+tr_lstart,transport,play,song,loop_start_bar,loop_start_bar,number,In,1,64,1,bar,lin,,Cycle loop start bar (1-indexed),9
+tr_lend,transport,play,song,loop_end_bar,loop_end_bar,number,Out,1,64,1,bar,lin,,Cycle loop end bar (1-indexed),10
+tr_metro,transport,play,song,metronome,metronome,toggle,Click,0,1,1,,lin,0|1,Metronome beat click (off by default),11
+tr_vol,transport,master,song,master_volume,master_volume,fader,Master,0,1.5,0.01,,lin,,Master output level before protective limiter,12
+tr_theme,transport,ui,song,theme,theme,select,Theme,0,2,1,,lin,studio-dark|paper-light|high-contrast,WCAG AA+ Studio color theme,13
+tr_preset,transport,ui,song,workspace_preset,workspace_preset,select,Layout,0,2,1,,lin,hybrid|logic-split|fl-rack,"Switch between Hybrid, Logic Split, and FL Rack workflow layouts",14
+sy_o1,synth,Oscillators,params,@selected_inst,osc_wave,select,Osc 1,0,3,1,,lin,sine|triangle|sawtooth|square,Primary oscillator waveform,20
+sy_o2,synth,Oscillators,params,@selected_inst,osc2_wave,select,Osc 2,0,3,1,,lin,sine|triangle|sawtooth|square,Secondary detuned oscillator waveform,21
+sy_det,synth,Oscillators,params,@selected_inst,osc2_detune,knob,Detune,-50,50,1,ct,lin,,Oscillator 2 detune in cents,22
+sy_sub,synth,Oscillators,params,@selected_inst,sub_level,knob,Sub,0,1,0.01,,lin,,One-octave-down sine sub oscillator mix,23
+sy_noi,synth,Oscillators,params,@selected_inst,noise_level,knob,Noise,0,1,0.01,,lin,,Seeded white-noise transient / snare wire blend,24
+sy_tun,synth,Oscillators,params,@selected_inst,tune,knob,Tune,-24,24,1,st,lin,,Instrument transpose in semitones,25
+sy_penv,synth,Oscillators,params,@selected_inst,pitch_env,knob,Pitch Env,-24,36,1,st,lin,,Fast attack pitch sweep (key for 808 kicks & toms),26
+sy_ft,synth,Filter,params,@selected_inst,filter_type,select,Type,0,2,1,,lin,lowpass|highpass|bandpass,Biquad filter slope mode,30
+sy_cut,synth,Filter,params,@selected_inst,cutoff,knob,Cutoff,60,16000,1,Hz,log,,Filter corner frequency,31
+sy_res,synth,Filter,params,@selected_inst,res,knob,Res,0.5,16,0.1,Q,log,,Resonant peak at the cutoff frequency,32
+sy_fenv,synth,Filter,params,@selected_inst,filter_env,knob,Env Amt,-4,4,0.1,oct,lin,,Filter envelope depth in octaves,33
+sy_fa,synth,Filter,params,@selected_inst,filter_a,knob,Flt Atk,0.001,2,0.001,s,log,,Filter envelope attack time,34
+sy_fd,synth,Filter,params,@selected_inst,filter_d,knob,Flt Dec,0.01,3,0.01,s,log,,Filter envelope decay time,35
+sy_drv,synth,Filter,params,@selected_inst,drive,knob,Drive,0,1,0.01,,lin,,Pre-filter analog soft saturation,36
+sy_aa,synth,Amp ADSR,params,@selected_inst,amp_a,fader,A,0.001,2,0.001,s,log,,Amplitude attack time,40
+sy_ad,synth,Amp ADSR,params,@selected_inst,amp_d,fader,D,0.01,3,0.01,s,log,,Amplitude decay time,41
+sy_as,synth,Amp ADSR,params,@selected_inst,amp_s,fader,S,0,1,0.01,,lin,,Amplitude sustain level,42
+sy_ar,synth,Amp ADSR,params,@selected_inst,amp_r,fader,R,0.01,4,0.01,s,log,,Amplitude release tail,43
+sy_lw,synth,LFO,params,@selected_inst,lfo_wave,select,Wave,0,3,1,,lin,sine|triangle|sawtooth|square,LFO modulation shape,50
+sy_lr,synth,LFO,params,@selected_inst,lfo_rate,knob,Rate,0.1,16,0.1,Hz,log,,LFO speed in Hz,51
+sy_ld,synth,LFO,params,@selected_inst,lfo_depth,knob,Depth,0,1,0.01,,lin,,LFO modulation amount,52
+sy_lt,synth,LFO,params,@selected_inst,lfo_target,select,Target,0,2,1,,lin,cutoff|pitch|amp,Destination modulated by the LFO,53
+mx_lvl,mixer,Strip,strips,@strip,level,fader,Level,0,1.25,0.01,,lin,,Channel strip volume fader,60
+mx_pan,mixer,Strip,strips,@strip,pan,knob,Pan,-1,1,0.01,,lin,,Stereo pan (-1 Left to +1 Right),61
+mx_low,mixer,EQ,strips,@strip,eq_low,knob,Low,-12,12,0.5,dB,lin,,Low shelf EQ at 180 Hz,62
+mx_mid,mixer,EQ,strips,@strip,eq_mid,knob,Mid,-12,12,0.5,dB,lin,,Mid peaking EQ at 1.1 kHz,63
+mx_hi,mixer,EQ,strips,@strip,eq_high,knob,High,-12,12,0.5,dB,lin,,High shelf EQ at 5.5 kHz,64
+mx_snd,mixer,Sends,routes,@route,amount,knob,Send,0,1,0.01,,lin,,Aux bus send level,65
+fx_drv_a,insert:drive,Drive,inserts,@insert,amount,knob,Drive,0,1,0.01,,lin,,Saturation amount,70
+fx_drv_t,insert:drive,Drive,inserts,@insert,tone,knob,Tone,400,16000,10,Hz,log,,Post-drive tone filter,71
+fx_flt_t,insert:filter,Filter,inserts,@insert,type,select,Mode,0,2,1,,lin,lowpass|highpass|bandpass,Insert filter mode,72
+fx_flt_c,insert:filter,Filter,inserts,@insert,cutoff,knob,Cutoff,60,16000,10,Hz,log,,Insert filter cutoff frequency,73
+fx_flt_r,insert:filter,Filter,inserts,@insert,res,knob,Res,0.5,14,0.1,Q,log,,Insert filter resonance,74
+fx_cmp_t,insert:compressor,Compressor,inserts,@insert,threshold,knob,Thresh,-40,0,0.5,dB,lin,,Compression threshold,75
+fx_cmp_r,insert:compressor,Compressor,inserts,@insert,ratio,knob,Ratio,1,12,0.5,:1,lin,,Gain reduction ratio,76
+fx_cho_r,insert:chorus,Chorus,inserts,@insert,rate,knob,Rate,0.1,5,0.05,Hz,log,,Chorus LFO speed,77
+fx_cho_d,insert:chorus,Chorus,inserts,@insert,depth,knob,Depth,0,1,0.01,,lin,,Chorus modulation depth,78
+fx_cho_m,insert:chorus,Chorus,inserts,@insert,mix,knob,Mix,0,1,0.01,,lin,,Wet/dry chorus blend,79
+fx_dly_s,insert:delay,Echo,inserts,@insert,steps,knob,Steps,1,8,1,16th,lin,,Tempo-synced echo delay in 16th steps,80
+fx_dly_f,insert:delay,Echo,inserts,@insert,feedback,knob,Fdbk,0,0.85,0.01,,lin,,Echo repeat feedback,81
+fx_dly_t,insert:delay,Echo,inserts,@insert,tone,knob,Tone,400,12000,10,Hz,log,,Echo darkening filter cutoff,82
+fx_rev_s,insert:reverb,Room,inserts,@insert,seconds,knob,Size,0.3,5,0.1,s,lin,,Room decay duration,83
+fx_rev_d,insert:reverb,Room,inserts,@insert,damp,knob,Damp,0,1,0.01,,lin,,High-frequency room damping,84
+fx_lim_t,insert:limiter,Limiter,inserts,@insert,threshold,knob,Ceiling,-18,0,0.5,dB,lin,,Master peak limiter ceiling,85
+fx_dk_d,insert:duck,Kick Duck,inserts,@insert,depth,knob,Depth,0,0.95,0.01,,lin,,best-of-both: how far the key track's hits dip this strip,86
+fx_dk_r,insert:duck,Kick Duck,inserts,@insert,release,knob,Release,0.02,1,0.01,s,lin,,best-of-both: how fast the strip breathes back after each hit,87
+fx_dk_k,insert:duck,Kick Duck,inserts,@insert,key,select,Key,0,9,1,,lin,kick|snare|clap|hat|perc|bass|chords|lead|chops|vox,best-of-both (audit BUG-06): which track's hits dip this strip,87
+sy_smp_sl,synth,Sampler,params,@selected_inst,slices,number,Slices,1,32,1,,lin,,best-of-both: equal slices the sample is cut into; a note picks slice (note mod slices),88

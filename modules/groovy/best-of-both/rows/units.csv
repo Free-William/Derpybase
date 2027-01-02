@@ -1,0 +1,9 @@
+unit,name,category,about
+drive,Warm Drive,dynamics,Soft-clip tanh saturation with post-drive tone filter
+filter,Sculpt Filter,filter,"Resonant low-pass, high-pass or band-pass insert filter"
+compressor,Bus Compressor,dynamics,Web Audio DynamicsCompressorNode for bus glue
+chorus,Stereo Chorus,modulation,LFO-modulated short delay thickening
+delay,Tempo Echo,time,16th-step tempo-synced feedback delay with darkening tone
+reverb,Algorithmic Room,space,Seeded synthetic stereo impulse response convolution reverb
+limiter,Master Limiter,dynamics,Protective brickwall limiter preventing digital clipping
+duck,Kick Duck,dynamics,"best-of-both: sidechain ducking from Claude's ride; the key track's hits dip the strip and it breathes back"

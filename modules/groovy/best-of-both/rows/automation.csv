@@ -1,0 +1,14 @@
+auto_id,target_table,target_key,param,bar,value,curve
+a01,inserts,ins04,cutoff,1.0,2200,exp
+a02,inserts,ins04,cutoff,3.0,14500,exp
+a03,inserts,ins04,cutoff,7.0,14500,exp
+a04,inserts,ins04,cutoff,7.5,1100,exp
+a05,inserts,ins04,cutoff,9.0,16000,exp
+a06,inserts,ins04,cutoff,15.0,14000,exp
+a07,inserts,ins04,cutoff,17.0,1800,exp
+a08,routes,s09,amount,7.0,0.34,lin
+a09,routes,s09,amount,8.75,0.68,lin
+a10,routes,s09,amount,9.0,0.34,lin
+a11,strips,master,level,1.0,0.88,lin
+a12,strips,master,level,16.0,0.88,lin
+a13,strips,master,level,17.0,0.32,lin

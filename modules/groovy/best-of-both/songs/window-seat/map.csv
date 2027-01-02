@@ -1,0 +1,10 @@
+ride_track,pitch,track,vel_scale,why
+drums,36,kick,1.0,Kick stays the kick
+drums,38,snare,0.85,The ride's backbeat snare on its own track here
+drums,39,clap,0.5,The ride plays soft rim clicks; the triple clap turned well down stands in
+drums,42,hat,0.9,Closed hat
+drums,46,hat,0.9,Open hat (this studio opens the hat at MIDI 45 and up)
+bass,*,bass,1.0,Bass line follows the chord roots
+keys,*,chords,0.9,The Fmaj7 Am7 Dm7 Bbmaj7 pads go on the keys track
+lead,*,lead,0.85,Lead melody from bar 9
+chops,*,chops,1.0,Vocal chops on the new sampler track

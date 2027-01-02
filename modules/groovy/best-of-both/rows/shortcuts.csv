@@ -1,0 +1,18 @@
+key,combo,scope,action,label,logic_equiv,fl_equiv
+Space,Space,global,toggle_play,Play / Stop transport,Space,Space
+Enter,Enter,global,return_zero,Return playhead to Bar 1,Return,Stop x2
+l,L,global,toggle_loop,Toggle Cycle loop,C,Ctrl+L
+m,M,global,toggle_mode,Toggle Song vs Pattern mode,Play Region,L
+k,K,global,toggle_metro,Toggle Metronome click,K,Ctrl+M
+t,T,global,tap_tempo,Tap Tempo,Option+T,Tap Tempo
+z,Ctrl+Z,global,undo,Undo last row edit,Cmd+Z,Ctrl+Z
+y,Ctrl+Y,global,redo,Redo row edit,Shift+Cmd+Z,Ctrl+Alt+Z
+1,1..7,global,switch_view,Focus Studio view 1-7,P/X/E/I,F5/F6/F7/F9
+s,S,arrange,split_clip,Split selected clip at playhead,Cmd+T,C (Slice)
+Delete,Delete,editor,delete_sel,Delete the selected take or clip(s),Backspace,Delete
+?,?,global,toggle_help,Open Keyboard Shortcuts dialog,Option+K,F1
+Escape,Escape,global,close_modal,Close active menu or dialog,Esc,Esc
+r,R,global,mic_take,Record a take from the microphone at the playhead (best-of-both),R (Record),Ctrl+R
+alt_click,Alt+click ruler,arrange,cycle_meter,"Change the time signature from that bar on: 4/4, 3/4, 7/8, 6/8, 5/4 (best-of-both)",Time Signature,Time signature marker
+drag_empty,Drag empty space,arrange,marquee,Marquee-select clips; drag one of them to move them all (best-of-both),Marquee tool,Select tool
+click_take,Click a take,arrange,comp,Comp that take in: it plays and overlapping takes go quiet; S splits takes at the playhead (best-of-both),Quick Swipe Comping,Take lanes

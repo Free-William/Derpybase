@@ -1,0 +1,16 @@
+strip,name,kind,color,level,pan,eq_low,eq_mid,eq_high,mute,solo,out_bus,order
+kick,Kick,track,#ef4444,0.92,0.00,2.0,-1.5,0.5,0,0,bus_drums,1
+snare,Snare,track,#f59e0b,0.78,-0.08,-1.5,1.5,2.0,0,0,bus_drums,2
+clap,Clap,track,#eab308,0.66,0.14,-2.5,1.0,1.5,0,0,bus_drums,3
+hat,Hi-Hat,track,#22c55e,0.52,0.24,-6.0,0.0,2.5,0,0,bus_drums,4
+perc,Shaker,track,#14b8a6,0.46,-0.32,-5.0,0.5,2.0,0,0,bus_drums,5
+bass,Sub Bass,track,#6366f1,0.84,0.00,2.5,0.5,-2.0,0,0,bus_music,6
+chords,Warm Keys,track,#a855f7,0.64,-0.18,-1.5,0.5,1.5,0,0,bus_music,7
+lead,Bell Lead,track,#ec4899,0.68,0.18,-2.5,1.0,2.5,0,0,bus_music,8
+chops,Vowel Chops,track,#5ee38b,0.55,0.22,-2.0,0.5,1.0,0,0,bus_music,9
+vox,Voice Takes,track,#fb7185,0.6,-0.12,-3.0,1.0,1.0,0,0,bus_music,10
+bus_drums,Drums Bus,bus,#f97316,0.90,0.00,1.0,0.0,1.0,0,0,master,11
+bus_music,Music Bus,bus,#8b5cf6,0.88,0.00,0.0,0.5,0.5,0,0,master,12
+fx_delay,Echo Return,return,#06b6d4,0.72,0.00,-4.0,0.0,-1.5,0,0,master,13
+fx_reverb,Room Return,return,#38bdf8,0.74,0.00,-4.5,-0.5,0.5,0,0,master,14
+master,Master,master,#facc15,0.88,0.00,0.5,0.0,0.5,0,0,,15

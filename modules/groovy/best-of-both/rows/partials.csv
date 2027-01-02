@@ -1,0 +1,12 @@
+instrument,partial,ratio,amp,decay,about
+inst_chords,1,1.0,0.75,1.0,Fundamental Rhodes tine
+inst_chords,2,2.0,0.32,0.75,Warm octave harmonic
+inst_chords,3,3.0,0.14,0.45,Fifth shimmer overtone
+inst_chords,4,4.01,0.08,0.22,Slightly detuned bell tine attack
+inst_lead,1,1.0,0.70,1.0,Lead fundamental
+inst_lead,2,2.0,0.38,0.65,Bright upper octave
+inst_lead,3,3.005,0.20,0.38,Glass harmonic sparkle
+inst_lead,4,5.0,0.09,0.18,Airy chime transient
+inst_bass,1,1.0,0.85,1.0,Sub core
+inst_bass,2,2.0,0.42,0.70,Punchy second harmonic
+inst_bass,3,3.0,0.18,0.40,Analog growl third harmonic

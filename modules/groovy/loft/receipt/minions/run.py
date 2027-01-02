@@ -157,32 +157,62 @@ def system_prompt(state_dir, level, harness, recipe=None):
 
 # ---------------------------------------------------------------- models
 
-def call_model(model, messages, args):
-    """One reply's text, and the seconds it took."""
-    t = time.time()
+THINK = {'off': False, 'false': False, 'no': False, '0': False, 'on': True, 'true': True, 'yes': True, '1': True,
+         'low': 'low', 'medium': 'medium', 'high': 'high'}
+
+
+def think_arg(v):
+    """--think, read strictly: a word it doesn't know is refused, never read as off (audit3 CX-15)."""
+    if str(v).lower() not in THINK:
+        raise argparse.ArgumentTypeError('--think takes on, off, low, medium or high, not %r' % v)
+    return THINK[str(v).lower()]
+
+
+def json_format(args):
+    """Ollama's format json, only with thinking off: grammar-constrained output and a thinking pass are not asked for
+    together (AG-P2-1); with thinking on, parse_ops reads the first JSON object out of the reply."""
+    return 'json' if args.api == 'ollama' and args.think is False else ''
+
+
+def request_body(model, messages, args):
     if args.api == 'ollama':
-        body = {'model': model, 'messages': messages, 'stream': False, 'format': 'json',
+        body = {'model': model, 'messages': messages, 'stream': False,
                 'options': {'temperature': 0, 'num_ctx': args.num_ctx, 'num_predict': args.max_tokens}}
+        if json_format(args):
+            body['format'] = json_format(args)
         if args.think is not None:
             body['think'] = args.think
-        url = args.base.rstrip('/') + '/api/chat'
     else:
         body = {'model': model, 'messages': messages, 'temperature': 0, 'max_tokens': args.max_tokens}
         if args.reasoning_effort:
             body['reasoning_effort'] = args.reasoning_effort
-        url = args.base.rstrip('/') + '/chat/completions'
+    return body
+
+
+def call_model(model, messages, args):
+    """One reply's text, the seconds it took, and why it ended ({finish, tokens}: finish 'length' is cut off at
+    --max-tokens)."""
+    t = time.time()
+    body = request_body(model, messages, args)
+    url = args.base.rstrip('/') + ('/api/chat' if args.api == 'ollama' else '/chat/completions')
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     if args.key:
         req.add_header('Authorization', 'Bearer ' + args.key)
     with urllib.request.urlopen(req, timeout=args.timeout) as r:
         d = json.loads(r.read())
-    text = d['message']['content'] if args.api == 'ollama' else d['choices'][0]['message']['content']
-    return text or '', time.time() - t
+    if args.api == 'ollama':
+        text, meta = d['message']['content'], {'finish': d.get('done_reason') or '', 'tokens': d.get('eval_count') or 0}
+    else:
+        ch = d['choices'][0]
+        text, meta = ch['message']['content'], {'finish': ch.get('finish_reason') or '',
+                                                'tokens': (d.get('usage') or {}).get('completion_tokens') or 0}
+    return text or '', time.time() - t, meta
 
 
 def parse_ops(text):
     """The first JSON object in a reply, as add/set/remove lists; None when there is none."""
-    text = re.sub(r'<think>.*?</think>', '', text or '', flags=re.S)
+    text = re.sub(r'(?is)<think>.*?</think>', '', text or '')
+    text = re.split(r'(?i)<think>', re.split(r'(?i)</think>', text)[-1])[0]   # template-opened, or cut off unclosed
     start = text.find('{')
     while start >= 0:
         depth, quote, esc = 0, False, False
@@ -311,12 +341,12 @@ def check(c, before, after):
         sa = {json.dumps(r, sort_keys=True) for r in a}
         sb = {json.dumps(r, sort_keys=True) for r in b}
         return len(sa ^ sb) >= int(c['value'])
+    # a value that isn't a number never meets a number check (it used to count as 0, so "loud" -> "0.5" went up)
+    nums = lambda rs: [n for n in (num(r.get('value')) for r in rs) if n is not None]  # noqa: E731
     if op == 'value>=':
-        return any((num(r.get('value')) or 0) >= float(c['value']) for r in a)
+        return any(n >= float(c['value']) for n in nums(a))
     if op == 'up':
-        va = max((num(r.get('value')) or 0 for r in a), default=0)
-        vb = max((num(r.get('value')) or 0 for r in b), default=0)
-        return va > vb
+        return bool(nums(a)) and max(nums(a)) > max(nums(b), default=0)
     raise ValueError('unknown op ' + op)
 
 
@@ -360,7 +390,7 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
         rec, score = nearest(pool, ask_text) if level['recipe'] == '1' else (None, 0)
         sysmsg = system_prompt(state_dir, level, harness, recipe_block(rec, score) if rec else None)
         messages = [{'role': 'system', 'content': sysmsg}] + messages_extra
-        row = {'edit': edit, 'step': ask_step, 'kind': kind, 'tries': 0, 'accepted': 0, 'not_json': 0,
+        row = {'edit': edit, 'step': ask_step, 'kind': kind, 'tries': 0, 'accepted': 0, 'not_json': 0, 'cut': 0,
                'refusals': 0, 'endpoint_errors': 0, 'seconds': 0.0, 'prompt_chars': len(sysmsg) + sum(len(m['content']) for m in messages_extra),
                'recipe': rec['from'] if rec else '', 'why': ''}
         savant_ops = None
@@ -376,13 +406,19 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
                 text, secs = json.dumps(ops or {}), 0.0
             else:
                 try:
-                    text, secs = call_model(model, messages, args)
+                    text, secs, meta = call_model(model, messages, args)
                 except Exception as e:  # an endpoint error is a try that produced nothing
                     row['endpoint_errors'] += 1
                     row['why'] = 'endpoint: %s' % e
                     continue
             row['seconds'] += secs
             ops = parse_ops(text)
+            if ops is None and model not in ('savant',) and replay is None and meta['finish'] == 'length':
+                row['cut'] += 1   # cut off at --max-tokens: counted apart from a reply that isn't JSON
+                row['why'] = 'cut off at %s tokens' % (meta['tokens'] or args.max_tokens)
+                with open(os.path.join(run_dir, 'steps', '%02d.reply-%d.txt' % (edit, row['tries'])), 'w', encoding='utf-8') as f:
+                    f.write(text)
+                continue
             with open(os.path.join(run_dir, 'steps', '%02d.reply-%d.txt' % (edit, row['tries'])), 'w', encoding='utf-8') as f:
                 f.write(text)
             if ops is None:
@@ -450,7 +486,7 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
             row2['said'] = said
             log.append(row2)
     secs = time.time() - t_run
-    cols = ['edit', 'step', 'kind', 'tries', 'accepted', 'not_json', 'refusals', 'endpoint_errors', 'seconds', 'prompt_chars', 'checks', 'missed', 'recipe', 'said', 'why']
+    cols = ['edit', 'step', 'kind', 'tries', 'accepted', 'not_json', 'cut', 'refusals', 'endpoint_errors', 'seconds', 'prompt_chars', 'checks', 'missed', 'recipe', 'said', 'why']
     with open(os.path.join(run_dir, 'log.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction='ignore')
         w.writeheader()
@@ -473,6 +509,7 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
                'checks_met': sum(int(r['checks'].split('/')[0]) for r in (corr_last(log)) if r.get('checks')),
                'checks_of': sum(int(r['checks'].split('/')[1]) for r in asks if r.get('checks')),
                'refusals': sum(r['refusals'] for r in log if 'refusals' in r), 'not_json': sum(r['not_json'] for r in log if 'not_json' in r),
+               'cut': sum(r['cut'] for r in log if 'cut' in r),
                'endpoint_errors': sum(r['endpoint_errors'] for r in log if 'endpoint_errors' in r),
                'model_seconds': round(sum(r['seconds'] for r in log if 'seconds' in r), 1), 'run_seconds': round(secs, 1),
                'max_prompt_chars': max((r['prompt_chars'] for r in log if 'prompt_chars' in r), default=0),
@@ -497,6 +534,16 @@ def sha(path):
     return hashlib.sha256(open(path, 'rb').read()).hexdigest()[:16]
 
 
+def receipt_of(args, models, lv):
+    """Every setting the run used, the cap included (audit3 CX-15: the receipt named neither cap nor format)."""
+    rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=HERE, capture_output=True, text=True).stdout.strip()
+    return {'source_revision': rev, 'hardware': args.hardware, 'api': args.api, 'base': args.base, 'num_ctx': args.num_ctx,
+            'max_tokens': args.max_tokens, 'think': args.think, 'format': json_format(args), 'reasoning_effort': args.reasoning_effort,
+            'timeout': args.timeout, 'tries': args.tries, 'corrections': args.corrections,
+            'files': {f: sha(os.path.join(HERE, f)) for f in ('HARNESS.md', 'script.csv', 'checks.csv', 'support.csv', 'run.py')},
+            'gate': sha(os.path.join(RECEIPT, 'apply.js')), 'models': models, 'levels': lv}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--models', default='savant', help='comma list: model tags, savant, replay:<run> (e.g. replay:talk), or tier:small etc. from models.csv')
@@ -506,7 +553,8 @@ def main(argv=None):
     ap.add_argument('--key', default=os.environ.get('MINIONS_KEY', ''))
     ap.add_argument('--num-ctx', type=int, default=32768)
     ap.add_argument('--max-tokens', type=int, default=8192)
-    ap.add_argument('--think', type=lambda v: v.lower() in ('1', 'true', 'yes', 'on'), default=None)
+    ap.add_argument('--think', type=think_arg, default=False,
+                    help='on, off (the default: an edit is one JSON object), or low/medium/high for a model that takes a level')
     ap.add_argument('--reasoning-effort', default='')
     ap.add_argument('--tries', type=int, default=3)
     ap.add_argument('--no-corrections', dest='corrections', action='store_false')
@@ -542,7 +590,7 @@ def main(argv=None):
             s['hardware'] = args.hardware
             summaries.append(s)
             print('   asked %(asked)d, accepted %(accepted)d (%(first_try)d first try), met %(met_first_answer)d then %(met_after_correction)d after corrections, '
-                  'checks %(checks_met)d/%(checks_of)d, refusals %(refusals)d, not JSON %(not_json)d, plays %(notes_played)d notes, %(model_seconds)ss' % s, flush=True)
+                  'checks %(checks_met)d/%(checks_of)d, refusals %(refusals)d, not JSON %(not_json)d, cut off %(cut)d, plays %(notes_played)d notes, %(model_seconds)ss' % s, flush=True)
             old = rows(sp) if os.path.exists(sp) else []
             old = [r for r in old if not (r['model'] == s['model'] and r['level'] == s['level'])] + [s]
             keys = list(dict.fromkeys(k for r in old for k in r))
@@ -550,11 +598,7 @@ def main(argv=None):
                 w = csv.DictWriter(f, fieldnames=keys)
                 w.writeheader()
                 w.writerows(old)
-    rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=HERE, capture_output=True, text=True).stdout.strip()
-    receipt = {'source_revision': rev, 'hardware': args.hardware, 'api': args.api, 'base': args.base, 'num_ctx': args.num_ctx,
-               'think': args.think, 'reasoning_effort': args.reasoning_effort, 'tries': args.tries, 'corrections': args.corrections,
-               'files': {f: sha(os.path.join(HERE, f)) for f in ('HARNESS.md', 'script.csv', 'checks.csv', 'support.csv', 'run.py')},
-               'gate': sha(os.path.join(RECEIPT, 'apply.js')), 'models': models, 'levels': lv}
+    receipt = receipt_of(args, models, lv)
     if args.api == 'ollama' and any(m not in ('savant',) and not m.startswith('replay:') for m in models):
         try:
             with urllib.request.urlopen(args.base.rstrip('/') + '/api/tags', timeout=10) as r:

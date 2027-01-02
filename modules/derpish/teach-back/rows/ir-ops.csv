@@ -1,0 +1,18 @@
+op,kind,args_schema,core_derpish_possible,rollback_sensitive,description
+guard_nonempty_text,guard,field,yes,yes,"Require input field to be a NUL-free (no U+0000) string non-empty after stripping ASCII whitespace (space, tab, CR, LF, VT, FF); else HOLD with zero state mutation."
+guard_strict_int,guard,"field,min,max",no,yes,"Require input field to be a strict JSON integer token (rejecting booleans, floats including 250.0, strings, nulls) within [min, max]; else HOLD."
+guard_neq_fields,guard,"left,right",yes,yes,"Require two input fields to differ using NUL-safe, escape-spelling-invariant decoded equality; else HOLD."
+guard_key_exists,guard,"map,field",yes,yes,"Require input field value to be a NUL-free (no U+0000) string existing as a key in state map; else HOLD."
+guard_idempotency,guard,"receipt_map,key_field,fp_fields,out_field",no,yes,Check idempotency receipt table before stateful guards using structured receipt.request field equality: identical fields return REPLAY with zero writes; differing fields return HOLD.
+guard_not_in_set,guard,"set_name,field",yes,yes,Require input field value not to appear in state set/list; else HOLD.
+guard_ge_map,guard,"map,key_field,amt_field",yes,yes,Require state[map][inp[key_field]] >= inp[amt_field]; else HOLD.
+guard_sum_le_input,guard,"map,key_field,amt_field,limit_field",yes,yes,Require state[map][inp[key_field]] + inp[amt_field] <= inp[limit_field]; else HOLD.
+guard_le_fields,guard,"left,right",yes,yes,Require inp[left] <= inp[right]; else HOLD.
+guard_ge_state,guard,"field,state_field",no,yes,Require inp[field] >= state[state_field] (monotonic clock guard); else HOLD.
+compute_refill_cap,compute,"now_field,rate_field,cap_field,tokens_field,last_ts_field,out_var",no,no,Compute fixed-point milli-token refill with integer floor division and cap at capacity.
+guard_rate_or_hold,guard,"avail_var,cost_field,now_field,refill_on_deny_field,tokens_field,last_ts_field,held_count_field,log_name",no,no,"If available tokens < cost: optionally commit refilled tokens and timestamp when refill_on_deny is true, increment held_count, append audit event, and HOLD."
+write_map_delta,write,"map,key_field,amt_field,sign",no,yes,Add sign * inp[amt_field] to state[map][inp[key_field]] inside the atomic commit block.
+write_receipt,write,"receipt_map,key_field,fp_fields,amt_field",no,yes,"Record committed idempotency receipt {request: {<fp_fields>}, status, out_cents} inside the atomic commit block."
+append_event,emit,"log_name,template",no,yes,Append structured side-effect event row to state[log_name].
+write_state_tokens,write,"avail_var,cost_field,now_field,tokens_field,last_ts_field,accepted_count_field",no,yes,"Commit decremented tokens_milli, updated last_ts_ms, and incremented accepted_count."
+return_ok,return,fields,yes,no,Return status OK with structured output object and committed state.

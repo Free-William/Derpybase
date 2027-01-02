@@ -1,0 +1,6 @@
+hold_code,priority,condition_summary,state_effect,rollback_required,plain_reason
+HOLD:INVALID_CONFIG,1,capacity_milli/refill_per_sec_milli/now_ts_ms fails strict integer bounds,none,yes,Request refused because bucket configuration or timestamp is not a valid integer.
+HOLD:INVALID_COST,2,cost_milli is not a strict positive integer in [1..1e9],none,yes,Request refused because cost_milli is not a valid positive integer.
+HOLD:EXCEEDS_CAPACITY,3,cost_milli > capacity_milli,none,yes,Request refused because cost exceeds bucket capacity (checked before clock and refill).
+HOLD:CLOCK_REGRESSION,4,now_ts_ms < state.last_ts_ms,none,yes,Request refused because incoming timestamp moved backwards relative to last_ts_ms.
+HOLD:RATE_LIMITED,5,available refilled tokens < cost_milli,conditional_refill_and_audit,no,Request rate-limited: held_count and audit_log always update; tokens_milli and last_ts_ms update ONLY when refill_on_deny is true.

@@ -72,6 +72,7 @@ def measures(db, answer):
         lo, hi = map(int, rule["years"].split("-"))
         db.executemany("INSERT OR IGNORE INTO measure_years VALUES (?, ?)",
                        [(rule["measure"], str(y)) for y in range(lo, hi + 1)])
+    db.execute("CREATE TABLE IF NOT EXISTS a_stay_claim (stay_rowid INTEGER, ver, seq INTEGER, is_open INTEGER, is_close INTEGER, ccn, status)")
     sides = ["pipeline"] + (["answer"] if answer else [])
     for v in rows("measure_views.csv"):
         if v["side"] in sides:
@@ -623,12 +624,16 @@ class Run:
         db.execute("DELETE FROM a_owner")
         db.execute("INSERT INTO a_owner SELECT chain, member FROM own")
         members = [m_ for (m_,) in db.execute("SELECT member FROM tm")]
+        db.execute("CREATE TABLE IF NOT EXISTS a_stay_claim (stay_rowid INTEGER, ver, seq INTEGER, is_open INTEGER, is_close INTEGER, ccn, status)")
+        db.execute("CREATE INDEX IF NOT EXISTS ix_a_stay_claim_0 ON a_stay_claim (stay_rowid)")
+        db.execute("CREATE INDEX IF NOT EXISTS ix_a_stay_claim_1 ON a_stay_claim (ver)")
+        db.execute("DELETE FROM a_stay_claim WHERE stay_rowid IN (SELECT rowid FROM a_stay WHERE member IN (SELECT member FROM tm))")
         db.execute("DELETE FROM a_stay WHERE member IN (SELECT member FROM tm)")
         db.execute("DELETE FROM a_ed WHERE member IN (SELECT member FROM tm)")
         claims = defaultdict(list)
-        for r in db.execute("SELECT %s, c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.status, c.paid, c.ed, c.obs, c.chain "
+        for r in db.execute("SELECT %s, c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.status, c.paid, c.ed, c.obs, c.chain, c.ver "
                             "FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) WHERE c.src = 'A' AND %s IN (SELECT member FROM tm) "
-                            "ORDER BY c.from_dt, c.thru_dt, CASE c.status WHEN '02' THEN 0 WHEN '30' THEN 1 ELSE 2 END, c.ccn" % (self.MEMBER, self.MEMBER)):
+                            "ORDER BY c.from_dt, c.thru_dt, CASE c.status WHEN '02' THEN 0 WHEN '30' THEN 1 ELSE 2 END, c.ccn, c.ver" % (self.MEMBER, self.MEMBER)):
             claims[r[0]].append(r)
         stays, eds = [], []
         for mem, cl in claims.items():
@@ -649,13 +654,16 @@ class Run:
                     cur["paid"] += c[6] or 0
                     if d1 == cur["d1"]:
                         cur["status"] = c[5]
+                        cur["close_idx"] = len(cur["claim_rows"])
                     if c[7] and kind == "IP":
                         cur["via_ed"] = 1
+                    cur["claim_rows"].append((c[10], c[4], c[5]))
                     continue
                 if cur:
                     stays.append(cur)
                 cur = {"member": mem, "kind": kind, "d0": d0, "d1": d1, "fac": [c[4]], "claims": 1, "transfers": 0,
-                       "status": c[5], "paid": c[6] or 0, "via_ed": int(bool(c[7]) and kind == "IP")}  # ED revenue on the IP claim (B06)
+                       "status": c[5], "paid": c[6] or 0, "via_ed": int(bool(c[7]) and kind == "IP"),
+                       "claim_rows": [(c[10], c[4], c[5])], "close_idx": 0}  # ED revenue on the IP claim (B06)
                 active[kind] = cur
             stays.extend(active.values())
             # an ED visit became this admission when it is on the admit day or the day before, at the first hospital or
@@ -676,9 +684,18 @@ class Run:
             for i in linked:
                 mine[cand[i][0]]["via_ed"] = 1
             eds.extend((mem, c[2], c[4], c[6]) for i, c in enumerate(visits) if i not in linked)
-        db.executemany("INSERT INTO a_stay VALUES (?,?,?,?,?,?,?,?,?,?)",
-                       [(s["member"], s["kind"], s["d0"].isoformat(), s["d1"].isoformat() if s["d1"] else None, " ".join(s["fac"]), s["claims"],
-                         s["transfers"], s["status"], round(s["paid"], 2), s["via_ed"]) for s in stays])
+        for s in stays:
+            cur_ins = db.execute(
+                "INSERT INTO a_stay VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (s["member"], s["kind"], s["d0"].isoformat(), s["d1"].isoformat() if s["d1"] else None, " ".join(s["fac"]), s["claims"],
+                 s["transfers"], s["status"], round(s["paid"], 2), s["via_ed"]),
+            )
+            sid = cur_ins.lastrowid
+            db.executemany(
+                "INSERT INTO a_stay_claim (stay_rowid, ver, seq, is_open, is_close, ccn, status) VALUES (?,?,?,?,?,?,?)",
+                [(sid, ver, idx + 1, int(idx == 0), int(idx == s["close_idx"]), ccn, st)
+                 for idx, (ver, ccn, st) in enumerate(s["claim_rows"])],
+            )
         db.executemany("INSERT INTO a_ed VALUES (?,?,?,?)", eds)
         db.execute("COMMIT")
         self.time(drop, "analytic", t0, len(stays) + len(eds))

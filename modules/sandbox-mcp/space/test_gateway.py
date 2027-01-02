@@ -79,6 +79,19 @@ class Gateway(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode(), e.headers
 
+    def test_thinking_is_off_on_the_server_and_in_every_ask(self):
+        # audit3 CW-P0-1 / AG-P0-2: Qwen3 thinks by default under --jinja; its thinking counts against the cap
+        self.assertEqual(gateway.S["thinking"], "off")
+        from unittest.mock import patch
+        with patch.object(gateway.os.path, "exists", return_value=True):
+            a = gateway.Model("llama-server").args()
+        self.assertEqual(a[a.index("--reasoning-budget") + 1], "0")
+        SEEN.clear()
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}],
+                                                        "chat_template_kwargs": {"enable_thinking": True}})
+        self.assertEqual(st, 200, body)
+        self.assertIs(SEEN[-1]["chat_template_kwargs"]["enable_thinking"], False)
+
     def test_models_use_quota_and_clean_path(self):
         from unittest.mock import patch
         with patch.object(self.lim, "ok", return_value=False):

@@ -1,0 +1,17 @@
+key,value
+id,relate
+version,0.1.0
+kind,pack
+title,Relate
+for,"Relationships do the work: links between columns found in the values (same_as), crosswalks learned through those links, dependencies, orders, aliases, drift, twins, learned contradictions and documentation that travels along links, each proposed as inferred rows that wait for a person"
+needs,
+python,
+depends,kernel
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/relate/relate.py run --staging STAGING --out OUT
+tests,python -m unittest modules/relate/test_relate.py
+status_design,proposed
+status_source,first pass
+status_run,"28 tests on an invented delivery; Gearwell's 400-member sample (270,333 records, 24 feeds) in about 85 seconds; the SQL twin agrees on 1,736 counts; 25 of 54 planted buster kinds touched, see rows/results.csv; 4,593 proposals grouped into 595 decisions and 27 link domains (rows/decide.csv)"

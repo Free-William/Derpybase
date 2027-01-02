@@ -1,0 +1,10 @@
+hold_code,priority,condition_summary,state_effect,rollback_required,plain_reason
+HOLD:MISSING_KEY,1,"idempotency_key is not a string, contains an embedded NUL (U+0000), or is empty after stripping ASCII whitespace (space, tab, CR, LF, VT, FF)",none,yes,Transfer refused because no valid NUL-free non-empty idempotency key was supplied.
+HOLD:INVALID_AMOUNT,2,amount_cents is not a strict positive JSON integer in [1..1e9] (booleans/floats incl. 250.0/strings/nulls rejected),none,yes,Transfer refused because amount_cents is not a valid whole-cent positive integer.
+HOLD:INVALID_LIMIT,3,daily_limit_cents is not a strict non-negative JSON integer in [0..1e9],none,yes,Transfer refused because daily_limit_cents is not a valid whole-cent integer.
+HOLD:SELF_TRANSFER,4,from_acct equals to_acct,none,yes,Transfer refused because sender and receiver accounts are identical.
+HOLD:UNKNOWN_ACCOUNT,5,from_acct or to_acct is not a NUL-free string or does not exist in balances,none,yes,Transfer refused because one or both accounts are invalid or do not exist in the ledger.
+HOLD:IDEMPOTENCY_CONFLICT,6,"idempotency_key exists in receipts with a different structured request {from_acct, to_acct, amount_cents}",none,yes,Transfer refused because the idempotency key was already committed with different transfer parameters.
+HOLD:ACCOUNT_FROZEN,7,from_acct or to_acct is listed in frozen (checked ONLY after idempotency replay/conflict),none,yes,Transfer refused because sender or receiver account is frozen.
+HOLD:INSUFFICIENT_FUNDS,8,balances[from_acct] < amount_cents,none,yes,Transfer refused because sender balance is below the requested transfer amount.
+HOLD:LIMIT_EXCEEDED,9,daily_spent[from_acct] + amount_cents > daily_limit_cents,none,yes,Transfer refused because transfer would exceed the sender daily limit.

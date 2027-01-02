@@ -1,0 +1,6 @@
+effect_id,step_id,target_store,mutation_kind,when_runs,rolled_back_on_hold,description
+EFF-LT-1,LT12,balances,decrement,commit_only,yes,Debits from_acct by amount_cents; never runs on HOLD or REPLAY.
+EFF-LT-2,LT13,balances,increment,commit_only,yes,Credits to_acct by amount_cents; conserves sum(balances).
+EFF-LT-3,LT14,daily_spent,increment,commit_only,yes,Adds amount_cents to from_acct daily_spent; unchanged on HOLD or REPLAY.
+EFF-LT-4,LT15,receipts,upsert,commit_only,yes,Stores canonical receipt under idempotency_key; never overwritten on conflict.
+EFF-LT-5,LT16,journal,append,commit_only,yes,Appends one TRANSFER entry on fresh commit; zero entries appended on HOLD or REPLAY.

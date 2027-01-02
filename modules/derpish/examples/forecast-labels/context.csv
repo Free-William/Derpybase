@@ -1,0 +1,4 @@
+scope,maxCapacity,maxDaily,spill,clique,source
+small,3,2,other tank before loss,2 6 26 4,2026-12-27-b35-forecast-codes-codex-beast.messages.csv
+through3,3,3,other tank before loss,3 12 42 1 4,2026-12-27-b35-forecast-range-codex-beast.messages.csv
+through4,4,3,other tank before loss,3 12 63 43 6 9 46,2026-12-27-b35-capacity-codex-beast.capacity-tables.csv

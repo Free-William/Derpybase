@@ -49,7 +49,8 @@ WITNESS = [("paid", "Payer.payer"), ("pmpm", "Payer.payer"), ("mm_any", "Payer.p
 
 
 def studio_model(path=STUDIO):
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as source:
+        text = source.read()
     if path.endswith(".json"):
         return json.loads(text)
     return json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', text, re.S).group(1))

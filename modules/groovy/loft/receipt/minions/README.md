@@ -37,10 +37,13 @@ python3 run.py --models tier:small,tier:mid --levels slim,slim+recipe,full --api
 python3 run.py --models tier:large,tier:xl --levels slim,slim+recipe,full --api ollama --hardware "DERPY 120GB"
 python3 run.py --models gpt-4.1-mini --api openai --base https://api.example/v1 --key ...   # any OpenAI-shaped endpoint
 python3 run.py --models replay:talk     # Claude's talk run replayed through this harness (the reference)
-python3 test_minions.py                 # 7 tests, one with a fake model through the real gate
+python3 test_minions.py                 # 12 tests, two with a fake model through the real gate
 ```
 
-Options: `--think on|off` (Ollama thinking models), `--num-ctx` (default 32768; `full` needs about 30k tokens by the
+Options: `--think off|on|low|medium|high` (off by default, since an edit is one JSON object; Ollama's `format: json`
+is sent only with thinking off, and a word it doesn't know is refused rather than read as off), `--max-tokens` (default
+8192; a reply cut off there is counted as `cut` in `log.csv` and the summary, apart from `not_json`), `--reasoning-effort`
+(OpenAI-shaped endpoints only), `--num-ctx` (default 32768; `full` needs about 30k tokens by the
 end, `slim` about 8k), `--tries` (gate tries per edit, default 3), `--no-corrections`, `--no-shots`.
 
 Each run writes `runs/<model>__<level>/`:

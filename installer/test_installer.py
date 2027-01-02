@@ -411,8 +411,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect", "door", "share", "bus_digest"}),
-                         ("bus_digest.py", set()), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share", "bus_digest", "grandma_gate"}),
+                         ("bus_digest.py", set()), ("grandma_gate.py", set()), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
                          ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
@@ -3037,7 +3037,7 @@ class StaysCurrent(unittest.TestCase):
         derpy.save_config(self.cfg)
 
     def plan(self, **kw):
-        # the person said yes to updates at install (a missing key is off: CW-P2-5, audit3)
+        # the person said yes to updates at install (a missing key keeps updating: C110 F05)
         cfg = dict(self.cfg, ref="master", commit="a" * 40, update_checked=0, auto_update=True)
         cfg.update(kw)
         return cfg
@@ -3203,8 +3203,8 @@ class StaysCurrent(unittest.TestCase):
 
     def test_audit3_an_agents_update_request_respects_updates_off(self):
         """AG-P0-7b: WORK/.derpy-update-request (any sandbox can write it) never updates when the person said no,
-        or never answered (CW-P2-5: a missing auto_update is off, as the help says)."""
-        for cfg in (dict(self.cfg, auto_update=False), {k: v for k, v in self.cfg.items() if k != "auto_update"}):
+        or when the stored answer isn't a plain true."""
+        for cfg in (dict(self.cfg, auto_update=False), dict(self.cfg, auto_update="true"), dict(self.cfg, auto_update=None)):
             derpy.save_config(cfg)
             derpy.WORK.mkdir(parents=True, exist_ok=True)
             (derpy.WORK / ".derpy-update-request").write_text("now", "utf-8")
@@ -3213,13 +3213,35 @@ class StaysCurrent(unittest.TestCase):
             self.assertEqual(self.launched, [])
             self.assertFalse((derpy.WORK / ".derpy-update-request").exists())
 
-    def test_audit3_missing_auto_update_key_is_off_everywhere(self):
+    def test_c110_f05_missing_auto_update_key_keeps_updating_like_the_installers(self):
+        """C110 F05 (Will 2027-01-01): a copy from before the install question has no auto_update key. The
+        installers carry it over as on, so derpy agrees: it keeps updating; a stored false or non-bool stays off."""
         cfg = {k: v for k, v in self.plan().items() if k != "auto_update"}
-        never = lambda ref: self.fail("asked GitHub with updates off")
+        self.assertTrue(derpy.updates_on(cfg))
+        for unreadable in ({}, [], None, {"work": "x"}):               # load_config() gives {} for an unreadable file
+            self.assertFalse(derpy.updates_on(unreadable), unreadable)
+        for off in (False, "true", None, 1):
+            self.assertFalse(derpy.updates_on(dict(cfg, auto_update=off)), off)
+        out = derpy.maybe_update(cfg, now=10 ** 9, fetch=lambda ref: "b" * 40, launch=lambda: self.launched.append(1))
+        self.assertNotEqual(out, "off")
+
+    def test_c110_f05_an_unreadable_config_never_turns_updates_on(self):
+        """PR 265 review: a config.json saying auto_update false that can't be read comes back as {}; that is
+        not an older install, so the agent's request, a bus wish and the five-minute check all stay off."""
+        derpy.save_config(dict(self.cfg, auto_update=False))
+        derpy.CONFIG.write_text('{"auto_update": false,', "utf-8")
+        cfg = derpy.load_config()
+        self.assertEqual(cfg, {})
+        never = lambda ref: self.fail("asked GitHub with an unreadable config")
         self.assertEqual(derpy.maybe_update(cfg, now=10 ** 9, fetch=never), "off")
         wish = {"ref": "master", "commit": "b" * 40, "at": "t", "by": "will"}
         self.assertEqual(derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1)), "no ask")
+        derpy.WORK.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_text('{"auto_update": false,', "utf-8")
+        (derpy.WORK / ".derpy-update-request").write_text("now", "utf-8")
+        self.assertIn("updates are off", derpy.requested_update(launch=lambda: self.launched.append(1)))
         self.assertEqual(self.launched, [])
+        derpy.save_config(self.cfg)
 
     def test_audit3_refs_never_climb_or_read_as_options(self):
         """AG-P0-7a: codeload.github.com/REPO/tar.gz/REF normalises .. segments, so a bus-asked ref like

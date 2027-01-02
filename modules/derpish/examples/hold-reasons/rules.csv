@@ -1,0 +1,12 @@
+rule,note
+grid,
+duration,check duration and free intervals
+name,room name needs nonblank text
+duplicate,room names must be unique
+context,
+clock,check current minute
+empty,no starts posted
+closed,notice leaves no booking window
+excluded,no posted start meets notice and horizon
+unavailable,no shared slot for full visit
+other,

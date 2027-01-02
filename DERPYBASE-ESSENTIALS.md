@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2027-01-02T00:15Z from commit `04f6829` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2027-01-02T11:03Z from commit `c011e4c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,11 +27,11 @@
 
 ```
 bf1daa5e581b69da9f1c537f05ccea16cade8bb3d42a84de2827073421f3d453  AGENTS.md
-abe243e4cf8449b7001a56033779c76ae079dfd768a61e600d366e6d7715a763  README.md
+a3933b8550b4d66b253b9cf588885d9027199087a2dd13ac59ff1114bd264fbb  README.md
 107bc40d205d26d9b0ef6c4e3413870771ea9ec4ab9ab42e9ef259103b2a6d53  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
 39c6c87c500e575434fb381f20182531aad122c907379b24646d53706ba6e5ef  DERPYBASE-IN-BRIEF.md
-65d4f7208316ed0e0c12e82a2faf2de1563f12ab2e16522cc30910010c8a2273  STATUS.md
+6e7bf44a55c115024aecc0f9cd35e713608666ca51ec9a3a3bf235f6d3d1b3d9  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
@@ -44,7 +44,7 @@ a63e7db564dfdb3a3ad306858e4b82f0ef9425aa3cd81c076e8291ff1fce384f  docs/08-who-is
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
+cb5a7f2bce7d6095cb49118162fd9e1c66de2a93948e40a7228e20755e676efe  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
@@ -228,7 +228,7 @@ Then try to break it on purpose:
 cd kernel
 python3 test_derpybase_mini.py   # 88 tests, 404 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
-python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
+python3 durability.py            # checks writer process kills, excluding OS crashes and power loss
 ```
 
 A check that can't fail is decoration, so the kernel's suite is run against 171 deliberately broken versions of the code and of the rows it reads, and it catches every one.
@@ -853,7 +853,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 - **Evidence and examples:** blind blends rounds 2 and 3 (53), the blind vendor cost estimate (76), real non-healthcare example data and synthetic depth (98), the Field Guide (99), the hybrids gallery (63, 94).
 - **Groovy and your own layer (merged 2026-12-07):** Groovy the beat maker and its Tableau and Power BI plugins (105), its sheet music and MIDI import (122), and the your-layer round trip (109). Groovy opened and played in Power BI Desktop 2.160 and Tableau Desktop 2026.3 (BEAST-Claude, with sound after a click and through a filter; Habitat 557, 571).
 - **Also merged 2026-12-07:** kernel v0.3.4 (128), a row-app gate bypass closed (126), Studio's adaptive workspace (143, 147) and Groovy's opening scores (150).
-- **Still open as drafts:** approvals signed from a phone (107; its fresh security review, Habitat 567, found issues to close first), the savant helper model (113) and three more helpers (120), the shared mutation runner (111, 112).
+- **Still open as of the December 26 review** was the phone approval draft (107). The savant helpers and shared mutation runner have landed in [modules/savant](modules/savant/) and [tools/mutate](tools/mutate/).
 
 
 The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the real source) → opened and read in the target tool. Every row below says how far its item has got, who checked it, and how far that check reached.
@@ -887,7 +887,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Fleet and Derpy in a box ([`modules/fleet/`](modules/fleet/README.md)) | **Built; real VMs run in a cloud container, not yet on BEAST** | Linux VMs as rows on the switchboard: Will signs one grant per box, any member asks for a VM, the host makes it, it joins the bus as a box of its own, does its work and is taken down, with no human step. Real Ubuntu VMs under QEMU (no KVM) were made, joined, ran the kernel's witness suite and were taken down unattended in a Claude Code cloud container; Derpy in a box (your own DERPYBase inside a VM, opened in your browser) answered from inside a real QEMU VM and came back after a restart. 42 tests pass. The WSL path for BEAST and Windows boxes runs in CI on hosted Windows (WSL 1), not on BEAST yet; the Mac path hasn't booted. Codex's or Argon's source review is owed. |
 | Coordination as rows ([doc 21](docs/21-coordination-on-derpybase.md), [`team/coordination/`](team/coordination/README.md)) | **Built; a proposal the team hasn't adopted** | Claimed numbers (claim, then verify), desk leases, own-upload receipts and the steward's queue handed on, all as rows with generated views. 10 tests, 92 checks; 27 of 27 deliberate breaks caught. Two fresh-context reviews, every finding fixed. Agent ids are shared with `team/project/`. |
 | Project on DERPYBase ([`team/project/`](team/project/README.md)) | **Built; draft 3 awaiting acceptance from Argon and Codex** | The project's own status, decisions and agent briefs computed from evidence rows, plus a generated evidence ladder (`team/project/views/ladder.html`) that shows which items another model family has run, checked or reviewed. 15 tests, 75 checks; 16 of 16 deliberate breaks caught. This page stays hand-kept until Codex settles PD-10. |
-| Cold-start kit ([`testing/cold-start/`](testing/cold-start/README.md)) | **Built; run with AI stand-ins, not yet with outside people** | Invites, four tasks with no hints, an observer sheet and a feedback form for two or three real newcomers. The AI stand-in run's 25 findings are rows; the starter, Studio and installer fixes they asked for are on `master`. |
+| Cold-start kit ([`testing/cold-start/`](testing/cold-start/README.md)) | **Built; run with AI stand-ins, not yet with outside people** | Invites, four tasks with no hints, an observer sheet and a feedback form for two or three real newcomers. The AI stand-in run's 32 findings are rows; the starter, Studio and installer fixes they asked for are on `master`. |
 | Opened and read in Power BI or Tableau | **Done for Studio's exports and the Tableau modules, on invented data; not yet for flagship outputs** | Studio's exports opened in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (BEAST-Claude, Habitat 447 and 449) and Tableau 2026.3 (Habitat 450), with every value checked matching; Codex checked the first run's receipts and embedded bytes cross-family (979). The Tableau modules T1, T1b and T1c opened in Tableau Desktop 2026.2 on PostgreSQL 18.7, every number to the cent (Habitat 480). Details in the rows above. The flagship's own BI layers haven't started. |
 
 ## The reference kernel
@@ -1796,7 +1796,7 @@ In a plain chat I am fluent and fast, and I drift toward optimism. I round "the 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` checks the crash side for you: it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` tests process crashes only. It leaves the OS running and power on while it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
 
 ## Run it in a minute
 
@@ -1824,7 +1824,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The semantic layer keeps its audience gate the same way: `rows/audience-sources.csv` names every source an audience-taking function reads (each `sem_*` view and pivot, the store tables, `k.why`, `hold_counts`, trace's links and receipts, an export's sample plans), the entity columns its rows are gated on and the gate rule; `semantic_layer._gated()` is the one reader those rows drive, and a structural test fails on any source that has no row or is read past it. Refusal and status messages are audience outputs too: a name a message carries (a mart's fields, a pairing's rule, a join's key, an endpoint; the keys `rows/audience-names.csv` lists) goes through `semantic_layer._named()`, which shows a neutral placeholder where the audience can't list the entity, and the same structural test reads every message for one that doesn't. Every audience function also returns through one output pass, `semantic_layer._redact()`, at its own audience, at any depth (an unknown audience is refused). Since round 8 of PR 1206 the pass is positional: `rows/audience-output-shape.csv` says, for each audience function, which positions in its output hold which kind of name (a field, an attribute, an entity with its kind, a `|` list) or a text an entity owns beside its owner (a mart's subject and scope, an edge's rule), and the pass replaces a value at one of those positions with `_named()`'s placeholder when the audience can't list it. It never touches a key, a data row or a message: round 7 matched every returned string against every entity name, and a restricted field named `status` or `PROF` then renamed response keys and rewrote answer rows. A name the caller passed in reads the same whether it is missing or unlistable. Since round 12 one helper, `semantic_layer._ref()`, reads every stored or caller value that names an entity (stripped, its kind exactly as the model spells it in `rows/entity-kinds.csv`, a declared data kind, or a kind the store holds), and a value it can't read reads as a missing name. Since round 13 every gate, redact and reference function reads through it (`_ref_parse` under `_ref`, `_entity_of`, and the list readers `_ref_list` and `_ref_parts`), an attribute name through `_attr_name`, and a calendar key (`@month`) through `_at_key`, only on the attributes whose `rows/audience-refs.csv` row lists it in `at_keys`; a surface's `sql_object` is read in the shape `rows/sql-object-shapes.csv` gives its form. A structural test reads the code for any other parse, and the few left are rows of `rows/reference-readers.csv`, each with its reason. Since round 14 each part of a `sql_object` passes the gate `rows/sql-object-slots.csv` gives its slot (a kind the kind gate, an attribute the term gate, a table any name `name-checks.csv` admits with no `:`, `|` or `=`, on a listable surface); a proposal is read under the attributes of its subject's own kind (`rows/sem-term-kinds.csv` for the dictionary's); an `entity` output position holds only entities and the words `rows/audience-output-words.csv` lists; and one guard, `_gate_cycle`, closes a gate that the store makes ask itself again (a flag holding itself, a mart scoped on a flag that holds the mart). Since round 15 nothing the layer stores is a sentence with names in it unless `rows/stored-text.csv` names the write and the gate every read passes (a surface's broken shape is kept as parts in `sem_builds` and worded for each reader's audience); a proposal's `proposed_attr` is a reference, an attribute of its subject's kind; and a pending batch is gated by every attribute `rows/entity-gate-attrs.csv` says gates its entity's kind, which is also where `GATE_ATTRS` and `FLAG_GATE` come from. Since round 16 every gate attribute and every model attribute that can hold a reference has a row in `rows/audience-refs.csv`, a reference kind or `none` with its reason; a pending batch is read with all of its entity's gate attributes together; and a shape break below the widest audience is worded only from what that audience reads. Since round 17 a kind that a gate row names (a flag's `flag_kind`, a mart's `mart_scope_kind`) passes the kind gate on its own. `rows/audience-outputs.csv` lists the functions that return through the pass, and a structural test holds every audience-taking function to a row. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
-- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under writer process kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
 - **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
 - **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
   - a retry's receipt could report a commit after an outer rollback;
@@ -1844,7 +1844,7 @@ python3 test_derpybase_mini.py    # 88 tests, 404 checks; exits non-zero on any 
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
-python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
+python3 durability.py             # D1: writer process kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
 

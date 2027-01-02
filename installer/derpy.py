@@ -1491,6 +1491,13 @@ def setup(quiet=False):
 
 
 def uninstall(everything=False):
+    if not os.environ.get("DERPY_NO_SCHEDULE"):
+        try:
+            sys.path.insert(0, str(HERE))
+            import connect as link
+            link.unschedule()
+        except Exception:
+            pass
     if (PGDATA / "PG_VERSION").exists():
         try:
             pg_stop(note)
@@ -1504,14 +1511,26 @@ def uninstall(everything=False):
             b.unlink()
             ok("removed %s" % b)
     if WINDOWS:
-        subprocess.run(["powershell", "-NoProfile", "-Command",
-                        "$p=[Environment]::GetEnvironmentVariable('Path','User');"
-                        "$n=($p -split ';' | Where-Object { $_ -and $_ -notlike '*DERPYBase*' }) -join ';';"
-                        "[Environment]::SetEnvironmentVariable('Path',$n,'User')"], check=False)
+        # Remove only HOME\bin and keep REG_EXPAND_SZ intact (matching install.ps1).
+        ps_path = (
+            "$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$true);"
+            "if($k){"
+            "$p=$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);"
+            "$rm=($env:DERPY_REMOVE_BIN).TrimEnd('\\');"
+            "$parts=@($p -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ine $rm });"
+            "$kind=if($k.GetValueNames() -contains 'Path'){$k.GetValueKind('Path')}else{[Microsoft.Win32.RegistryValueKind]::ExpandString};"
+            "$k.SetValue('Path',($parts -join ';'),$kind);$k.Close();"
+            "[Environment]::SetEnvironmentVariable('DERPY_PATH_REFRESH',$null,'User')}"
+        )
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps_path],
+                       env=dict(os.environ, DERPY_REMOVE_BIN=str(HOME / "bin")), check=False)
         for lnk in (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/DERPYBase.lnk",
                     Path.home() / "Desktop" / "DERPYBase.lnk", Path.home() / "OneDrive" / "Desktop" / "DERPYBase.lnk"):
             if lnk.exists():
-                lnk.unlink()
+                try:
+                    lnk.unlink()
+                except OSError:
+                    pass
     for rc in (".zshrc", ".bashrc", ".bash_profile", ".profile"):      # the PATH line install.sh added, if any
         f = Path.home() / rc
         try:
@@ -1762,10 +1781,10 @@ def write_agent_files(quiet=False):
     import connect as link
     WORK.mkdir(parents=True, exist_ok=True)
     for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
-        (WORK / name).write_text(text, "utf-8")
+        link.write_in_work(WORK, WORK / name, text.encode("utf-8"))
     # derpy publish & mirror bridge for sandboxes with no derpy CLI (seen as /work/.derpy/ in Docker)
-    (WORK / ".derpy").mkdir(exist_ok=True)
-    (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
+    pub_bytes = (HERE / "publish.sh").read_text("utf-8").replace("\r\n", "\n").encode("utf-8")
+    link.write_in_work(WORK, WORK / ".derpy" / "publish.sh", pub_bytes)
     link.stage_mirror_bridge(WORK)
     if not quiet:
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
@@ -1826,7 +1845,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
-    idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+    idle = not updates_on(cfg) and not may_wake and not cfg.get("link_path")
     if schedule_it is None:
         schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
@@ -1835,7 +1854,7 @@ def agents_setup(install=None, schedule_it=None):
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is True),
+            does = [w for w, yes in (("keeps DERPYBase up to date", updates_on(cfg)),
                                      ("wakes the agents you allowed", bool(on)),
                                      ("links your computers", bool(cfg.get("link_path")))) if yes]
             ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
@@ -1856,7 +1875,7 @@ def ensure_timer(cfg):
     when there's something for it to do, take it away when there's nothing."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    busy = cfg.get("auto_update") is True or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    busy = updates_on(cfg) or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
     if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
         save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
         return
@@ -1884,7 +1903,7 @@ def auto_update_cli(argv):
         cfg["auto_update"] = what == "on"
         save_config(cfg)
         ensure_timer(cfg)
-    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is True else "off"))
+    say("  updates by itself: %s" % ("on" if updates_on(cfg) else "off"))
     return 0
 
 
@@ -1893,9 +1912,17 @@ def auto_update_cli(argv):
 def valid_update_ref(ref):
     return ref_ok(ref)
 def updates_on(cfg):
-    """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
-    says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
-    return cfg.get("auto_update") is True
+    """Whether this copy updates by itself. Both installers write the person's answer as true or false, and only
+    true turns it on. A copy installed before the question existed has no key: it keeps updating as it always did,
+    the same way both installers carry it over on a reinstall (Will 2027-01-01, C110 F05; README "keeps doing what
+    it did"). Anything else (a string, null) is off, and so is a config that isn't a real install's: load_config()
+    gives {} when config.json can't be read, and that must never turn on updates a stored false switched off
+    (Codex on BEAST, PR 265). Every install writes ref, so a config without one is not an older install."""
+    if not isinstance(cfg, dict):
+        return False
+    if "auto_update" in cfg:
+        return cfg["auto_update"] is True
+    return bool(cfg.get("ref"))
 
 
 def ref_ok(ref):
@@ -1939,8 +1966,19 @@ def wished_update(cfg, wish, launch=None):
     return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
 
 
-AGENT_ENV = ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT",
-             "CURSOR_AGENT")
+def _load_agent_env():
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import grandma_gate
+        return grandma_gate.agent_env_vars()
+    except Exception:
+        return ("DERPY_AGENT", "CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED",
+                "GEMINI_CLI", "ANTIGRAVITY_AGENT", "CURSOR_AGENT")
+
+
+AGENT_ENV = _load_agent_env()
 
 
 def under_an_agent():
@@ -2250,13 +2288,40 @@ def mirror_cli(argv):
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
+        if "--dry-run" in argv[1:]:
+            sys.path.insert(0, str(HERE))
+            import connect as link
+            cfg = load_config()
+            found = [r["app"] for r in link.runners() if link.find_runner(r)]
+            may_wake = cfg.get("wake_by_timer") is not False
+            idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+            plan = {
+                "dry_run": True,
+                "work": str(WORK),
+                "files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".derpy/publish.sh", ".derpy/mirror.py"],
+                "found_runners": found,
+                "would_schedule": not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle),
+                "wake_by_timer": may_wake,
+            }
+            if "--json" in argv[1:]:
+                print(json.dumps(plan, indent=2, sort_keys=True))
+            else:
+                say("  dry-run: would write %s into %s (found runners: %s)" % (
+                    ", ".join(plan["files"]), WORK, ", ".join(found) or "none"))
+            return 0
         return agents_setup()
     if argv and argv[0] == "--install":
         if under_an_agent():
             raise SystemExit("Only a person can install agent tools.")
         sys.path.insert(0, str(HERE))
         import connect as link
-        rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
+        all_runners = link.runners()
+        known = {r["app"] for r in all_runners}
+        unknown = [a for a in argv[1:] if a not in known]
+        if unknown:
+            raise SystemExit("unknown agent app %s (choose from: %s)" % (
+                ", ".join(unknown), ", ".join(sorted(known))))
+        rows = [r for r in all_runners if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
         cfg = load_config()
         for r in rows:
             if link.find_runner(r):
@@ -2282,6 +2347,11 @@ def agents_cli(argv):
         import connect as link
         apps = [r["app"] for r in link.runners()]
         what = argv[1] if len(argv) > 1 else "status"
+        if what not in ("status", "on", "off"):
+            raise SystemExit("derpy agents --wake [on|off|status] [%s]" % "|".join(apps))
+        unknown = [a for a in argv[2:] if a not in apps]
+        if unknown:
+            raise SystemExit("unknown agent app %s (choose from: %s)" % (", ".join(unknown), ", ".join(apps)))
         pick = argv[2:] or apps
         if what == "on":
             if not argv[2:]:
@@ -2307,11 +2377,18 @@ def agents_cli(argv):
             say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
                                        exe or "(not on this computer)"))
         return 0
+    as_json = "--json" in argv
+    rest = [a for a in argv if a != "--json"]
     rows = agent_apps()
-    if argv:
-        rows = [r for r in rows if r["app"] == argv[0].lower()]
+    if rest:
+        rows = [r for r in rows if r["app"] == rest[0].lower()]
         if not rows:
             raise SystemExit("derpy agents [%s]" % "|".join(r["app"] for r in agent_apps()))
+    if as_json:
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        print(json.dumps({"apps": rows, "status": link.agent_status(load_config(), HOME)}, indent=2, sort_keys=True))
+        return 0
     for r in rows:
         say("")
         say("{o}{b}%s{x} {d}(%s){x}" % (r["app"], r["vendor"]))
@@ -2458,15 +2535,27 @@ def link_cli(cmd, argv):
     import connect as link
     cfg = load_config()
     if cmd == "connect":
-        a = {"name": None, "folder": None, "join": False}
+        a = {"name": None, "folder": None, "join": False, "dry_run": False}
+        as_json = False
         while argv:
             flag = argv.pop(0)
             if flag == "--join":
                 a["join"] = True
+            elif flag == "--dry-run":
+                a["dry_run"] = True
+            elif flag == "--json":
+                as_json = True
             elif flag in ("--name", "--folder") and argv:
                 a[flag[2:]] = argv.pop(0)
             else:
-                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH]")
+                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH] [--dry-run] [--json]")
+        if a["dry_run"]:
+            plan = link.connect(cfg, HOME, say=lambda *_: None, **a)
+            if as_json:
+                print(json.dumps(plan, indent=2, sort_keys=True))
+            else:
+                say("  dry-run: would %s %s as box:%s" % (plan["action"], plan["link_path"], plan["link_name"]))
+            return 0
         say("{b}Connecting this computer{x}")
         cfg.update(link.connect(cfg, HOME, say=print, **a))
         save_config(cfg)
@@ -2953,9 +3042,18 @@ def main(argv=None):
     if cmd == "ai":
         return ai_report()
     if cmd == "doctor":
+        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
+        if "--json" in argv:
+            checks = doctor_checks() + network_checks()
+            sys.path.insert(0, str(HERE))
+            import grandma_gate
+            gg = grandma_gate.check(HERE)
+            required_ok = all(c["ok"] for c in checks if c["name"] not in optional)
+            print(json.dumps({"ok": bool(required_ok and gg["ok"]), "checks": checks, "grandma_gate": gg},
+                             indent=2, sort_keys=True))
+            return 0 if (required_ok and gg["ok"]) else 1
         say(TIGER)
         worst = 0
-        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
         for c in doctor_checks() + network_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))

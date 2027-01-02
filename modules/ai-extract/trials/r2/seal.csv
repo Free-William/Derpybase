@@ -1,0 +1,2 @@
+file,sha256,sealed_at,note
+out/truth.csv,429bac3fea934c0a933db7c4e0ca97332db1461f88222e282cc3a4f84272b181,2026-12-31T22:30Z,same truth as r1 (questions unchanged); extracts v1 tuned on r1 misses

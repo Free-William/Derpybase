@@ -44,7 +44,7 @@ case "$1" in
   show) [ -f "$S/model-$2" ] || { echo "model not found" >&2; exit 1; };
         if [ -f "$S/readback" ]; then cat "$S/readback"
         elif [ -f "$S/reflow" ]; then sed 's/read this first/read   this first/' "$S/model-$2"
-        elif [ -f "$S/changed" ]; then sed '/Short on purpose/s/^/Changed /' "$S/model-$2"
+        elif [ -f "$S/changed" ]; then awk 'f && !d && /[A-Za-z]/ {$0 = "Changed " $0; d = 1} /^SYSTEM/ {f = 1} {print}' "$S/model-$2"
         elif [ -f "$S/small-context" ]; then sed 's/num_ctx 8192/num_ctx 2048/' "$S/model-$2"
         else cat "$S/model-$2"; fi
         exit 0;;

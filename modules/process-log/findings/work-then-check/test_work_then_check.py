@@ -1,4 +1,5 @@
 """Tests for the C64 work-then-check trial kit (score.py, sieve.py, rows/examples.csv, ref/)."""
+import csv
 import json
 import os
 import subprocess
@@ -19,6 +20,28 @@ class TestWorkThenCheckScore(unittest.TestCase):
             text=True,
             timeout=30,
         )
+
+    def test_n3_fuzz_inputs(self):
+        import score
+
+        path = os.path.join(HERE, "ref", "t1.py")
+        with open(os.path.join(HERE, "rows", "fuzz-cases.csv"), encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                with self.subTest(row=row):
+                    p = self._run_score(path, "1", "--json", "--fuzz", row["count"],
+                                        "--seeds", row["seeds"])
+                    if row["expected"] == "reject":
+                        self.assertEqual(p.returncode, 2, p.stderr)
+                        self.assertIn("--fuzz" if row["count"] == "-1" else "--seeds", p.stderr)
+                        self.assertEqual(p.stdout, "")
+                    else:
+                        self.assertEqual(p.returncode, 0, p.stderr)
+                        data = json.loads(p.stdout)
+                        self.assertEqual(data["seeds"], list(map(int, row["seeds"].split(","))))
+                        self.assertEqual(data["fuzz"], "" if row["expected"] == "disabled" else row["expected"])
+        for count, seeds in [(1, iter(())), (0, [2]), (-1, [2]), (1, ["1,2"])]:
+            with self.subTest(count=count, seeds=seeds), self.assertRaises(ValueError):
+                score.fuzz(path, count, seeds=seeds, task=1)
 
     def test_f01_fuzz_supports_all_four_tasks_and_multi_seeds(self):
         import score

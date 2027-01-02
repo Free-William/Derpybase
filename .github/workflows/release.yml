@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   rows:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    # no `if`: cheap, and tools/unrun-tests only credits a test to a job that provably runs on every pull request
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

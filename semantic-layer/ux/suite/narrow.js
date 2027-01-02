@@ -438,8 +438,9 @@
 
   function buildEnc(ds, vizId, sig, prof) {
     var fs = S.fieldsOf(ds);
-    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.filter(function (f) { return f.kind === 'measure'; })[0] || {}).field;
-    var firstDim = (fs.filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && prof.fields[f.field] && !prof.fields[f.field].constant; })[0] || {}).field;
+    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.find(function (f) { return f.kind === 'measure' && S.additive(ds, f.field); }) || fs.find(function (f) { return f.kind === 'measure'; }) || {}).field;
+    var dims = fs.filter(function (f) { return f.kind === 'dim' && prof.fields[f.field] && !prof.fields[f.field].constant; });
+    var firstDim = (dims.find(function (f) { return prof.fields[f.field].distinct_all <= (+S.rule('colour_auto_max') || 12); }) || dims[0] || {}).field;
     var want = {};
     if (sig.signal === 'size') {
       if (firstDim) want.x = firstDim;
@@ -451,8 +452,8 @@
       want.x = sig.field;
       if (firstMeasure) want.y = firstMeasure;
     } else if (sig.signal === 'measure_shift') {
-      want.y = sig.field;
-      if (firstDim) want.x = firstDim;
+      want.x = sig.field;
+      if (firstDim) want.y = firstDim;
     } else if (sig.signal === 'pairs') {
       want.x = sig.field;
       want.y = sig.field2;
@@ -464,13 +465,25 @@
       want.x = sig.field;
       if (firstMeasure) want.size = firstMeasure;
     }
-    var enc = S.fit(ds, vizId, want);
+    var enc = S.fit(ds, vizId, want, {strict:true});
     if (enc) return { viz: vizId, enc: enc };
     /* Fallback to a fitting viz in the same family or bar/table */
     var fam = (R.families || []).filter(function (x) { return x.views.split('|').indexOf(vizId) >= 0; })[0];
     var cands = (fam ? fam.views.split('|') : []).concat(['bar', 'table']);
     for (var i = 0; i < cands.length; i++) {
-      var e2 = S.fit(ds, cands[i], want);
+      var fresh = {};
+      if (cands[i] === 'bar' || cands[i] === 'table') {
+        var field = S.fieldOf(ds, sig.field);
+        fresh.x = field && (field.kind === 'dim' || field.kind === 'time') ? sig.field : firstDim;
+        fresh.y = sig.signal === 'measure_shift' ? sig.field : firstMeasure;
+        if (!fresh.x) delete fresh.x;
+        if (!fresh.y) delete fresh.y;
+      } else {
+        S.slotsOf(S.byId('viz', cands[i])).forEach(function (slot) {
+          if (want[slot.slot]) fresh[slot.slot] = want[slot.slot];
+        });
+      }
+      var e2 = S.fit(ds, cands[i], fresh, {strict:true});
       if (e2) return { viz: cands[i], enc: e2 };
     }
     return { viz: 'table', enc: S.fit(ds, 'table', {}) || {} };

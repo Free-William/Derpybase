@@ -10,10 +10,11 @@ import matplotlib.pyplot as plt
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 rows = list(csv.DictReader(open(ROOT / "compare.csv", encoding="utf-8")))
 builds = [("antigravity", "Antigravity's Groovy Row Studio"), ("ride", "Claude's Groovy ride"),
-          ("audit_antigravity", "Best-of-both, as Antigravity audited it"), ("best_of_both", "Best-of-both after the audit fixes")]
+          ("audit_antigravity", "Best-of-both, as Antigravity audited it"), ("audit_codex", "Best-of-both, as Codex audited it"),
+          ("best_of_both", "Best-of-both after both audits' fixes")]
 levels = [("built", "#1757ac", "#ffffff"), ("partial", "#519ced", "#ffffff"), ("held", "#84b9f3", "#191919")]
 
-fig, ax = plt.subplots(figsize=(9, 3.9), dpi=200)
+fig, ax = plt.subplots(figsize=(9, 4.5), dpi=200)
 fig.patch.set_facecolor("#ffffff")
 for i, (key, label) in enumerate(builds):
     left = 0
@@ -39,7 +40,7 @@ ax.tick_params(axis="y", length=0)
 ax.grid(axis="x", color="#e7e7e7", linewidth=0.6)
 ax.set_axisbelow(True)
 nb = sum(1 for r in rows if r["best_of_both"] == "built")
-fig.suptitle(f"Best-of-both builds {nb} of the 48 after fixing what Antigravity's audit found",
+fig.suptitle(f"Best-of-both builds {nb} of the 48 after fixing what Antigravity's and Codex's audits found",
              fontsize=10.5, color="#191919", x=0.02, ha="left")
 handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, c, _ in levels]
 fig.legend(handles, [l for l, _, _ in levels], loc="upper right", bbox_to_anchor=(0.99, 0.91), ncol=3, frameon=False, fontsize=8.5, handlelength=1.2)

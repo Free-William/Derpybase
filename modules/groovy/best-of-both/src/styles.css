@@ -14,6 +14,8 @@
   --focus: #fbbf24;
   --grid: #232b3c;
   --shadow: 0 10px 28px rgba(0,0,0,0.48);
+  --on-accent: #0b0e14; /* best-of-both: text on accent fills */
+  --accent-ink: #f59e0b; --danger-ink: #f87171; --danger-fill: #dc2626; --on-danger: #ffffff; /* best-of-both: AA text */
 }
 [data-theme="paper-light"] {
   --bg: #eef1f6;
@@ -25,6 +27,8 @@
   --muted: #475569;
   --accent: #b45309;
   --accent2: #0369a1;
+  --on-accent: #ffffff; /* best-of-both (Codex audit F47): dark text on these fills was 3.85:1 and 3.26:1 */
+  --accent-ink: #92400e; --danger-ink: #b91c1c; --danger-fill: #b91c1c; --on-danger: #ffffff;
   --ok: #15803d;
   --warn: #a16207;
   --danger: #b91c1c;
@@ -45,6 +49,7 @@
   --ok: #00ff66;
   --warn: #ffaa00;
   --danger: #ff3355;
+  --accent-ink: #ffdd00; --danger-ink: #ff3355; --danger-fill: #ff3355; --on-danger: #000000;
   --focus: #ffdd00;
   --grid: #404040;
   --shadow: none;
@@ -69,10 +74,10 @@ button, input, select, textarea {
 button { cursor: pointer; transition: background 0.1s, border-color 0.1s, transform 0.06s; white-space: nowrap; }
 button:hover { border-color: var(--accent2); }
 button:active { transform: translateY(1px); }
-button.primary { background: var(--accent); color: #0b0e14; border-color: var(--accent); font-weight: 700; }
-button.active { background: var(--accent2); color: #0b0e14; border-color: var(--accent2); font-weight: 700; }
-button.danger { border-color: var(--danger); color: var(--danger); }
-button.rec-on { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 700; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+button.active { background: var(--accent2); color: var(--on-accent); border-color: var(--accent2); font-weight: 700; }
+button.danger { border-color: var(--danger); color: var(--danger-ink); }
+button.rec-on { background: var(--danger-fill); color: var(--on-danger); border-color: var(--danger-fill); font-weight: 700; }
 button.small { padding: 2px 6px; font-size: 11px; }
 .studio-shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .sound-banner {
@@ -123,7 +128,7 @@ button.small { padding: 2px 6px; font-size: 11px; }
 .tab-list { display: flex; gap: 4px; flex-wrap: wrap; }
 .view-tab { padding: 4px 10px; border-radius: 5px; font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px; }
 .view-tab .kbd { font-size: 10px; opacity: 0.7; font-family: ui-monospace, monospace; }
-.view-tab[aria-selected="true"] { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+.view-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .dock-section { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
 /* Channel Rack */
@@ -134,7 +139,7 @@ button.small { padding: 2px 6px; font-size: 11px; }
 .step-btn.playhead { outline: 2px solid var(--accent); outline-offset: -1px; }
 .track-badge { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 11.5px; }
 .track-name-btn { border: none; background: transparent; padding: 2px 4px; text-align: left; font-weight: 700; flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.track-name-btn.sel { color: var(--accent); }
+.track-name-btn.sel { color: var(--accent-ink); }
 .swatch { width: 9px; height: 18px; border-radius: 2px; flex-shrink: 0; }
 .lane-wrap { margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); padding: 6px; }
 

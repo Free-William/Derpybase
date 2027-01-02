@@ -398,7 +398,20 @@
     const songMap = {};
     for (const r of (tables.song || [])) songMap[r.param] = r.value;
     const stepSec = stepDurationSec(bpm);
-    const anyStripSolo = strips.some(s => s.kind === 'track' && String(s.solo) === '1');
+    // best-of-both (Codex audit F33): solo on any strip, bus or return included. A strip plays while something is
+    // soloed if it is soloed, feeds a soloed strip (soloing Music Bus keeps its tracks), or is fed by one of those
+    // (so their buses, the returns they send to, and master still play). Edges are every route row, main and send.
+    const soloed = new Set(strips.filter(s => s.kind !== 'master' && String(s.solo) === '1').map(s => s.strip));
+    const anyStripSolo = soloed.size > 0;
+    const inSoloPath = (() => {
+      const down = {}, up = {};
+      for (const r of routes) { (down[r.from_strip] = down[r.from_strip] || []).push(r.to_strip); (up[r.to_strip] = up[r.to_strip] || []).push(r.from_strip); }
+      const reach = (start, adj) => { const seen = new Set(), st = [start]; while (st.length) { const n = st.pop(); for (const m of adj[n] || []) if (!seen.has(m)) { seen.add(m); st.push(m); } } return seen; };
+      const keep = new Set(soloed);
+      for (const sid of soloed) for (const n of reach(sid, up)) keep.add(n);
+      for (const sid of [...keep]) for (const n of reach(sid, down)) keep.add(n); // what the kept strips feed: buses, returns, master
+      return id => keep.has(id);
+    })();
 
     const nodes = {}; // stripId -> { input, eqLow, eqMid, eqHigh, pan, fader, out, analyser, insertsById }
     const insertHandles = {}; // insert_id -> { node, params, unit }
@@ -527,9 +540,9 @@
       const pan = ctx.createStereoPanner();
       pan.pan.value = clamp(s.pan, -1, 1);
       const fader = ctx.createGain();
-      const muted = s.kind === 'track'
-        ? (anyStripSolo ? String(s.solo) !== '1' : String(s.mute) === '1')
-        : String(s.mute) === '1';
+      const muted = s.kind === 'master' ? String(s.mute) === '1'
+        : s.kind === 'track' ? (anyStripSolo ? !inSoloPath(s.strip) : String(s.mute) === '1')
+          : (String(s.mute) === '1' || (anyStripSolo && !inSoloPath(s.strip)));
       let baseLvl = clamp(s.level, 0, 1.5);
       if (s.strip === 'master') baseLvl = clamp(songMap.master_volume !== undefined ? songMap.master_volume : baseLvl, 0, 1.5);
       fader.gain.value = muted ? 0 : baseLvl;
@@ -543,8 +556,11 @@
         analyser.fftSize = s.strip === 'master' ? 256 : 128;
         fader.connect(analyser);
       }
+      // best-of-both (Codex audit F30): a longer tap on master so the oscilloscope draws the real output
+      let scope = null;
+      if (o.withAnalysers && s.strip === 'master') { scope = ctx.createAnalyser(); scope.fftSize = 2048; fader.connect(scope); }
 
-      nodes[s.strip] = { strip: s, input, eqLow, eqMid, eqHigh, pan, fader, analyser };
+      nodes[s.strip] = { strip: s, input, eqLow, eqMid, eqHigh, pan, fader, analyser, scope };
     }
 
     // Connect routes (only if acyclic!)
@@ -1256,13 +1272,15 @@
         fft = new Uint8Array(graph.master.analyser.frequencyBinCount);
         graph.master.analyser.getByteFrequencyData(fft);
       }
+      let scope = null;
+      if (graph.master && graph.master.scope) { scope = new Float32Array(graph.master.scope.fftSize); graph.master.scope.getFloatTimeDomainData(scope); }
       let limiterGr = 0;
       for (const h of Object.values(graph.insertHandles)) {
         if (h.unit === 'limiter' && h.node && typeof h.node.reduction === 'number') {
           limiterGr = Math.min(limiterGr, h.node.reduction);
         }
       }
-      return { levels, fft, limiterGr };
+      return { levels, fft, limiterGr, scope };
     }
 
     function getRecentHits(windowMs) {

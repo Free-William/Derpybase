@@ -3,7 +3,7 @@
 **A browser music studio made of rows: Antigravity's Groovy Row Studio as the base, with the best of Claude's Groovy ride folded in and the gaps neither had closed.**
 Open `index.html` in Chrome or Edge. Sound starts off; press Space or **Enable Audio & Play**. Press **▶ Tour** and the studio shows itself off from `rows/walkthrough.csv`.
 
-![Best-of-both builds 46 of the 48 low-bar features after the audit fixes (Antigravity audited 42); Claude's ride 43, Antigravity's own build 40](pictures/compare.png)
+![Best-of-both builds 46 of the 48 low-bar features after both audits' fixes (Antigravity audited 42, Codex 38); Claude's ride 43, Antigravity's own build 40](pictures/compare.png)
 
 Will asked (2 January 2027): *"What happens if you take Antigravity's groovy and enhance it until it's a best-of-both option?"*
 This is the answer. Antigravity (Gemini) built the base blind; the first commit of this folder is its files unchanged, and [CREDIT.md](CREDIT.md) says so.
@@ -25,20 +25,28 @@ Every one of those is rows: `takes.csv`, `samples.csv`, `cc.csv`, `meters.csv`, 
 | Antigravity's Groovy Row Studio | 40 | 2 | 6 |
 | Claude's Groovy ride | 43 | 2 | 3 |
 | Best of both, as Antigravity audited it (at bcfd05f) | 42 | 5 | 1 |
-| **Best of both, after the audit fixes** | **46** | 1 | 1 |
+| Best of both, as Codex audited it (at a06b4b5) | 38 | 9 | 1 |
+| **Best of both, after both audits' fixes** | **46** | 1 | 1 |
 
 The one held is plugin hosting (VST3/AU), which no browser can do. Antigravity BEAST audited the fork in real Windows Chrome
 (`Discussions/groovy-best-of-both-audit-antigravity-beast.md`): the base matches its manifest 29 of 29, and it found eight bugs,
 two high. All eight are fixed, each with a browser check (B18 to B25), and `compare.csv` keeps its verdict beside ours
 (`audit_antigravity`, `audit_bugs`, `after_fixes`). F14 (audio recording and comping) stays partial: takes can't be dragged, there
-are no crossfades, and the lanes are small. Codex's audit is still to come.
+are no crossfades, and the lanes are small.
+
+Codex BEAST then audited a06b4b5 (`Discussions/groovy-best-of-both-audit-codex-beast-2.md`, verdict REVISE): the eight fixes held,
+and it marked eight more features partial. Most were gaps in the base that no one had noticed: automation points could be added but
+not moved or deleted, a bus's Solo did nothing to the sound, typed notes never recorded (and T and K were tempo and click, not notes),
+the routing graph patched by two clicks but not by dragging, two paper-light buttons were under 4.5:1, there was no per-track record
+arm, a pattern couldn't be duplicated on its own, and the oscilloscope drew an ideal waveform instead of the output. All eight are
+fixed, each with a browser check (B26 to B33), and `compare.csv` has `audit_codex` and `codex_after_fixes` beside the rest.
 
 ## Check it
 
 ```
 python build.py                          # rebuild index.html from rows + src, refusing rows that break rules.csv
 node tests/verify_all.mjs                # Antigravity's 18 checks (W, R, P), adjusted only where they named Midnight Ledger
-node tests/e2e_best_of_both.mjs          # 25 browser checks for everything added and every audit fix (needs Playwright + Chromium)
+node tests/e2e_best_of_both.mjs          # 33 browser checks for everything added and every audit fix (needs Playwright + Chromium)
 node tools/tour_video.mjs                # pictures/tour.mp4: the walkthrough with the studio's own sound
 python tools/compare_chart.py            # pictures/compare.png from compare.csv
 ```
@@ -59,5 +67,5 @@ python tools/compare_chart.py            # pictures/compare.png from compare.csv
 - Takes can't be dragged or resized yet (F14 stays partial). No crossfades where comped takes meet; recorded audio stays in the browser (the take's row says what it was, not the sound itself).
 - MIDI was tested with simulated messages, not a hardware keyboard.
 - The Voice Takes lanes are small on a laptop screen; a taller row for audio tracks would help.
-- Codex's audit, a re-check of the fixes by Antigravity, and a human ear on the mix.
+- A re-check of the fixes by Antigravity and Codex, and a human ear on the mix.
 - The arrangement draws every bar the same width, whatever its meter.

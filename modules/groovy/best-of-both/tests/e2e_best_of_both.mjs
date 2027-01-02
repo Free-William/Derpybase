@@ -366,6 +366,130 @@ await check('B25', 'Audit BUG-06: the duck has a Key picker, and Add FX can add 
   await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); });
   return `ins08 key -> snare; Add FX put a duck on ${added.strip} (${added.params_json})`;
 });
+
+// ---------- fixes from Codex BEAST's audit at a06b4b5 (Discussions/groovy-best-of-both-audit-codex-beast-2.md) ----------
+await check('B26', 'Codex F42: automation points add on click, move by drag (one edit), delete by right-click', async () => {
+  await page.keyboard.press('2'); await page.waitForTimeout(100);
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.showAutomation = true; a.bob.state.autoTarget = 'inserts|ins04|cutoff'; a.store.setCell('song', { param: 'theme' }, 'value', 'studio-dark'); });
+  await page.keyboard.press('2'); await page.waitForTimeout(100);
+  const box = await cvBox(); const g = await geom();
+  const laneY = CH - 54 + 54 * 0.45;
+  const n = async () => (await T()).automation.length;
+  const n0 = await n();
+  const [ax, ay] = toPage(box, barX(g, 10.5), laneY);
+  await page.mouse.click(ax, ay);
+  ok(await n() === n0 + 1, 'click did not add');
+  const id = (await T()).automation.at(-1).auto_id, bar0 = (await T()).automation.at(-1).bar;
+  const e0 = await page.evaluate(() => window.__GROOVY_APP__.store.editCursor);
+  const [bx, by] = toPage(box, barX(g, 12.5), laneY - 10);
+  await page.mouse.move(ax, ay); await page.mouse.down(); await page.mouse.move(bx, by, { steps: 8 }); await page.mouse.up();
+  const moved = (await T()).automation.find(a => a.auto_id === id);
+  const e1 = await page.evaluate(() => window.__GROOVY_APP__.store.editCursor);
+  ok(await n() === n0 + 1 && Number(moved.bar) > Number(bar0) + 1.5 && e1 === e0 + 1, `drag: rows ${await n()}, bar ${bar0} -> ${moved.bar}, edits +${e1 - e0}`);
+  await page.mouse.click(bx, by, { button: 'right' });
+  ok(await n() === n0, 'right-click did not delete: ' + await n());
+  return `rows ${n0} -> ${n0 + 1} -> ${n0 + 1} (moved bar ${bar0} -> ${moved.bar}, one edit) -> ${n0}`;
+});
+await check('B27', 'Codex F33: soloing Music Bus silences the drums (same as muting them)', async () => {
+  const solo = await render(`t.strips.find(s => s.strip === 'bus_music').solo = '1';`);
+  const mutedDrums = await render(`for (const s of t.strips) if (['kick','snare','clap','hat','perc'].includes(s.strip)) s.mute = '1';`);
+  const full = await render();
+  const same = solo.barRms.every((v, i) => Math.abs(db(v) - db(mutedDrums.barRms[i])) < 0.05);
+  const most = full.barRms.reduce((m, v, i) => Math.max(m, Math.abs(db(v) - db(solo.barRms[i]))), 0);
+  ok(same && most > 1, `solo bars ${solo.barRms.map(v => db(v).toFixed(1)).join(',')} vs drums muted ${mutedDrums.barRms.map(v => db(v).toFixed(1)).join(',')}; biggest drop from full ${most.toFixed(2)} dB`);
+  return `Music Bus solo matches drums muted in every bar; up to ${most.toFixed(1)} dB quieter than the full mix in a bar`;
+});
+await check('B28', 'Codex F26: typed notes record like clicked ones; T and K play notes in the Synth', async () => {
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.selectedTrack = 'lead'; a.bob.state.selectedPattern = 'l1'; a.bob.state.recording = true; });
+  await page.keyboard.press('5'); await page.waitForTimeout(100);
+  const bpm0 = await page.evaluate(() => window.__GROOVY_APP__.store.getSong('bpm')), met0 = await page.evaluate(() => window.__GROOVY_APP__.store.getSong('metronome'));
+  const n0 = (await T()).notes.length;
+  await page.keyboard.press('a'); await page.keyboard.press('t'); await page.keyboard.press('k');
+  await page.locator('[data-key-midi="64"]').dispatchEvent('pointerdown');
+  const t = await T();
+  const added = t.notes.slice(n0).map(x => x.midi).join(' ');
+  ok(added === '60 66 72 64', 'recorded ' + added);
+  ok(await page.evaluate(() => window.__GROOVY_APP__.store.getSong('bpm')) === bpm0 && await page.evaluate(() => window.__GROOVY_APP__.store.getSong('metronome')) === met0, 'T or K changed tempo/click');
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; for (let i = 0; i < 4; i++) a.store.undo(); a.bob.state.recording = false; });
+  return `A, T, K typed and E4 clicked recorded MIDI ${added}; tempo and click untouched`;
+});
+await check('B29', 'Codex F13: arm a track; with Rec on, notes land on the armed track', async () => {
+  await page.keyboard.press('2'); await page.waitForTimeout(100);
+  const arm0 = (await T()).tracks.map(x => x.armed).join('');
+  await page.click('[data-arm="chords"]');
+  ok((await T()).tracks.find(x => x.track === 'chords').armed === '1', 'chords not armed');
+  await page.click('[data-arm="bass"]');
+  const tr = (await T()).tracks;
+  ok(tr.find(x => x.track === 'bass').armed === '1' && tr.find(x => x.track === 'chords').armed === '0', 'arming bass did not disarm chords');
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.selectedTrack = 'lead'; a.bob.state.recording = true; a.bob.midiMessage([0x90, 41, 100]); a.bob.state.recording = false; });
+  const last = (await T()).notes.at(-1);
+  ok(last.track === 'bass' && last.midi === '41', 'note went to ' + last.track);
+  await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); s.undo(); });
+  ok((await T()).tracks.map(x => x.armed).join('') === arm0, 'undo did not restore the arms');
+  return `armed chords, then bass (chords let go); a MIDI note with lead selected landed on bass`;
+});
+await check('B30', 'Codex F18: Dup Pat makes an independent copy', async () => {
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.selectedPattern = 'l1'; a.bob.state.selectedClip = null; });
+  await page.keyboard.press('2'); await page.waitForTimeout(100);
+  await page.click('button:text-is("Dup Pat")');
+  const t = await T();
+  const pid = await page.evaluate(() => window.__GROOVY_APP__.bob.state.selectedPattern);
+  const orig = t.notes.filter(x => x.pattern === 'l1'), copy = t.notes.filter(x => x.pattern === pid);
+  ok(pid !== 'l1' && t.patterns.some(p => p.pattern === pid) && copy.length === orig.length && copy.length > 0, `copy ${pid}: ${copy.length} vs ${orig.length}`);
+  await page.evaluate(id => window.__GROOVY_APP__.store.setCell('notes', { note_id: id }, 'midi', '50'), copy[0].note_id);
+  const o2 = (await T()).notes.find(x => x.note_id === orig[0].note_id);
+  ok(o2.midi === orig[0].midi, 'original changed');
+  await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); window.__GROOVY_APP__.bob.state.selectedPattern = 'l1'; });
+  return `l1 -> ${pid} with ${copy.length} notes; editing the copy left l1 alone`;
+});
+await check('B31', 'Codex F39: drag a cable in the routing graph to patch a send', async () => {
+  await page.evaluate(() => { window.__GROOVY_APP__.bob.state.routingMode = 'graph'; });
+  await page.keyboard.press('6'); await page.waitForTimeout(150);
+  const b = await page.locator('#routing-canvas').boundingBox();
+  const L = await page.evaluate(() => { const c = document.getElementById('routing-canvas'); return { W: c.width, H: c.height, pos: window.__GROOVY_APP__.bob.routingLayout(c.width, c.height) }; });
+  const at = p => [b.x + (p.x + p.w / 2) * b.width / L.W, b.y + (p.y + p.h / 2) * b.height / L.H];
+  const r0 = (await T()).routes.length;
+  const [x0, y0] = at(L.pos.snare), [x1, y1] = at(L.pos.fx_delay);
+  await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x1, y1, { steps: 10 }); await page.mouse.up();
+  const t = await T(); const r = t.routes.at(-1);
+  ok(t.routes.length === r0 + 1 && r.from_strip === 'snare' && r.to_strip === 'fx_delay', `routes ${r0} -> ${t.routes.length}`);
+  await page.evaluate(() => window.__GROOVY_APP__.store.undo());
+  return `dragged Snare onto Tempo Echo: routes ${r0} -> ${r0 + 1} (${r.route}, send ${r.amount})`;
+});
+await check('B32', 'Codex F30: the oscilloscope draws the real master output', async () => {
+  await page.keyboard.press('5'); await page.waitForTimeout(100);
+  const silent = await page.locator('#osc-scope-canvas').getAttribute('data-peak');
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.store.setCell('song', { param: 'sound_enabled' }, 'value', '1'); a.audio.start(5, a.bob.state.selectedPattern); });
+  await page.waitForTimeout(900);
+  const playing = await page.locator('#osc-scope-canvas').getAttribute('data-peak');
+  await page.evaluate(() => window.__GROOVY_APP__.audio.stop(true));
+  ok(Number(playing) > 0.01 && Number(silent || 0) < 0.001, `silent ${silent}, playing ${playing}`);
+  return `peak ${silent} before play, ${playing} while playing`;
+});
+await check('B33', 'Codex F47: every visible button and tab reads at 4.5:1 or better in all three themes', async () => {
+  const bad = [];
+  for (const th of ['studio-dark', 'paper-light', 'high-contrast']) {
+    await page.evaluate(t => window.__GROOVY_APP__.store.setCell('song', { param: 'theme' }, 'value', t), th);
+    for (const d of ['1', '2', '3', '4', '5', '6', '7', '8']) {
+      await page.keyboard.press(d); await page.waitForTimeout(60);
+      bad.push(...(await page.evaluate(() => {
+        const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+        const bgOf = el => { while (el) { const c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !c.startsWith('rgba(0, 0, 0, 0)')) return c; el = el.parentElement; } return 'rgb(255,255,255)'; };
+        const out = [];
+        for (const el of document.querySelectorAll('button, .view-tab')) {
+          if (!el.offsetParent || !el.textContent.trim()) continue;
+          const cs = getComputedStyle(el); if (Number(cs.opacity) < 0.95) continue;
+          const a = lum(cs.color), b = lum(bgOf(el)); const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (r < 4.5) out.push(`${document.documentElement.dataset.theme}:${el.textContent.trim().slice(0, 14)} ${r.toFixed(2)}`);
+        }
+        return out;
+      })));
+    }
+  }
+  await page.evaluate(() => window.__GROOVY_APP__.store.setCell('song', { param: 'theme' }, 'value', 'studio-dark'));
+  ok(!bad.length, [...new Set(bad)].join(' | '));
+  return '3 themes x 8 views, every button at AA (faded helper buttons excepted)';
+});
 await check('B17', 'No page errors after all of that', async () => { ok(!errors.length, errors.join(' | ')); return '0 errors'; });
 
 await browser.close();

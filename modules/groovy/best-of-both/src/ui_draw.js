@@ -28,6 +28,7 @@
     autoTarget: 'inserts|ins04|cutoff',
     routingMode: qs.get('rmode') || 'graph', // graph | orbit
     patchFrom: null,
+    patchDrag: null,     // best-of-both: {from, x, y} while dragging a cable in the routing graph
     recording: false,
     chordType: 'min7',
     euclidHits: 5,
@@ -527,6 +528,7 @@
 
     const body = el('div', { className: 'panel-body', style: 'padding:0;overflow:hidden;' });
     const cv = el('canvas', { id: 'arrange-canvas', width: '1260', height: '275', style: 'width:100%;height:100%;cursor:pointer;' });
+    cv.addEventListener('contextmenu', e => e.preventDefault()); // best-of-both: right-click deletes automation points
     attachArrangeInteractions(cv);
     // best-of-both: drop an audio file on the arrangement to add it as a take at the playhead
     cv.addEventListener('dragover', e => e.preventDefault());
@@ -549,6 +551,24 @@
     store.commitBatch(ids.map(id => { const c = store.tables.clips.find(x => x.clip === id); return { kind: 'del', table: 'clips', match: { clip: id }, row: Object.assign({}, c), index: store.tables.clips.indexOf(c) }; }), `Delete ${ids.length} clip(s)`);
     state.selectedClip = null; state.selClips = [];
     render();
+  }
+
+  // best-of-both (Codex audit F18): duplicate a pattern as its own copy (pattern row + its notes + cc lane rows), as one
+  // edit; a selected clip that played the original switches to the copy, so editing it leaves the original alone
+  function duplicatePattern() {
+    const src = store.tables.patterns.find(p => p.pattern === state.selectedPattern);
+    if (!src) return;
+    let n = 2, pid = src.pattern + '_2';
+    while (store.tables.patterns.some(p => p.pattern === pid)) pid = src.pattern + '_' + (++n);
+    const stamp = String(Date.now()).slice(-5);
+    const ops = [{ kind: 'add', table: 'patterns', match: { pattern: pid }, row: Object.assign({}, src, { pattern: pid, name: `${src.name} copy`, about: `Copy of ${src.pattern}` }) }];
+    store.tables.notes.filter(x => x.pattern === src.pattern).forEach((x, i) => { const id = `${pid}_n${stamp}${i}`; ops.push({ kind: 'add', table: 'notes', match: { note_id: id }, row: Object.assign({}, x, { note_id: id, pattern: pid }) }); });
+    (store.tables.cc || []).filter(x => x.pattern === src.pattern).forEach((x, i) => { const id = `${pid}_c${stamp}${i}`; ops.push({ kind: 'add', table: 'cc', match: { cc_id: id }, row: Object.assign({}, x, { cc_id: id, pattern: pid }) }); });
+    const clip = store.tables.clips.find(c => c.clip === state.selectedClip && c.pattern === src.pattern);
+    if (clip) ops.push({ kind: 'set', table: 'clips', match: { clip: clip.clip }, col: 'pattern', oldVal: src.pattern, newVal: pid });
+    const r = store.commitBatch(ops, `Duplicate pattern ${src.pattern} -> ${pid}${clip ? ` (clip ${clip.clip} now plays it)` : ''}`);
+    if (r && r.ok === false) return;
+    state.selectedPattern = pid; render();
   }
 
   function splitSelectedClip() {
@@ -610,15 +630,45 @@
         return;
       }
 
-      // Click automation lane -> add or update breakpoint
+      // Automation lane: click empty space adds a breakpoint; drag a point to move it (one edit);
+      // right-click or Alt+click a point deletes it. best-of-both (Codex audit F42): points were only ever added.
       if (state.showAutomation && y >= tracksTop + tracksH && x >= leftW) {
         const [tbl, key, param] = state.autoTarget.split('|');
-        const bar = +(1 + Math.max(0, (x - leftW) / barW)).toFixed(2);
-        const norm = Math.max(0, Math.min(1, 1 - (y - (tracksTop + tracksH + 6)) / (autoH - 12)));
-        let val = norm;
-        if (param === 'cutoff') val = Math.round(120 * Math.pow(16000 / 120, norm));
-        else if (param === 'level') val = +(norm * 1.2).toFixed(2);
-        else val = +norm.toFixed(2);
+        const ay = tracksTop + tracksH;
+        const barAt = px => +(1 + Math.max(0, (px - leftW) / barW)).toFixed(2);
+        const valAt = py => {
+          const norm = Math.max(0, Math.min(1, 1 - (py - (ay + 6)) / (autoH - 12)));
+          if (param === 'cutoff') return Math.round(120 * Math.pow(16000 / 120, norm));
+          if (param === 'level') return +(norm * 1.2).toFixed(2);
+          return +norm.toFixed(2);
+        };
+        const yOf = v => { v = Number(v); const n = param === 'cutoff' ? Math.log(Math.max(120, v) / 120) / Math.log(16000 / 120) : param === 'level' ? v / 1.2 : v; return ay + autoH - 6 - Math.max(0, Math.min(1, n)) * (autoH - 12); };
+        const hit = (store.tables.automation || []).filter(a => a.target_table === tbl && a.target_key === key && a.param === param)
+          .map(a => ({ a, d: Math.hypot(leftW + (Number(a.bar) - 1) * barW - x, yOf(a.value) - y) })).filter(h => h.d <= 9).sort((p, q) => p.d - q.d)[0];
+        if (hit && (e.button === 2 || e.altKey)) {
+          store.deleteRow('automation', { auto_id: hit.a.auto_id }, `Delete automation point @ bar ${hit.a.bar}`);
+          audio.rebuildGraph(); drawArrange(); return;
+        }
+        if (e.button === 2) return;
+        if (hit) {
+          const pt = hit.a, ob = pt.bar, ov = pt.value;
+          const onMove = ev => {
+            const nx = (ev.clientX - rect.left) * (cv.width / rect.width), ny = (ev.clientY - rect.top) * (cv.height / rect.height);
+            pt.bar = String(barAt(nx)); pt.value = String(valAt(ny)); drawArrange();
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+            const nb = pt.bar, nv = pt.value; pt.bar = ob; pt.value = ov;
+            const ops = [];
+            if (nb !== ob) ops.push({ kind: 'set', table: 'automation', match: { auto_id: pt.auto_id }, col: 'bar', oldVal: ob, newVal: nb });
+            if (nv !== ov) ops.push({ kind: 'set', table: 'automation', match: { auto_id: pt.auto_id }, col: 'value', oldVal: ov, newVal: nv });
+            if (ops.length) store.commitBatch(ops, `Move automation point -> bar ${nb}, ${nv}`);
+            audio.rebuildGraph(); drawArrange();
+          };
+          window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+          return;
+        }
+        const bar = barAt(x), val = valAt(y);
         const aid = 'a' + String(Date.now()).slice(-5);
         store.addRow('automation', { auto_id: aid, target_table: tbl, target_key: key, param, bar: String(bar), value: String(val), curve: param === 'cutoff' ? 'exp' : 'lin' }, ['auto_id'], `Add automation point @ bar ${bar}`);
         audio.rebuildGraph();
@@ -794,6 +844,7 @@
       ctx.font = '600 11.5px system-ui, sans-serif';
       ctx.fillText(tr.name, 11, y + rowH * 0.64);
       if (tr.solo === '1') { ctx.fillStyle = accent2; ctx.fillText('S', leftW - 28, y + rowH * 0.64); }
+      if (tr.armed === '1') { ctx.fillStyle = '#ef4444'; ctx.fillText('R', leftW - 40, y + rowH * 0.64); } // best-of-both
       if (tr.muted === '1') { ctx.fillStyle = '#ef4444'; ctx.fillText('M', leftW - 42, y + rowH * 0.64); }
 
       // Live hit dot
@@ -863,7 +914,7 @@
       ctx.fillText('AUTOMATION', 10, ay + 16);
       ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif';
       ctx.fillText(`${key}.${param}`, 10, ay + 30);
-      ctx.fillText('Click curve to add pt', 10, ay + 44);
+      ctx.fillText('Click add · drag · right-click del', 10, ay + 44);
 
       const yForVal = val => {
         const v = Number(val);
@@ -927,6 +978,7 @@
         store.addRow('patterns', { pattern: pid, name: 'Pattern ' + (store.tables.patterns.length + 1), steps: '16', bars: '1', color: '#38bdf8', about: 'User pattern' }, ['pattern'], `New pattern ${pid}`);
         state.selectedPattern = pid; render();
       } }),
+      el('button', { className: 'small', textContent: 'Dup Pat', title: 'Copy this pattern with all its notes and lanes into a new pattern of its own (the selected clip switches to the copy if it used this one)', onClick: duplicatePattern }),
       el('button', { className: 'small', textContent: 'Fill 4s', title: 'Fill selected track every 4 steps', onClick: () => fillPatternTrack(4) }),
       el('button', { className: 'small', textContent: 'Shift R', title: 'Rotate selected track steps right by 1', onClick: () => shiftPatternTrack(1) }),
       el('button', { className: 'small', textContent: 'Seed Rand', title: 'Seeded randomize selected track pattern', onClick: randomizePatternTrack }),
@@ -951,6 +1003,7 @@
         }),
         el('button', { className: 'small' + (tr.muted === '1' ? ' danger' : ''), textContent: 'M', title: 'Mute track', onClick: () => { store.setCell('tracks', { track: tr.track }, 'muted', tr.muted === '1' ? '0' : '1'); audio.rebuildGraph(); render(); } }),
         el('button', { className: 'small' + (tr.solo === '1' ? ' active' : ''), textContent: 'S', title: 'Solo track', onClick: () => { store.setCell('tracks', { track: tr.track }, 'solo', tr.solo === '1' ? '0' : '1'); audio.rebuildGraph(); render(); } }),
+        el('button', { className: 'small arm-btn' + (tr.armed === '1' ? ' rec-on' : ''), textContent: 'R', title: 'Arm for recording (tracks.csv armed): with Rec on, played notes land on the armed track; an armed audio track takes mic takes', 'aria-pressed': tr.armed === '1' ? 'true' : 'false', 'data-arm': tr.track, onClick: () => { toggleArm(tr); } }),
         el('button', { className: 'small' + (tr.swing_opt === '1' ? '' : ' danger'), textContent: 'Sw', title: 'Swing opt-in (tracks.csv swing_opt)', onClick: () => { store.setCell('tracks', { track: tr.track }, 'swing_opt', tr.swing_opt === '1' ? '0' : '1'); render(); } }),
       ]);
       row.appendChild(badge);
@@ -1568,14 +1621,7 @@
     const kbd = el('div', { className: 'kbd-wrap', role: 'group', 'aria-label': 'On-screen playable keyboard' });
     const whiteOffs = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23];
     const blackOffs = [[1, 0.7], [3, 1.7], [6, 3.7], [8, 4.7], [10, 5.7], [13, 7.7], [15, 8.7], [18, 10.7], [20, 11.7], [22, 12.7]];
-    const pressNote = midi => {
-      audio.auditionNote(tr.track, midi, 0.88, 0.45);
-      if (state.recording) {
-        const step = Math.floor(((audio.curBar - 1) * 16) % 16);
-        const nid = 'nrec' + String(Date.now()).slice(-5);
-        store.addRow('notes', { note_id: nid, pattern: state.selectedPattern, track: tr.track, step: String(step), midi: String(midi), dur_steps: '2', velocity: '0.86', gate: '0.90', chance: '1.00', ratchet: '1' }, ['note_id'], `Record ${midiName(midi)} @ step ${step + 1}`);
-      }
-    };
+    const pressNote = midi => playNote(tr.track, midi, 0.86, 0.45, null, 'Key'); // best-of-both: one path for every keyboard
     for (const off of whiteOffs) {
       const m = baseMidi + off;
       kbd.appendChild(el('div', { className: 'white-key', 'data-key-midi': m, textContent: midiName(m), onPointerDown: () => pressNote(m) }));
@@ -1658,8 +1704,35 @@
     ]);
     body.appendChild(bar);
     const cv = el('canvas', { id: 'routing-canvas', width: '1220', height: '275', style: 'width:100%;flex:1;min-height:220px;border:1px solid var(--border);border-radius:6px;cursor:pointer;' });
+    // best-of-both (Codex audit F39): drag from one node to another to patch a send (the two-click way still works)
+    const nodeAt = (x, y) => { for (const [id, p] of Object.entries(routingLayout(cv.width, cv.height))) if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) return id; return null; };
+    cv.addEventListener('pointerdown', e => {
+      if (state.routingMode !== 'graph') return;
+      const rect = cv.getBoundingClientRect();
+      const at = ev => [(ev.clientX - rect.left) * (cv.width / rect.width), (ev.clientY - rect.top) * (cv.height / rect.height)];
+      const [x0, y0] = at(e), from = nodeAt(x0, y0);
+      if (!from) return;
+      let moved = false;
+      const onMove = ev => { const [x, y] = at(ev); if (Math.hypot(x - x0, y - y0) > 6) moved = true; if (moved) { state.patchDrag = { from, x, y }; drawRouting(); } };
+      const onUp = ev => {
+        window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+        state.patchDrag = null;
+        if (!moved) return; // a plain click: the click handler below does two-click patching
+        state.suppressRouteClick = true;
+        const [x, y] = at(ev), to = nodeAt(x, y);
+        if (to && to !== from) {
+          const rid = 's' + String(Date.now()).slice(-4);
+          store.addRow('routes', { route: rid, from_strip: from, to_strip: to, kind: 'send', amount: '0.30', pre_fader: '0' }, ['route'], `Patch ${from} -> ${to} (drag)`);
+          audio.rebuildGraph();
+        }
+        state.patchFrom = null;
+        render();
+      };
+      window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    });
     cv.addEventListener('click', e => {
       if (state.routingMode !== 'graph') return;
+      if (state.suppressRouteClick) { state.suppressRouteClick = false; return; }
       const rect = cv.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (cv.width / rect.width);
       const y = (e.clientY - rect.top) * (cv.height / rect.height);
@@ -1806,6 +1879,13 @@
       // Mini level meter inside node
       ctx.fillStyle = '#22c55e';
       ctx.fillRect(p.x + p.w - 36, p.y + 9, Math.round(lvl * 30), 8);
+    }
+    // best-of-both: the cable you're dragging
+    if (state.patchDrag && pos[state.patchDrag.from]) {
+      const p = pos[state.patchDrag.from];
+      ctx.strokeStyle = cs.getPropertyValue('--accent').trim() || '#f59e0b'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(p.x + p.w, p.y + p.h / 2); ctx.lineTo(state.patchDrag.x, state.patchDrag.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineWidth = 1;
     }
   }
 
@@ -2205,6 +2285,30 @@
     }
     render();
   }
+  // best-of-both (Codex audit F26/F13): every keyboard (MIDI, on-screen, computer keys) plays through here, so all
+  // three record alike while Rec is on. Notes land on the armed track (tracks.csv armed) if one is armed, else on
+  // the track you're playing.
+  // Arming one track of a kind (notes or audio) disarms the others of that kind, as one edit
+  function toggleArm(tr) {
+    const audioKind = tr.kind === 'audio', on = tr.armed !== '1';
+    const ops = [];
+    for (const t of store.tables.tracks) {
+      if ((t.kind === 'audio') !== audioKind) continue;
+      const want = t.track === tr.track ? (on ? '1' : '0') : (on ? '0' : t.armed);
+      if (want !== t.armed) ops.push({ kind: 'set', table: 'tracks', match: { track: t.track }, col: 'armed', oldVal: t.armed, newVal: want });
+    }
+    if (ops.length) store.commitBatch(ops, `${on ? 'Arm' : 'Disarm'} ${tr.name}`);
+    render();
+  }
+  function recTrack(fallback) { const a = store.tables.tracks.find(t => t.armed === '1' && t.kind !== 'audio'); return a ? a.track : fallback; }
+  function playNote(track, midi, vel, dur, extra, via) {
+    const tk = state.recording ? recTrack(track) : track;
+    audio.auditionNote(tk, midi, vel, dur, extra);
+    if (!state.recording) return;
+    const nid = 'nrec' + String(Date.now()).slice(-6) + midi, st = recordStep();
+    store.addRow('notes', { note_id: nid, pattern: state.selectedPattern, track: tk, step: String(st), midi: String(midi), dur_steps: '2', velocity: vel.toFixed(2), gate: '0.90', chance: '1.00', ratchet: '1' }, ['note_id'], `${via || 'Key'} record ${midiName(midi)} on ${tk} @ step ${st + 1}`);
+    if (state.activeDock === 'pianoroll') drawPianoRoll();
+  }
   function recordStep() { return Math.floor(((audio.curBar - Math.floor(audio.curBar)) * 16) + 1e-6); }
   function learnPick(id, target) { state.midi.learnArm = false; state.midi.learnCtrl = id; state.midi.learnTarget = target || ''; render(); }
   // best-of-both (audit BUG-02): a mapped CC turns the knob on screen, or, when its view is closed, writes the same row the knob would
@@ -2236,12 +2340,7 @@
     state.midi.last = data.map(b => b.toString(16).padStart(2, '0')).join(' ');
     if (kind === 0x90 && d2 > 0) {
       const lb = state.midi.liveBend || 0; // best-of-both (audit BUG-08): the wheel bends what you play even with Rec off
-      audio.auditionNote(state.selectedTrack, d1, d2 / 127, 0.4, lb ? { bend: [[0, lb]] } : null);
-      if (state.recording) {
-        const nid = 'nmidi' + String(Date.now()).slice(-6) + d1;
-        store.addRow('notes', { note_id: nid, pattern: state.selectedPattern, track: state.selectedTrack, step: String(recordStep()), midi: String(d1), dur_steps: '2', velocity: (d2 / 127).toFixed(2), gate: '0.90', chance: '1.00', ratchet: '1' }, ['note_id'], `MIDI record ${midiName(d1)} @ step ${recordStep() + 1}`);
-        if (state.activeDock === 'pianoroll') drawPianoRoll();
-      }
+      playNote(state.selectedTrack, d1, d2 / 127, 0.4, lb ? { bend: [[0, lb]] } : null, 'MIDI');
       return;
     }
     if (kind === 0xE0 || (kind === 0xB0 && d1 === 1 && state.recording)) {
@@ -2334,7 +2433,7 @@
     return body;
   }
 
-  window.__GROOVY_APP__.bob = { midiMessage, compTake, splitTake, cycleMeter, walkthrough, addTakeFromBuffer, setCcPoint, state };
+  window.__GROOVY_APP__.bob = { midiMessage, compTake, splitTake, cycleMeter, walkthrough, addTakeFromBuffer, setCcPoint, routingLayout, state };
 
   function render() {
     document.documentElement.setAttribute('data-theme', store.getSong('theme', 'studio-dark'));
@@ -2449,23 +2548,23 @@
       const W = scCv.width, H = scCv.height;
       sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0e1117';
       sctx.fillRect(0, 0, W, H);
-      sctx.strokeStyle = '#22c55e'; sctx.lineWidth = 1.6;
+      // best-of-both (Codex audit F30): the trace is the master output itself (a 2048-sample tap), started on a
+      // rising zero crossing so a steady tone stands still; silence draws a flat line and says so
+      const buf = state.lastMeters.scope;
+      const cs2 = getComputedStyle(document.documentElement);
+      sctx.strokeStyle = cs2.getPropertyValue('--accent').trim() || '#22c55e'; sctx.lineWidth = 1.6;
+      let peak = 0;
+      if (buf) for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]));
       sctx.beginPath();
-      const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
-      const pMap = tr ? store.getInstParams(tr.instrument) : {};
-      const w1 = pMap.osc_wave || 'triangle';
-      for (let x = 0; x < W; x++) {
-        const ph = (x / W) * 4 * Math.PI * 2;
-        let yv = Math.sin(ph);
-        if (w1 === 'sawtooth') yv = 2 * ((ph / (2 * Math.PI)) % 1) - 1;
-        else if (w1 === 'square') yv = Math.sin(ph) >= 0 ? 0.85 : -0.85;
-        else if (w1 === 'triangle') yv = (2 / Math.PI) * Math.asin(Math.sin(ph));
-        const y = H / 2 - yv * (H * 0.36);
-        if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-      }
+      if (buf && peak > 1e-4) {
+        let z = 0; for (let i = 1; i < buf.length / 2; i++) if (buf[i - 1] < 0 && buf[i] >= 0) { z = i; break; }
+        const n = Math.min(1024, buf.length - z), gain = 0.9 / Math.max(peak, 0.05);
+        for (let x = 0; x < W; x++) { const v = buf[z + Math.floor(x / W * n)] * gain; const y = H / 2 - v * (H * 0.45); if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y); }
+      } else { sctx.moveTo(0, H / 2); sctx.lineTo(W, H / 2); }
       sctx.stroke();
-      sctx.fillStyle = '#94a3b8'; sctx.font = '9.5px ui-monospace, monospace';
-      sctx.fillText(`OSCILLOSCOPE · ${w1.toUpperCase()} + ${(pMap.osc2_wave || 'sine').toUpperCase()}`, 8, 12);
+      sctx.fillStyle = cs2.getPropertyValue('--muted').trim() || '#94a3b8'; sctx.font = '9.5px ui-monospace, monospace';
+      scCv.dataset.peak = peak.toFixed(4);
+      sctx.fillText(peak > 1e-4 ? `OSCILLOSCOPE · MASTER OUT · peak ${(20 * Math.log10(peak)).toFixed(1)} dB` : 'OSCILLOSCOPE · MASTER OUT · silent (play or press a key)', 8, 12);
     }
     // Master FFT
     const fftCv = document.getElementById('master-fft-canvas');
@@ -2510,6 +2609,14 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (store.undo()) { audio.rebuildGraph(); render(); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); if (store.redo()) { audio.rebuildGraph(); render(); } return; }
     if (e.key === '?') { e.preventDefault(); openHelpDialog(); return; }
+    // best-of-both (Codex audit F26): in Synth and Piano Roll the letter keys are a keyboard first, so T (F#) and
+    // K (C above) play and record notes instead of tap tempo and the click; their buttons still work there
+    if ((state.activeDock === 'synth' || state.activeDock === 'pianoroll') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && QWERTY_MAP[e.key.toLowerCase()] !== undefined) {
+      const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
+      const base = tr && tr.kind === 'bass' ? 36 : 60;
+      playNote(state.selectedTrack, base + QWERTY_MAP[e.key.toLowerCase()], 0.85, 0.35, null, 'Typing');
+      return;
+    }
     if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && state.activeDock !== 'synth' && state.activeDock !== 'pianoroll') { toggleMicTake(); return; } // best-of-both
     if (e.key.toLowerCase() === 't' && !e.ctrlKey) { handleTapTempo(); return; }
     if (e.key.toLowerCase() === 'l') { store.setCell('song', { param: 'loop' }, 'value', store.getSong('loop', '0') === '1' ? '0' : '1'); render(); return; }
@@ -2519,11 +2626,6 @@
     if ((e.key === 'Delete' || e.key === 'Backspace') && state.activeDock !== 'pianoroll') { e.preventDefault(); deleteSelection(); return; } // best-of-both (audit BUG-07)
     const vMatch = store.tables.views.find(v => v.shortcut === e.key && v.area === 'dock');
     if (vMatch) { state.activeDock = vMatch.view; render(); return; }
-    if ((state.activeDock === 'synth' || state.activeDock === 'pianoroll') && QWERTY_MAP[e.key.toLowerCase()] !== undefined) {
-      const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
-      const base = tr && tr.kind === 'bass' ? 36 : 60;
-      audio.auditionNote(state.selectedTrack, base + QWERTY_MAP[e.key.toLowerCase()], 0.85, 0.35);
-    }
   });
 
   // Composite live studio canvas + audio recorder for Endpoint 2 (Arrangement + Live Meters + Orbit / Spectrum!)

@@ -1,0 +1,4 @@
+key,value,why
+num_ctx,8192,"The context every voice call asks Ollama for. A prompt that wouldn't fit (estimated at 4 characters a token, with room left for num_predict) is refused before the call, because Ollama would cut it from the front without a word (audit3 CW-P2-6)."
+num_predict,1500,"The cap on one reply: a status post or a bus line is a few short paragraphs. A reply that hits it (done_reason length) is cut off mid-thought, so it is not posted; the ladder hands the job to the next rung down."
+temperature,0.4,"A little variety in how a voice says things; the strangers check and the rules still hold every reply."

@@ -1,0 +1,20 @@
+{"q": "G01", "seconds": 12.3}
+{"q": "G02", "seconds": 12.3}
+{"q": "G03", "seconds": 12.3}
+{"q": "G04", "seconds": 12.3}
+{"q": "G05", "sql": "", "answer": "", "cites": ["R07"], "refuse": "Coverage months run 2022-01 to 2026-11. December 2026 is outside this range and no month row exists for it.", "seconds": 5.1}
+{"q": "G06", "seconds": 12.4}
+{"q": "G07", "seconds": 12.5}
+{"q": "G08", "seconds": 12.4}
+{"q": "G09", "seconds": 12.4}
+{"q": "G10", "seconds": 12.4}
+{"q": "G11", "seconds": 12.3}
+{"q": "G12", "seconds": 12.5}
+{"q": "G13", "seconds": 12.7}
+{"q": "G14", "seconds": 12.6}
+{"q": "G15", "seconds": 12.5}
+{"q": "G16", "seconds": 12.5}
+{"q": "G17", "seconds": 12.5}
+{"q": "G18", "seconds": 12.6}
+{"q": "G19", "seconds": 12.5}
+{"q": "G20", "sql": "", "answer": "", "cites": [], "refuse": "The health plan's data does not record household income information (R10). The layer explicitly excludes income, race, and certain diagnoses from its recorded facts.", "seconds": 6.7}

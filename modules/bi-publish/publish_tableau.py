@@ -51,9 +51,10 @@ class TableauError(RuntimeError):
 
 
 def _x(s):
+    import html
     if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", s or ""):
         raise TableauError("invalid XML character")
-    return (s or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+    return html.escape(s or "", quote=True)
 
 
 def _tds_root(path):

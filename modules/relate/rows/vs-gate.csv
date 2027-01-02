@@ -1,0 +1,20 @@
+check,what the hand-written check does,relationship that proposes it,status,note
+K01,CCLF1 through date before from date,order,found,"proposed as 'clm_from_dt is never after clm_thru_dt' with its 4 exceptions"
+K02,CCLF5 through date before from date,order,found,"proposed as 'the same day' on professional lines, with both directions as exceptions"
+K03,CCLF1 service starts after the file was made,order,found,"proposed as 'clm_from_dt is never after clm_idr_ld_dt' (the load date), no exceptions in the sample"
+K04,CCLF5 service starts after the file was made,order,found,same as K03 for CCLF5
+K05,CCLF1 negative paid on an original claim,,not found,"a sign rule tied to an adjustment code: no relationship kind reads signs yet"
+K06,CCLF5 negative paid on an original claim,,not found,as K05
+K07,CCLF6 negative paid on an original claim,,not found,as K05
+K08,CCLF1 claim with no member id,fill,partly,"a blank id is not proposed as a hold; a linked feed can propose a fill"
+K09,MCD_CLAIMS amounts 20x their history (cents),drift,found,"the same idea as one row for every amount column in every feed"
+K10,MCD_ROSTER unreadable birth date,drift,partly,"a whole month in a new format is caught; one unreadable value is not"
+K11,CLIN_ROSTER NPI check digit,depends,partly,"the check digit needs a checksum, not a relationship; the NPI shared by two clinicians (B29) is found"
+K12,ADT unreadable event time,drift,found,the ADT format switch of 2024-03 is held as a drift
+K13,CCLF1 facility not on any facility roster,same_as not found,found,"the same idea for every key link, not one column pair"
+K14,CCLF1 Medicare secondary payer note,,not found,a business flag rather than a relationship
+K15,MCD_ROSTER aged rate cell before the 65th birthday,joined,not found,"rate cell against birth decade is in reach of joined; not learned at 400 members"
+K16,IMMUNIZ invalid administration date,order,partly,birth date before administration date is proposed; an invalid value is not
+K17,CCLF5 invalid professional service date,drift,partly,as K10
+K18,CHART_REVIEW sample position not a positive integer,,not found,a value-shape rule
+K19,IMMUNIZ no id and no usable birth date,,not found,a rule about blanks across columns

@@ -59,6 +59,50 @@ def read_rows(path):
 TILES = read_rows(os.path.join(HERE, "tiles.csv"))
 BECOME = read_rows(os.path.join(HERE, "become.csv"))   # what a field carries in the tool's layer, and in ours
 BEYOND = read_rows(os.path.join(HERE, "beyond.csv"))   # what the save step says beyond the files: work here, keep it there; the plugin
+QUICK_PATHS = read_rows(os.path.join(HERE, "quick_paths.csv"))   # C118: row-driven fewer-steps quick actions
+
+
+def check():
+    """Problems with the rows this page draws from, as sentences (C103-F08, C118). build refuses when there are any."""
+    bad = []
+    beyond = read_rows(os.path.join(HERE, "beyond.csv"))
+    ids = [r["id"] for r in beyond]
+    bad += ["beyond.csv: id %r appears twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for r in beyond:
+        if not (r.get("id") or "").strip() or not (r.get("title") or "").strip() or not (r.get("line") or "").strip():
+            bad.append("beyond.csv %r: every panel needs an id, a title and a line" % r.get("id"))
+        if bool((r.get("link_label") or "").strip()) != bool((r.get("link_href") or "").strip()):
+            bad.append("beyond.csv %s: a link needs both its label and its address" % r["id"])
+        if (r.get("link_href") or "") and not r["link_href"].startswith("https://"):
+            bad.append("beyond.csv %s: links go to https:// addresses, not %r" % (r["id"], r["link_href"]))
+    lays = read_rows(os.path.join(HERE, "layouts.csv"))
+    ids = [r["id"] for r in lays]
+    bad += ["layouts.csv: id %r appears twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for r in lays:
+        for s in (r.get("slots") or "").split("|"):
+            try:
+                x, y, w, h = [float(v) for v in s.split()]
+            except ValueError:
+                bad.append("layouts.csv %s: slot %r is not four numbers x y w h" % (r["id"], s))
+                continue
+            if not (0 <= x and 0 <= y and w > 0 and h > 0 and x + w <= 1.0001 and y + h <= 1.0001):
+                bad.append("layouts.csv %s: slot %r must sit inside the page (0..1) with a size" % (r["id"], s))
+    tile_ids = {t["id"] for t in read_rows(os.path.join(HERE, "tiles.csv"))}
+    qps = read_rows(os.path.join(HERE, "quick_paths.csv"))
+    qids = [r["id"] for r in qps]
+    bad += ["quick_paths.csv: id %r appears twice" % i for i in sorted({i for i in qids if qids.count(i) > 1})]
+    for r in qps:
+        if not (r.get("id") or "").strip() or not (r.get("label") or "").strip():
+            bad.append("quick_paths.csv %r: every quick path needs an id and label" % r.get("id"))
+        for tid in [x for x in (r.get("tiles") or "").split("|") if x]:
+            if tid not in tile_ids:
+                bad.append("quick_paths.csv %s: unknown tile %r" % (r["id"], tid))
+    return bad
+
+
+_problems = check()
+if _problems:   # the page would draw broken panels or slots; stop here, naming each row
+    raise SystemExit("\n".join(_problems))
 LAYOUTS = [{"id": r["id"], "name": r["name"], "slots": [[float(x) for x in s.split()] for s in r["slots"].split("|")]}
            for r in read_rows(os.path.join(HERE, "layouts.csv"))]
 
@@ -94,6 +138,18 @@ def tableau_part(tmp, db_path, cat):
     sheets = [dict(t, tools="both") for t in TILES]
     twb = TW.native_workbook(iir, sheets)
     twb, calcs = TW.keep_calc_names(twb, tds, iir)
+    # C118-F03b: to_twb writes caption="member_id" onto disambiguated columns like [member_id (dim_member)], creating
+    # duplicate visible captions in the base workbook when the team's .tds left those captions unset. Keep the team's
+    # .tds captions on the workbook's data source so no spurious duplicate-caption refusal fires on non-caption edits.
+    tds_caps = {f["name"]: f["caption"] for f in res["inventory"]["fields"]}
+    wb_el = ET.fromstring(twb.encode("utf-8"))
+    ds_el = wb_el.find("datasources/datasource")
+    if ds_el is not None:
+        for col in ds_el.findall("column"):
+            nm = (col.get("name") or "").strip("[]")
+            if nm in tds_caps and tds_caps[nm] is None and "caption" in col.attrib:
+                del col.attrib["caption"]
+        twb = b._xml_text(wb_el)
     twb_path = os.path.join(tmp, WORKBOOK + ".twb")
     with open(twb_path, "w", encoding="utf-8") as f:
         f.write(twb)
@@ -300,7 +356,7 @@ def build(out):
                 with open(p, "w", encoding="utf-8", newline="\n") as f:
                     f.write(v)
     data = {"by": VERSION, "tableau": tab, "powerbi": pbi, "tiles": TILES, "layouts": LAYOUTS, "become": BECOME, "beyond": BEYOND,
-            "claims": TW.claims(db_path)}
+            "quick_paths": QUICK_PATHS, "claims": TW.claims(db_path)}
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), default=_jsonable)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -309,7 +365,11 @@ def build(out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) == 2 and a[0] == "build":
+    if _problems:
+        sys.exit("\n".join(_problems))
+    if a == ["--check"] or a == ["check"]:
+        print("your-layer rows ok: %d beyond panels, %d layouts, %d quick paths" % (len(BEYOND), len(LAYOUTS), len(QUICK_PATHS)))
+    elif len(a) == 2 and a[0] == "build":
         d = build(a[1])
         print("tableau: %d fields, %d proposals; power bi: %d tables, %d proposals; %d tiles, %d layouts" % (
             len(d["tableau"]["inv"]["fields"]), len(d["tableau"]["proposals"]), len(d["powerbi"]["inv"]["tables"]),

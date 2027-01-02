@@ -13,6 +13,7 @@ brain-carnival,process-log
 brain-carnival,forks
 brain-carnival,terrain
 brain-carnival,history
+brain-carnival,good-humans
 brain-carnival,derpish
 brain-carnival,cloud-trials
 brain-carnival,carry
@@ -124,3 +125,6 @@ core,complete-layer
 core,effects
 brain-carnival,claims
 brain-carnival,groovy-ride
+core,ai-extract
+enterprise,ai-extract
+enterprise,relate

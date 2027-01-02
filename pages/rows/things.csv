@@ -63,6 +63,7 @@ dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project
 desktop,Derpy Desktop,modules/desktop/README.md,"Studio in its own window and your own Derpy in the tray, each face made of rows"
 rights,Rights,modules/rights/README.md,"Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI"
 history,History,modules/history/README.md,"A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed"
+good-humans,Good Humans,modules/good-humans/README.md,"What would Mister Rogers do? Seven sourced questions for decisions that affect others, the kindergarten test, and the satire rules: punch up, the fact holds, hit the act"
 get-derpy,Get Derpy,modules/get-derpy/README.md,A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes
 derpish,Derpish,modules/derpish/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
 cloud-trials,Cloud trials,modules/cloud-trials/README.md,"The tests our small local models take, handed to cloud agents as one paste-in packet per chat and scored by each tool's own scorer, every week"
@@ -82,3 +83,5 @@ complete-layer,The complete semantic layer,spec/complete-layer/README.md,"A star
 gearwell,Gearwell robot health plan,data/examples/gearwell/README.md,"An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key"
 claims,Claims,modules/claims/README.md,"Independent checks by default, scaled to stakes: claims above a threshold get a check row from another family or a reproduction, and a check counts what is still unchecked"
 groovy-ride,"Groovy, the whole DAW",modules/groovy/ride/README.md,"The archetypes build a music studio matching Logic Pro and FL Studio from rows, get audited, borrow from toys and games (rejects shown and heard), and credit only makers who welcome AI"
+ai-extract,AI extracts of the semantic layer,modules/ai-extract/README.md,"A task-scoped slice of the complete semantic layer a small model can read whole, with an answer gate and the main layer as tall Parquet that AI, Tableau and Power BI extracts project from"
+relate,Relate,modules/relate/README.md,"Relationships between columns and between values do the work: links, crosswalks, rules, orders, aliases and drift found in a delivery, each proposed as a row, grouped so a person answers a rule and its exceptions once"

@@ -19,3 +19,59 @@ check box,business/food pantry/food safety,11,flag field,with,"flag box|""missin
 check box,business/food pantry/food safety,12,flag,with,"flag field|""status""|""review"""
 check box,business/food pantry/food safety,13,complete,both,has warmth|has days
 check box,business/food pantry/food safety,14,answer,either,complete|safe|flag
+sample start,business/food pantry/food safety,1,answer,whole number field,"it|""start"""
+sample end,business/food pantry/food safety,1,answer,whole number field,"it|""end"""
+positive span,business/food pantry/food safety,1,a,sample start,it
+positive span,business/food pantry/food safety,2,b,sample end,it
+positive span,business/food pantry/food safety,3,answer,less than,a|b
+sample minutes,business/food pantry/food safety,1,a,sample start,it
+sample minutes,business/food pantry/food safety,2,b,sample end,it
+sample minutes,business/food pantry/food safety,3,length,minus,b|a
+sample minutes,business/food pantry/food safety,4,reading,look up,"it|""warmth"""
+sample minutes,business/food pantry/food safety,5,pair,compare,reading|reading
+sample minutes,business/food pantry/food safety,6,change,field,"pair|""change"""
+sample minutes,business/food pantry/food safety,7,finite,is,change|0
+sample minutes,business/food pantry/food safety,8,bad,unsure as,"""cannot judge""|""not a number"""
+sample minutes,business/food pantry/food safety,9,value,either,finite|reading|bad
+sample minutes,business/food pantry/food safety,10,warm,more than,value|@warmest allowed
+sample minutes,business/food pantry/food safety,11,answer,either,warm|length|0
+cold sample,business/food pantry/food safety,1,answer,is,it|0
+stretch key,business/food pantry/food safety,1,place,field,"it|""n"""
+stretch key,business/food pantry/food safety,2,prefix,first n of,durations|place
+stretch key,business/food pantry/food safety,3,answer,count where,prefix|cold sample
+sample value,business/food pantry/food safety,1,answer,field,"it|""item"""
+stretch length,business/food pantry/food safety,1,parts,each,it|sample value
+stretch length,business/food pantry/food safety,2,answer,add up,parts
+warm stretch,business/food pantry/food safety,1,rows,in order of,samples|sample start
+warm stretch,business/food pantry/food safety,2,starts,each,rows|sample start
+warm stretch,business/food pantry/food safety,3,ends,each,rows|sample end
+warm stretch,business/food pantry/food safety,4,n,count,rows
+warm stretch,business/food pantry/food safety,5,limit,minus,n|1
+warm stretch,business/food pantry/food safety,6,prior,first n of,ends|limit
+warm stretch,business/food pantry/food safety,7,later,from place,starts|2
+warm stretch,business/food pantry/food safety,8,joined,is,prior|later
+warm stretch,business/food pantry/food safety,9,first,first of,starts
+warm stretch,business/food pantry/food safety,10,last,last of,ends
+warm stretch,business/food pantry/food safety,11,left,is,first|lo
+warm stretch,business/food pantry/food safety,12,right,is,last|hi
+warm stretch,business/food pantry/food safety,13,bounds,both,left|right
+warm stretch,business/food pantry/food safety,14,positive,every where,rows|positive span
+warm stretch,business/food pantry/food safety,15,inside,both,joined|positive
+warm stretch,business/food pantry/food safety,16,complete,both,inside|bounds
+warm stretch,business/food pantry/food safety,17,lower,is whole number,lo
+warm stretch,business/food pantry/food safety,18,upper,is whole number,hi
+warm stretch,business/food pantry/food safety,19,whole,both,lower|upper
+warm stretch,business/food pantry/food safety,20,covered,both,whole|complete
+warm stretch,business/food pantry/food safety,21,durations,each,rows|sample minutes
+warm stretch,business/food pantry/food safety,22,peak,largest of,durations
+warm stretch,business/food pantry/food safety,23,valid,is,peak|peak
+warm stretch,business/food pantry/food safety,24,entries,numbered from,durations|1
+warm stretch,business/food pantry/food safety,25,groups,group,entries|stretch key
+warm stretch,business/food pantry/food safety,26,lengths,each pile,groups|stretch length
+warm stretch,business/food pantry/food safety,27,totals,values of,lengths
+warm stretch,business/food pantry/food safety,28,longest,largest of,totals
+warm stretch,business/food pantry/food safety,29,checked,either,valid|longest|peak
+warm stretch,business/food pantry/food safety,30,missing,unsure as,"""missing""|""incomplete recording window"""
+warm stretch,business/food pantry/food safety,31,result,either,covered|checked|missing
+warm stretch,business/food pantry/food safety,32,empty,is,n|0
+warm stretch,business/food pantry/food safety,33,answer,either,empty|missing|result

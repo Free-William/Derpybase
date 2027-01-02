@@ -174,11 +174,17 @@
        one value would reopen as once the grade filter is cleared (Codex BEAST, post-merge finding on PR 994) */
     var ctx = (st.filters || []).filter(function (f) { return f && f[0] !== 'rid' && f[0] !== 'grp'; });
     var ctxText = ctx.map(function (f) {
+      if (f.length === 2) return f[0] + ' = ' + JSON.stringify(f[1]);
       if (f[0] === 'in' || f[0] === 'nin') return f[1] + (f[0] === 'nin' ? ' not in (' : ' in (') + (f[2] || []).map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
       return JSON.stringify(f);
     });
-    ctx.forEach(function (f) { if (f[1] && narrowFields.indexOf(f[1]) < 0) narrowFields.push(f[1]); });
-    ctx.forEach(function (f) { if (f[0] === 'in' && (f[2] || []).length === 1 && fixedFields.indexOf(f[1]) < 0) fixedFields.push(f[1]); });
+    ctx.forEach(function (f) {
+      var field = f.length === 2 ? f[0] : f[1];
+      if (!field) return;
+      if (narrowFields.indexOf(field) < 0) narrowFields.push(field);
+      if ((f.length === 2 || (f[0] === 'in' && (f[2] || []).length === 1)) &&
+          fixedFields.indexOf(field) < 0) fixedFields.push(field);
+    });
     /* Step 2 check: re-running filter against full dataset must return the exact saved keys; otherwise bind exact rid snapshot
        (Antigravity, narrow-next-ghost); either way the view filters are spelled into the expression */
     var predExact = predFilter && sameIndices(seen, predicateIndices(all, predFilter));
@@ -211,6 +217,18 @@
   }
 
   /* ---- Step 3: Profile the set against everyone (rows/signals.csv) ---- */
+  function periodIndex(value, unit) {
+    var date = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value);
+    if (!date) return Number(value);
+    if (date[3] && !/^month/i.test(unit)) return Date.UTC(+date[1], +date[2] - 1, +date[3]) / 86400000;
+    return +date[1] * 12 + +date[2];
+  }
+
+  function concentration(counts) {
+    var weights = Object.values(counts), total = weights.reduce(function (a, b) { return a + b; }, 0);
+    return weights.reduce(function (a, n) { return a + Math.pow(n / total, 2); }, 0);
+  }
+
   function profile(ds, flag) {
     var all = S.D[ds] || [], set = rowsForFlag(ds, flag), hasW = hasCountRows(ds);
     var fs = S.fieldsOf(ds), minKeys = parseMinKeys();
@@ -221,9 +239,10 @@
 
     /* Per-field coverage & distinct stats (used by both signals and mart_rules) */
     fs.forEach(function (f) {
-      var fn = f.field, covS = 0, covA = 0, valsS = {}, valsA = {};
+      var fn = f.field, covS = 0, covA = 0, eligible = 0, valsS = {}, valsA = {};
       set.forEach(function (r) {
         var w = weightOf(r, hasW), v = r[fn];
+        if (f.kind === 'measure' ? num(v) : isFilled(v)) eligible += w;
         if (isFilled(v)) { covS += w; valsS[String(v)] = (valsS[String(v)] || 0) + w; }
       });
       all.forEach(function (r) {
@@ -233,7 +252,7 @@
       var distinctS = Object.keys(valsS).length, distinctA = Object.keys(valsA).length;
       fieldStats[fn] = {
         field: fn, label: flabel(ds, fn), kind: f.kind,
-        coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
+        filled_keys: eligible, coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
         distinct_in_set: distinctS, distinct_all: distinctA,
         vals_set: valsS, vals_all: valsA,
         constant: distinctS <= 1,
@@ -253,6 +272,9 @@
     }
 
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
+    // Keep coverage for the mart, but every signal (including pairs and levels)
+    // must use only fields with enough contributing keys.
+    fs = fs.filter(function (f) { return fieldStats[f.field].filled_keys >= minKeys; });
     var spanMin = LIM('span', 3);
     var shiftHi = LIM('shift_high', 1.5);
     var shiftLo = LIM('shift_low', 0.67);
@@ -265,11 +287,15 @@
     /* time_span & time_shift */
     fs.filter(function (f) { return f.kind === 'time' && !fieldStats[f.field].constant; }).forEach(function (f) {
       var tsSet = S.times(set, f.field), tsAll = S.times(all, f.field);
-      if (tsSet.length >= spanMin) {
+      var periods = new Set(tsSet.filter(isFilled).map(function (v) { return periodIndex(v, f.unit); }).filter(Number.isFinite));
+      var first = Infinity, last = -Infinity;
+      periods.forEach(function (v) { first = Math.min(first, v); last = Math.max(last, v); });
+      var span = last - first;
+      if (periods.size >= LIM('periods', 3) && span >= spanMin) {
         signals.push({
           row_id: nextId(), signal: 'time_span', field: f.field, label: flabel(ds, f.field),
-          span: tsSet.length, grain: (f.unit || 'period').toLowerCase(), score: tsSet.length,
-          how_js: 'times(set.' + f.field + ').length = ' + tsSet.length + ' >= ' + spanMin
+          span: span, periods: periods.size, grain: (f.unit || 'period').toLowerCase(), score: span,
+          how_js: 'periods(set.' + f.field + ') = ' + periods.size + ', span = ' + span
         });
       }
       if (tsAll.length >= 2) {
@@ -277,10 +303,10 @@
         var sLast = set.reduce(function (a, r) { return a + (r[f.field] >= cut ? weightOf(r, hasW) : 0); }, 0) / setN;
         var aLast = all.reduce(function (a, r) { return a + (r[f.field] >= cut ? weightOf(r, hasW) : 0); }, 0) / allN;
         var lift = aLast > 0 ? sLast / aLast : 0;
-        if (lift >= shiftHi || (lift > 0 && lift <= shiftLo)) {
+        if (aLast > 0 && (lift >= shiftHi || lift <= shiftLo)) {
           signals.push({
             row_id: nextId(), signal: 'time_shift', field: f.field, label: flabel(ds, f.field),
-            share_set: pct(sLast), share_all: pct(aLast), lift: +lift.toFixed(2), score: Math.abs(Math.log(lift || 1)),
+            share_set: pct(sLast), share_all: pct(aLast), lift: +lift.toFixed(2), score: Math.abs(Math.log(lift || Number.EPSILON)),
             how_js: 'last_third_share(set.' + f.field + ') / all = ' + pct(sLast) + ' / ' + pct(aLast)
           });
         }
@@ -352,33 +378,44 @@
     /* geo_spread */
     fs.filter(function (f) { return f.kind === 'geo' && !fieldStats[f.field].constant; }).forEach(function (f) {
       var stF = fieldStats[f.field], ratio = stF.distinct_all ? stF.distinct_in_set / stF.distinct_all : 1;
-      var hhi = Object.keys(stF.vals_set).reduce(function (acc, k) { var sh = stF.vals_set[k] / setN; return acc + sh * sh; }, 0);
-      if (ratio <= LIM('spread', 0.3) || hhi >= LIM('hhi', 0.25)) {
+      var hhi = concentration(stF.vals_set), baseline = concentration(stF.vals_all);
+      if (ratio <= LIM('spread', 0.3) || hhi / baseline >= LIM('geo_hhi_lift', 1.25)) {
         var top3 = Object.keys(stF.vals_set).sort(function (a, b) { return stF.vals_set[b] - stF.vals_set[a]; }).slice(0, 3);
-        var share = top3.reduce(function (a, k) { return a + stF.vals_set[k]; }, 0) / setN;
+        var share = top3.reduce(function (a, k) { return a + stF.vals_set[k]; }, 0) / (setN * stF.coverage_in_set);
         signals.push({
           row_id: nextId(), signal: 'geo_spread', field: f.field, label: flabel(ds, f.field),
-          n_places: top3.length, share: pct(share), hhi: +hhi.toFixed(2), score: hhi * 4,
-          how_js: 'distinct_ratio(' + f.field + ') = ' + ratio.toFixed(2) + ', HHI = ' + hhi.toFixed(2)
+          n_places: top3.length, share: pct(share), hhi: +hhi.toFixed(2), baseline: baseline, score: hhi / baseline,
+          how_js: 'distinct_ratio(' + f.field + ') = ' + ratio.toFixed(2) + ', HHI = ' + hhi.toFixed(2) + ', overall = ' + baseline.toFixed(2)
         });
       }
     });
 
-    /* pairs: two non-constant dims whose joint top cell has lift >= 2 */
+    /* Compare each supported joint cell with both marginals on complete pairs. */
     var pairDims = dimFields.filter(function (f) { return !fieldStats[f.field].constant; }).slice(0, 6);
     var bestPair = null;
     for (var i = 0; i < pairDims.length; i++) {
       for (var j = i + 1; j < pairDims.length; j++) {
         var fa = pairDims[i].field, fb = pairDims[j].field, cs = {}, ca = {};
-        set.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; cs[k] = (cs[k] || 0) + weightOf(r, hasW); } });
-        all.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; ca[k] = (ca[k] || 0) + weightOf(r, hasW); } });
+        function tally(rows, cells) {
+          var m = {a: new Map(), b: new Map(), total: 0};
+          rows.forEach(function (r) {
+            if (!isFilled(r[fa]) || !isFilled(r[fb])) return;
+            var w = weightOf(r, hasW), key = JSON.stringify([r[fa], r[fb]]);
+            cells[key] = (cells[key] || 0) + w;
+            m.a.set(r[fa], (m.a.get(r[fa]) || 0) + w);
+            m.b.set(r[fb], (m.b.get(r[fb]) || 0) + w);
+            m.total += w;
+          });
+          return m;
+        }
+        var sub = tally(set, cs), pop = tally(all, ca);
+        if (sub.a.size < 2 || sub.b.size < 2) continue;
         Object.keys(cs).forEach(function (k) {
-          var wS = cs[k], wA = ca[k] || 0;
-          if (wS < minKeys || !wA) return;
-          var lift = (wS / setN) / (wA / allN);
-          if (lift >= pairLiftMin && (!bestPair || lift > bestPair.lift)) {
-            var p = k.split('\u0001');
-            bestPair = { fieldA: fa, fieldB: fb, a: p[0], b: p[1], lift: +lift.toFixed(2), keys: Math.round(wS) };
+          if (cs[k] < minKeys) return;
+          var p = JSON.parse(k), scale = pop.total / sub.total, lift = cs[k] / ca[k] * scale;
+          var marginal = Math.max(sub.a.get(p[0]) / pop.a.get(p[0]), sub.b.get(p[1]) / pop.b.get(p[1])) * scale;
+          if (lift >= pairLiftMin && lift >= LIM('pair_synergy', 1.25) * marginal && (!bestPair || lift > bestPair.lift)) {
+            bestPair = { fieldA: fa, fieldB: fb, a: p[0], b: p[1], lift: lift };
           }
         });
       }
@@ -387,7 +424,7 @@
       signals.push({
         row_id: nextId(), signal: 'pairs', field: bestPair.fieldA, field2: bestPair.fieldB,
         label: flabel(ds, bestPair.fieldA) + ' × ' + flabel(ds, bestPair.fieldB),
-        a: bestPair.a, b: bestPair.b, lift: bestPair.lift, score: bestPair.lift,
+        a: bestPair.a, b: bestPair.b, lift: +bestPair.lift.toFixed(2), score: bestPair.lift,
         how_js: 'joint_lift(' + bestPair.fieldA + '=' + bestPair.a + ', ' + bestPair.fieldB + '=' + bestPair.b + ') = ' + bestPair.lift + 'x'
       });
     }
@@ -407,7 +444,9 @@
     var seenSig = {};
     signals = signals.filter(function (sg) {
       if (sg.signal === 'size') return true;
-      var k = [sg.signal, sg.share_set, sg.share_all, sg.lift, sg.keys, sg.n, sg.set_med, sg.all_med].join('|');
+      var k = JSON.stringify([sg.signal, sg.value, sg.share_set, sg.share_all, sg.lift, sg.keys,
+        sg.n, sg.set_med, sg.all_med, sg.iqr, sg.cov_set, sg.cov_all, sg.span, sg.grain,
+        sg.n_places, sg.share, sg.hhi, sg.a, sg.b, sg.levels]);
       if (seenSig[k]) { (seenSig[k].twins = seenSig[k].twins || []).push(sg.field); return false; }
       seenSig[k] = sg; return true;
     });
@@ -438,8 +477,9 @@
 
   function buildEnc(ds, vizId, sig, prof) {
     var fs = S.fieldsOf(ds);
-    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.filter(function (f) { return f.kind === 'measure'; })[0] || {}).field;
-    var firstDim = (fs.filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && prof.fields[f.field] && !prof.fields[f.field].constant; })[0] || {}).field;
+    var firstMeasure = (fs.filter(function (f) { return f.kind === 'measure' && f.field === 'rows'; })[0] || fs.find(function (f) { return f.kind === 'measure' && S.additive(ds, f.field); }) || fs.find(function (f) { return f.kind === 'measure'; }) || {}).field;
+    var dims = fs.filter(function (f) { return f.kind === 'dim' && prof.fields[f.field] && !prof.fields[f.field].constant; });
+    var firstDim = (dims.find(function (f) { return prof.fields[f.field].distinct_all <= (+S.rule('colour_auto_max') || 12); }) || dims[0] || {}).field;
     var want = {};
     if (sig.signal === 'size') {
       if (firstDim) want.x = firstDim;
@@ -451,8 +491,8 @@
       want.x = sig.field;
       if (firstMeasure) want.y = firstMeasure;
     } else if (sig.signal === 'measure_shift') {
-      want.y = sig.field;
-      if (firstDim) want.x = firstDim;
+      want.x = sig.field;
+      if (firstDim) want.y = firstDim;
     } else if (sig.signal === 'pairs') {
       want.x = sig.field;
       want.y = sig.field2;
@@ -464,13 +504,25 @@
       want.x = sig.field;
       if (firstMeasure) want.size = firstMeasure;
     }
-    var enc = S.fit(ds, vizId, want);
+    var enc = S.fit(ds, vizId, want, {strict:true});
     if (enc) return { viz: vizId, enc: enc };
     /* Fallback to a fitting viz in the same family or bar/table */
     var fam = (R.families || []).filter(function (x) { return x.views.split('|').indexOf(vizId) >= 0; })[0];
     var cands = (fam ? fam.views.split('|') : []).concat(['bar', 'table']);
     for (var i = 0; i < cands.length; i++) {
-      var e2 = S.fit(ds, cands[i], want);
+      var fresh = {};
+      if (cands[i] === 'bar' || cands[i] === 'table') {
+        var field = S.fieldOf(ds, sig.field);
+        fresh.x = field && (field.kind === 'dim' || field.kind === 'time') ? sig.field : firstDim;
+        fresh.y = sig.signal === 'measure_shift' ? sig.field : firstMeasure;
+        if (!fresh.x) delete fresh.x;
+        if (!fresh.y) delete fresh.y;
+      } else {
+        S.slotsOf(S.byId('viz', cands[i])).forEach(function (slot) {
+          if (want[slot.slot]) fresh[slot.slot] = want[slot.slot];
+        });
+      }
+      var e2 = S.fit(ds, cands[i], fresh, {strict:true});
       if (e2) return { viz: cands[i], enc: e2 };
     }
     return { viz: 'table', enc: S.fit(ds, 'table', {}) || {} };
@@ -523,14 +575,22 @@
     var fired = {}; prof.signals.forEach(function (s) { if (s.field) fired[s.field] = s; if (s.field2) fired[s.field2] = s; });
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
     var narrow = {}; (flag.narrow_fields || []).forEach(function (x) { narrow[x] = 1; });
-    var kept = [], dropped = [], restrictedCount = 0;
+    var tables = window.SUITE_SECURITY && SUITE_SECURITY.report && SUITE_SECURITY.report.tables;
+    var hidden = (tables && tables[ds] && tables[ds].hidden) || [];
+    var kept = [], dropped = [], restrictedCount = hidden.length;
 
-    S.fieldsOf(ds).forEach(function (f) {
+    // The rights report includes fields already removed from the catalog.
+    // Skip any still present before applying additional per-field restrictions.
+    S.fieldsOf(ds).filter(function (f) { return hidden.indexOf(f.field) < 0; }).forEach(function (f) {
       var fn = f.field, stF = prof.fields[fn] || { coverage_in_set: 0, distinct_in_set: 0, constant: true, row_id: '' };
       var base = { field: fn, label: flabel(ds, fn), kind: f.kind, coverage: pct(stF.coverage_in_set), distinct: stF.distinct_in_set, row_id: stF.row_id };
-      /* Drop rules first: M6 rights, M8 fixed by expr, M4 constant, M5 near-empty */
+      /* Rights precede required fields, even when the narrowing fixes their values. */
       if (window.SUITE_SECURITY && SUITE_SECURITY.isRestricted && SUITE_SECURITY.isRestricted(ds, fn)) {
         restrictedCount++;
+        return;
+      }
+      if (f.kind === 'time' || fn === 'rows' || f.kind === 'key') {
+        kept.push(Object.assign(base, { rule: 'M2', why: (rules.M2 && rules.M2.why_text) || 'Every question needs it' }));
         return;
       }
       if (fixed[fn]) {
@@ -548,7 +608,7 @@
       /* Keep rules: M1 signal fired, M2 key/time/count, M7 used in narrowing, M3 measure >= 50% */
       if (fired[fn]) {
         kept.push(Object.assign(base, { rule: 'M1', why: (rules.M1 && rules.M1.why_text) || 'Signal fired in profile' }));
-      } else if (f.kind === 'time' || fn === 'rows' || f.kind === 'label') {
+      } else if (f.kind === 'label') {
         kept.push(Object.assign(base, { rule: 'M2', why: (rules.M2 && rules.M2.why_text) || 'Every question needs it' }));
       } else if (narrow[fn]) {
         kept.push(Object.assign(base, { rule: 'M7', why: (rules.M7 && rules.M7.why_text) || 'Used in the narrowing' }));

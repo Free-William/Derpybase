@@ -17,7 +17,7 @@
 // Run: node byom/test_byom.js [path/to/studio.html]
 'use strict';
 const path = require('path');
-let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('NOT RUN: Playwright is not installed, so nothing was checked'); process.exit(2); }
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const URL = 'file://' + path.resolve(PAGE) + '#dash';
 let n = 0; const failed = [];
@@ -283,11 +283,14 @@ const GOOD = {title: 'Where the money goes', tiles: [
     o.initProgressCallback({progress: 0.4}); window.__wlModel = model;
     await new Promise(r => { window.__wlGo = r; if (window.__wlReady) r(); });
     o.initProgressCallback({progress: 1});
-    return {chat: {completions: {create: async req => { window.__wlReq = req; return {choices: [{message: {role: 'assistant', content: window.__wlReply}}]}; }}}};
+    const reply = {choices: [{message: {role: 'assistant', content: window.__wlReply}, finish_reason: 'stop'}]};
+    return {interruptGenerate(){ window.__wlInterrupted = (window.__wlInterrupted || 0) + 1; window.__wlRelease && window.__wlRelease(); },
+            chat: {completions: {create: async req => { window.__wlReq = req; if (window.__wlHang) return new Promise(res => { window.__wlRelease = () => res(reply); }); return reply; }}}};
   }`;
   const inTab = async gpu => {
     const r = await fresh();
     if (!gpu) await r.p.evaluate(() => { BYOM.gpu.has = () => false; });
+    else await r.p.evaluate(g => { BYOM.gpu.has = () => true; BYOM.gpu.adapter = async () => g !== 'no adapter'; }, gpu);
     await r.ctx.route(/esm\.run/, rt => { r.p.calls.push({url: rt.request().url()}); return rt.fulfill({status: 200, contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}, body: FAKE_WL}); });
     await r.p.evaluate(g => { window.__wlReply = g; }, JSON.stringify(GOOD));
     return r;
@@ -328,6 +331,21 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const req = await p.evaluate(() => window.__wlReq);
     check('ready: system prompt from the contract rows, thinking off', /Reply with ONE JSON object/.test(req.messages[0].content) && req.extra_body.enable_thinking === false && req.temperature === 0); }
   check('ready: nothing is fetched once the model is in the tab', p.calls.length === callsBefore && p.calls.filter(c => /esm\.run/.test(c.url)).length === 1, p.calls.map(c => c.url));
+  // audit3 AG-P1-01: Esc stops the model in the tab itself (interruptGenerate), not only Studio's wait for it
+  await p.evaluate(() => { state.dash = []; window.__wlHang = true; window.__wlInterrupted = 0; });
+  await p.fill('#askq', 'a slow one'); await p.click('#askbtn');
+  await p.waitForFunction(() => window.__wlReq && document.querySelector('#askbtn.byom-busy'));
+  await p.keyboard.press('Escape');
+  { const stopped = await p.waitForFunction(() => !document.querySelector('#askbtn.byom-busy'), null, {timeout: 5000}).then(() => true, () => false);
+    await p.waitForTimeout(300);
+    check('in the tab: Esc interrupts the model', stopped && await p.evaluate(() => window.__wlInterrupted) === 1, await p.evaluate(() => window.__wlInterrupted));
+    check('in the tab: Esc builds nothing', (await titles(p)).length === 0); }
+  await p.evaluate(() => { window.__wlHang = false; });
+  await ctx.close();
+  ({ctx, p} = await inTab('no adapter'));
+  await use(p, {provider: 'webllm', base_url: 'https://esm.run/@mlc-ai/web-llm@0.2.89', model: 'Qwen3.5-2B-q4f16_1-MLC'});
+  await askFor(p, 'cost overview'); await p.waitForFunction(() => BYOM.engine.error, null, {timeout: 5000}).catch(() => {});
+  check('WebGPU with no adapter: says so, and the module is never fetched', /no graphics adapter/.test(await p.evaluate(() => BYOM.engine.error)) && !p.calls.some(c => /esm\.run/.test(c.url)), await p.evaluate(() => BYOM.engine.error));
   await ctx.close();
 
   // 11b2. audit3 AG-P0-9a: import() loads only the pinned module address a webllm provider row names
@@ -370,6 +388,41 @@ const GOOD = {title: 'Where the money goes', tiles: [
     check('claims: "Top 5" with topN 12 is held by the claims gate', r.f[0] === 0 && r.f[1].join() === 'claims' && /says one thing in its title/.test(r.f[2]), r.f);
     check('claims: a title that matches its settings passes untouched', r.g[0] === 5 && r.g[1] === 0, r.g);
     check('claims: "ascending" with sort "descending" (read as desc) is held', r.h.join() === 'claims', r.h); }
+  await ctx.close();
+
+  // 11d. audit3 (2026-12-26): every call states its thinking and its cap, a cut-off says so, and thinking is never the answer
+  ({ctx, p} = await fresh());
+  { const r = await p.evaluate(() => ({
+      a: BYOM.parse('<think>{"tiles":[{}]}</think>{"tiles":[{"vals":["a"]}]}'),
+      b: BYOM.parse('<think>I will write {"tiles": []} now'),
+      c: BYOM.parse('so {"tiles":[{"vals":["x"]}]}</think>{"tiles":[{"vals":["b"]}]}'),
+      d: BYOM.check({title: 'x', tiles: [{title: 'Top 99 payers by cost', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'A reason.'}]})}));
+    check('think: a draft inside <think> is not the answer', JSON.stringify(r.a) === '{"tiles":[{"vals":["a"]}]}', r.a);
+    check('think: an unclosed <think> is no answer', r.b === null, r.b);
+    check('think: what comes before a lone </think> is thinking', JSON.stringify(r.c) === '{"tiles":[{"vals":["b"]}]}', r.c);
+    check('claims: "Top 99" with no topN is held by the size gate', r.d.plan.tiles.length === 0 && r.d.held.map(x => x.gate).join() === 'size', r.d.held); }
+  const lastChat = () => JSON.parse(p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-1)[0].body);
+  await use(p, {provider: 'llamacpp', base_url: 'http://localhost:8080/v1', model: 'qwen3'});
+  await askFor(p, 'where does the money go?');
+  { const b = lastChat(); check('llama.cpp: thinking off, cap and temperature sent', b.chat_template_kwargs && b.chat_template_kwargs.enable_thinking === false && b.max_tokens === 1200 && b.temperature === 0, b); }
+  await use(p, {provider: 'ollama', base_url: 'http://localhost:11434/v1', model: 'qwen3.5:4b'});
+  await askFor(p, 'where does the money go?');
+  { const b = lastChat(); check('Ollama: thinking off as reasoning_effort none, and the cap', b.reasoning_effort === 'none' && b.max_tokens === 1200 && !b.chat_template_kwargs, b); }
+  await use(p, {provider: 'openai', base_url: 'https://api.openai.com/v1', model: 'o4-mini', key: 'k'});
+  await askFor(p, 'where does the money go?');
+  { const b = lastChat(); check('OpenAI o-series: the cap as max_completion_tokens, no temperature', b.max_completion_tokens === 4000 && !('max_tokens' in b) && !('temperature' in b), b); }
+  const cut = content => r => r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'},
+    body: JSON.stringify({choices: [{message: {role: 'assistant', content}, finish_reason: 'length'}], usage: {completion_tokens: 1200}})});
+  await use(p, {provider: 'llamacpp', base_url: 'http://localhost:8080/v1', model: 'qwen3'});
+  p.reply = cut('');
+  await askFor(p, 'where does the money go?');
+  { const l = await logText(p); check('cut off with nothing to show: the log says so', /cut off after 1200 tokens before it wrote an answer/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  p.reply = cut('<think>Let me think about payers and');
+  await askFor(p, 'where does the money go?');
+  { const l = await logText(p); check('cut off mid-thought is a cut-off too', /cut off after 1200 tokens before it wrote an answer/.test(l), l.slice(0, 400)); }
+  p.reply = cut('{"title": "Where the money goes", "tiles": [{"title": "PMPM');
+  await askFor(p, 'where does the money go?');
+  { const l = await logText(p); check('cut off mid-plan: the log says cut, not unreadable', /reply was cut off after 1200 tokens, so it wasn't a whole plan/.test(l), l.slice(0, 400)); }
   await ctx.close();
 
   // 12. reduced motion: no pop-in, no sweep

@@ -33,6 +33,7 @@ def flatten(model, tier, res):
             if isinstance(v, dict):
                 r[s + "_right"] = "%d/%d" % (v["right"], v["of"])
                 r[s + "_not_json"] = v["not JSON"]
+                r[s + "_cut_off"] = v.get("cut off", "")
                 r[s + "_invented"] = v["invented fields"]
                 r[s + "_warm_s"] = v["warm seconds per answer"]
         ex = res.get("explain") or {}

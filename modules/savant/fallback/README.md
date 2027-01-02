@@ -123,3 +123,9 @@ one the layer can't answer per example.
 
 The savant on set 3, which it had never seen: 19/24 bare, 17/24 at meanings and rich, and the same with docs v1. That is
 lower than its 21/24 on set 2.
+
+### Reading model-call results
+
+Older benchmark files kept only the first 400 characters and omitted finish reasons. Their malformed JSON totals can include cut-off replies. Rerun the benchmark before comparing those counts with a new run.
+
+The default request sets `--max-tokens 1200` and `--reasoning-effort none`. Tile records retain the full reply, finish reason and completion token count. The parser removes thinking before reading the plan. Failed plans that reached the cap count under `cut off` separately from `not JSON`. Explanation records retain the answer after thinking is removed.

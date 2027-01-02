@@ -33,6 +33,10 @@ const M = [
   ['writers', 'the dashboard carries the bare tab-order attribute 2026.3 refuses', "    db.setAttribute('name', title);", "    db.setAttribute('enable-sort-zone-taborder', 'true'); db.setAttribute('name', title);", 'page'],
 ];
 const NODE_PATH = process.env.NODE_PATH;
+const PY = process.env.YL_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+// C118-F06c: fail fast if Playwright or Python is missing, instead of counting a runner crash as "caught"
+try { require('playwright'); } catch (e) { console.error('ERROR: playwright is not loadable (set NODE_PATH): ' + e.message); process.exit(2); }
+if (spawnSync(PY, ['--version'], {encoding: 'utf8'}).status !== 0) { console.error('ERROR: Python not runnable via ' + PY); process.exit(2); }
 let caught = 0;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yl-mut-'));
 M.forEach(([which, what, from, to, test], i) => {
@@ -46,7 +50,9 @@ M.forEach(([which, what, from, to, test], i) => {
   if (test === 'twin') {
     // the twin test loads writers.js from its own folder: run it against a copy of the folder with the broken file
     const dir = path.join(tmp, 'm' + i); fs.mkdirSync(dir);
-    ['twin.py', 'your_layer.py', 'tiles.csv', 'layouts.csv', 'test_twin.js'].forEach(f => fs.copyFileSync(path.join(HERE, f), path.join(dir, f)));
+    ['twin.py', 'your_layer.py', 'tiles.csv', 'layouts.csv', 'beyond.csv', 'become.csv', 'quick_paths.csv', 'test_twin.js'].forEach(f => {
+      if (fs.existsSync(path.join(HERE, f))) fs.copyFileSync(path.join(HERE, f), path.join(dir, f));
+    });
     fs.copyFileSync(bad, path.join(dir, 'writers.js'));
     // your_layer.py finds the other modules from its own place: point it home
     const yl = fs.readFileSync(path.join(dir, 'your_layer.py'), 'utf8').replace('HERE = os.path.dirname(os.path.abspath(__file__))', `HERE = ${JSON.stringify(HERE)}`);
@@ -55,13 +61,16 @@ M.forEach(([which, what, from, to, test], i) => {
   } else {
     const dest = path.join(OUT, `mut_${i}.html`);
     const e2 = Object.assign({}, env, {YL_DEST: dest, ['YL_SRC_' + which.toUpperCase()]: bad});
-    spawnSync('python3', [path.join(HERE, 'make_page.py'), OUT], {env: e2, encoding: 'utf8'});
+    const mk = spawnSync(PY, [path.join(HERE, 'make_page.py'), OUT], {env: e2, encoding: 'utf8'});
+    if (mk.status !== 0 || !fs.existsSync(dest)) { console.log(`ERROR  ${i + 1}. ${what}: make_page.py failed (${(mk.stderr || mk.stdout || '').trim().slice(0, 120)})`); return; }
     r = spawnSync('node', [path.join(HERE, 'test_your_layer.js'), OUT], {env: Object.assign({}, env, {YL_PAGE: `mut_${i}.html`}), encoding: 'utf8', timeout: 300000});
-    fs.unlinkSync(dest);
+    if (fs.existsSync(dest)) fs.unlinkSync(dest);
   }
+  const combined = (r.stdout || '') + (r.stderr || '');
+  if (/Cannot find module 'playwright'|Executable doesn't exist/.test(combined)) { console.log(`ERROR  ${i + 1}. ${what}: harness failed to launch browser`); return; }
   const fail = r.status !== 0;
   if (fail) caught++;
-  const first = ((r.stdout || '') + (r.stderr || '')).split('\n').find(l => l.startsWith('FAIL') || /Error/.test(l)) || '';
+  const first = combined.split('\n').find(l => l.startsWith('FAIL') || /Error/.test(l)) || '';
   console.log(`${fail ? 'caught' : 'MISSED'} ${i + 1}. ${what}${fail ? '  <- ' + first.trim().slice(0, 110) : ''}`);
 });
 console.log(`\n${caught} of ${M.length} known-bad copies caught`);

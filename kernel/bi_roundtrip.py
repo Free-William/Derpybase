@@ -47,6 +47,7 @@ import csv
 import io
 import json
 import os
+from pathlib import Path
 import random
 import decimal
 import re
@@ -2975,8 +2976,115 @@ def parse_tmdl_folder(folder):
     for root, _dirs, files in os.walk(folder):
         for f in sorted(files):
             if f.endswith(".tmdl"):
-                texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+                texts.append(Path(os.path.join(root, f)).read_text(encoding="utf-8-sig"))
     return parse_tmdl("\n".join(texts))
+
+
+_TMDL_BOOL_FLAGS = frozenset({
+    "isHidden", "isPrivate", "isKey", "isNullable", "isUnique",
+    "isNameInferred", "isDataTypeInferred", "isAvailableInMdx",
+    "isDefaultLabel", "isDefaultImage", "isSimpleMeasure",
+    "keepUniqueRows", "showAsVariationsOnly", "isActive",
+    "relyOnReferentialIntegrity", "isDefault",
+})
+
+
+def _dax_scan(text):
+    """Scan DAX text outside quoted strings, bracketed identifiers, and comments; return (has_open_context, stripped_code)."""
+    par = brc = 0
+    in_brk = False
+    in_block = False
+    out = []
+    i, n = 0, len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                if i + 1 < n and text[i + 1] == quote:
+                    i += 2
+                    continue
+                out.append(ch)
+                quote = None
+            i += 1
+            continue
+        if in_brk:
+            if ch == "]":
+                if i + 1 < n and text[i + 1] == "]":
+                    i += 2
+                    continue
+                out.append(ch)
+                in_brk = False
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "[":
+            in_brk = True
+            out.append(ch)
+            i += 1
+            continue
+        if (ch == "/" and i + 1 < n and text[i + 1] == "/") or (ch == "-" and i + 1 < n and text[i + 1] == "-"):
+            nl = text.find("\n", i + 2)
+            if nl < 0:
+                break
+            out.append("\n")
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            out.append(" ")
+            if end < 0:
+                in_block = True
+                break
+            i = end + 2
+            continue
+        if ch == "(":
+            par += 1
+        elif ch == ")" and par > 0:
+            par -= 1
+        elif ch == "{":
+            brc += 1
+        elif ch == "}" and brc > 0:
+            brc -= 1
+        out.append(ch)
+        i += 1
+    return (par > 0 or in_brk or brc > 0 or in_block or quote is not None), "".join(out)
+
+
+def _tmdl_bare_flag_continues_dax(expr_so_far):
+    """True when a bare TMDL boolean flag word at depth d+1 continues an incomplete DAX expression
+    (unclosed parens/brackets/braces/comments/strings, immediately after RETURN, or after a trailing
+    DAX operator) rather than starting a TMDL property."""
+    if not expr_so_far:
+        return False
+    open_ctx, cleaned = _dax_scan(expr_so_far)
+    if open_ctx:
+        return True
+    tail = cleaned.rstrip()
+    if re.search(r"\bRETURN\s*$", tail, re.I):
+        return True
+    if re.search(r"(?:&&|\|\||[+\-*/^&=<>!,]|\b(?:IN|NOT))\s*$", tail, re.I):
+        return True
+    return False
+
+
+def _tmdl_is_prop_line(ld, ll, d, obj_kinds, expr_so_far=""):
+    if ld != d + 1:
+        return False
+    if ll.startswith("///"):
+        return True
+    if ll.partition(" ")[0] in obj_kinds and not ll.startswith(ll.partition(" ")[0] + ":"):
+        return True
+    if re.match(r"^[A-Za-z][A-Za-z0-9_]*:(?!=)", ll):
+        return True
+    m = re.match(r"^([A-Za-z][A-Za-z0-9_]*)[ \t]*$", ll)
+    if not (m and m.group(1) in _TMDL_BOOL_FLAGS):
+        return False
+    return not _tmdl_bare_flag_continues_dax(expr_so_far)
 
 
 def parse_tmdl(text):
@@ -3021,6 +3129,46 @@ def parse_tmdl(text):
                 if expr.strip() in ("", "```"):
                     expr, i = _read_block(lines, i + 1, d, fenced=expr.strip() == "```")
                     i -= 1
+                elif word in ("measure", "column", "expression", "calculationItem"):
+                    # C118-F01: multi-line DAX starting on the '=' line (incl. bare DAX words like RETURN/Total
+                    # and blank lines inside the expression, while stopping at genuine TMDL properties/flags).
+                    k_next = i + 1
+                    while k_next < len(lines) and not lines[k_next].strip():
+                        k_next += 1
+                    if k_next < len(lines):
+                        nd, nl = depth(lines[k_next])
+                        starts_cont = (
+                            nd >= d + 2
+                            or (nd == d + 1 and not _tmdl_is_prop_line(nd, nl, d, obj_kinds, expr))
+                            or (nd == d and nl[0] in ")]}" and nl.partition(" ")[0] not in obj_kinds)
+                        )
+                        if starts_cont:
+                            cont = [expr]
+                            j = i + 1
+                            while j < len(lines):
+                                if not lines[j].strip():
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                ld, ll = depth(lines[j])
+                                if ld >= d + 2:
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                if ld == d + 1 and not _tmdl_is_prop_line(ld, ll, d, obj_kinds, "\n".join(cont)):
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                if ld == d and ll[0] in ")]}" and ll.partition(" ")[0] not in obj_kinds:
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                break
+                            while cont and not cont[-1].strip():
+                                cont.pop()
+                                j -= 1
+                            expr = "\n".join([cont[0].strip()] + _dedent(cont[1:]).split("\n")) if len(cont) > 1 else cont[0].strip()
+                            i = j - 1
             o = {"name": name}
             if pending_desc:
                 o["description"] = "\n".join(pending_desc)
@@ -3068,8 +3216,29 @@ def parse_tmdl(text):
             key = key.strip()
             o = parent[2]
             if key == "source" and parent[1] == "partition":
-                block, i = _read_block(lines, i + 1, d, fenced=val == "```")
-                o["source"]["expression"] = block if not val or val == "```" else val
+                if not val or val == "```":
+                    block, i = _read_block(lines, i + 1, d, fenced=val == "```")
+                    o["source"]["expression"] = block
+                else:
+                    # C118-F01: same-line `source = let` followed by deeper M lines (and `in` at depth d)
+                    cont = [val]
+                    j = i + 1
+                    while j < len(lines):
+                        if not lines[j].strip():
+                            cont.append(lines[j])
+                            j += 1
+                            continue
+                        ld, ll = depth(lines[j])
+                        if ld > d or (ld == d and ll.strip() == "in"):
+                            cont.append(lines[j])
+                            j += 1
+                            continue
+                        break
+                    while cont and not cont[-1].strip():
+                        cont.pop()
+                        j -= 1
+                    o["source"]["expression"] = "\n".join([cont[0]] + _dedent(cont[1:]).split("\n")) if len(cont) > 1 else cont[0]
+                    i = j
                 continue
             if key in ("expression",) and val in ("", "```"):
                 block, i = _read_block(lines, i + 1, d, fenced=val == "```")
@@ -3179,7 +3348,7 @@ def import_tableau(path_or_text, path=None):
                 inner = [n for n in z.namelist() if n.endswith((".tds", ".twb"))][0]
                 text = z.read(inner).decode("utf-8")
         else:
-            text = open(path, encoding="utf-8").read()
+            text = Path(path).read_text(encoding="utf-8")
     else:
         text = path_or_text
     root = _unflag(ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text))

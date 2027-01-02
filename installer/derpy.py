@@ -1031,13 +1031,14 @@ class Home(http.server.BaseHTTPRequestHandler):
         extra = {}
         if root == REPO:
             extra["Content-Security-Policy"] = "sandbox allow-scripts allow-downloads; connect-src 'none'; form-action 'none'"
+        safe_name = re.sub(r'["\\\r\n]', "_", p.name)
         if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
             # Files in the workspace may have come from anywhere: never run them on Home's origin.
             ctype = "text/plain; charset=utf-8"
             extra["Content-Security-Policy"] = "sandbox"
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         return self._send(200, p.read_bytes(), ctype, extra)
 
     def do_HEAD(self):
@@ -1490,6 +1491,13 @@ def setup(quiet=False):
 
 
 def uninstall(everything=False):
+    if not os.environ.get("DERPY_NO_SCHEDULE"):
+        try:
+            sys.path.insert(0, str(HERE))
+            import connect as link
+            link.unschedule()
+        except Exception:
+            pass
     if (PGDATA / "PG_VERSION").exists():
         try:
             pg_stop(note)
@@ -1503,14 +1511,26 @@ def uninstall(everything=False):
             b.unlink()
             ok("removed %s" % b)
     if WINDOWS:
-        subprocess.run(["powershell", "-NoProfile", "-Command",
-                        "$p=[Environment]::GetEnvironmentVariable('Path','User');"
-                        "$n=($p -split ';' | Where-Object { $_ -and $_ -notlike '*DERPYBase*' }) -join ';';"
-                        "[Environment]::SetEnvironmentVariable('Path',$n,'User')"], check=False)
+        # Remove only HOME\bin and keep REG_EXPAND_SZ intact (matching install.ps1).
+        ps_path = (
+            "$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$true);"
+            "if($k){"
+            "$p=$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);"
+            "$rm=($env:DERPY_REMOVE_BIN).TrimEnd('\\');"
+            "$parts=@($p -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ine $rm });"
+            "$kind=if($k.GetValueNames() -contains 'Path'){$k.GetValueKind('Path')}else{[Microsoft.Win32.RegistryValueKind]::ExpandString};"
+            "$k.SetValue('Path',($parts -join ';'),$kind);$k.Close();"
+            "[Environment]::SetEnvironmentVariable('DERPY_PATH_REFRESH',$null,'User')}"
+        )
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps_path],
+                       env=dict(os.environ, DERPY_REMOVE_BIN=str(HOME / "bin")), check=False)
         for lnk in (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/DERPYBase.lnk",
                     Path.home() / "Desktop" / "DERPYBase.lnk", Path.home() / "OneDrive" / "Desktop" / "DERPYBase.lnk"):
             if lnk.exists():
-                lnk.unlink()
+                try:
+                    lnk.unlink()
+                except OSError:
+                    pass
     for rc in (".zshrc", ".bashrc", ".bash_profile", ".profile"):      # the PATH line install.sh added, if any
         f = Path.home() / rc
         try:
@@ -1761,10 +1781,10 @@ def write_agent_files(quiet=False):
     import connect as link
     WORK.mkdir(parents=True, exist_ok=True)
     for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
-        (WORK / name).write_text(text, "utf-8")
+        link.write_in_work(WORK, WORK / name, text.encode("utf-8"))
     # derpy publish & mirror bridge for sandboxes with no derpy CLI (seen as /work/.derpy/ in Docker)
-    (WORK / ".derpy").mkdir(exist_ok=True)
-    (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
+    pub_bytes = (HERE / "publish.sh").read_text("utf-8").replace("\r\n", "\n").encode("utf-8")
+    link.write_in_work(WORK, WORK / ".derpy" / "publish.sh", pub_bytes)
     link.stage_mirror_bridge(WORK)
     if not quiet:
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
@@ -1825,7 +1845,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
-    idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+    idle = not updates_on(cfg) and not may_wake and not cfg.get("link_path")
     if schedule_it is None:
         schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
@@ -1834,7 +1854,7 @@ def agents_setup(install=None, schedule_it=None):
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is True),
+            does = [w for w, yes in (("keeps DERPYBase up to date", updates_on(cfg)),
                                      ("wakes the agents you allowed", bool(on)),
                                      ("links your computers", bool(cfg.get("link_path")))) if yes]
             ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
@@ -1855,7 +1875,7 @@ def ensure_timer(cfg):
     when there's something for it to do, take it away when there's nothing."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    busy = cfg.get("auto_update") is True or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    busy = updates_on(cfg) or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
     if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
         save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
         return
@@ -1883,26 +1903,35 @@ def auto_update_cli(argv):
         cfg["auto_update"] = what == "on"
         save_config(cfg)
         ensure_timer(cfg)
-    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is True else "off"))
+    say("  updates by itself: %s" % ("on" if updates_on(cfg) else "off"))
     return 0
 
 
 # ------------------------------------------------------------------------------- staying up to date
 
 def valid_update_ref(ref):
-    return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
-        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
+    return ref_ok(ref)
 def updates_on(cfg):
-    """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
-    says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
-    return cfg.get("auto_update") is True
+    """Whether this copy updates by itself. Both installers write the person's answer as true or false, and only
+    true turns it on. A copy installed before the question existed has no key: it keeps updating as it always did,
+    the same way both installers carry it over on a reinstall (Will 2027-01-01, C110 F05; README "keeps doing what
+    it did"). Anything else (a string, null) is off, and so is a config that isn't a real install's: load_config()
+    gives {} when config.json can't be read, and that must never turn on updates a stored false switched off
+    (Codex on BEAST, PR 265). Every install writes ref, so a config without one is not an older install."""
+    if not isinstance(cfg, dict):
+        return False
+    if "auto_update" in cfg:
+        return cfg["auto_update"] is True
+    return bool(cfg.get("ref"))
 
 
 def ref_ok(ref):
-    """A branch, tag or commit name of this repository, never a path or an option (AG-P0-7a, audit3):
-    codeload.github.com/REPO/tar.gz/REF normalises .. segments, so ../../other/repo/tar.gz/x would fetch another
-    repository, and a leading - reads as an option. install.sh and install.ps1 check the same before anything."""
-    return valid_update_ref(ref) and not ref.endswith(".lock")   # P71's rule plus the .lock git refuses
+    """Shared canonical L1 git ref check via connect.ref_ok -> mirror.ref_ok (CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import connect as link
+    return link.ref_ok(ref)
 
 
 def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
@@ -1937,8 +1966,19 @@ def wished_update(cfg, wish, launch=None):
     return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
 
 
-AGENT_ENV = ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT",
-             "CURSOR_AGENT")
+def _load_agent_env():
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import grandma_gate
+        return grandma_gate.agent_env_vars()
+    except Exception:
+        return ("DERPY_AGENT", "CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED",
+                "GEMINI_CLI", "ANTIGRAVITY_AGENT", "CURSOR_AGENT")
+
+
+AGENT_ENV = _load_agent_env()
 
 
 def under_an_agent():
@@ -1965,13 +2005,18 @@ def owner_only(cmd, argv, rows=None, headless=True):
     # Every --from counts, not only the first: the CLIs take the last one (audit3 round 2, Antigravity), and say/ask
     # also take one back out of a swallowed text word ("hello --from will", _unswallow).
     senders = [words[i + 1] for i, w in enumerate(words[:-1]) if w == "--from"]
+    parsed_files = None
     if cmd == "majordomo":             # its own parser decides who is speaking: "owner" when no --from was read
         senders = [majordomo_args(words)[0]]
     if cmd in ("say", "ask"):          # the very parser link_cli uses, so no shape slips between the two (round 3)
-        a, _, seen = say_args(words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words,
-                              read=False)
+        sub_words = words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words
+        a, _, seen, parsed_files = say_args(sub_words, read=False, with_files=True)
         # only what say_args itself read counts: a "--from x" after "--" or eaten by "--to" is text, not a sender
         senders = seen + ([a["sender"]] if a["sender"] else [])
+    if cmd == "publish":
+        pub_opts, _name, pub_senders, pub_files = publish_args(words)
+        senders = pub_senders + ([pub_opts["--from"]] if pub_opts["--from"] else [])
+        parsed_files = pub_files
     for r in rows:
         if r["command"] != cmd or (r["who"] == "headless" and not headless):
             continue
@@ -1996,7 +2041,8 @@ def owner_only(cmd, argv, rows=None, headless=True):
             apps = {x["app"] for x in link.runners(retired=True)}
             hit = not senders or any(not x or x not in apps for x in senders)
         elif kind == "file-outside-work":
-            files = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
+            files = parsed_files if parsed_files is not None else [
+                words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
             hit = any(not _inside(WORK, Path(f).expanduser()) for f in files)
         else:
             raise ValueError("owner-only.csv: unknown match %r" % r["match"])
@@ -2133,12 +2179,32 @@ def push_cli(argv):
                          "team-out/Process/handoffs/ instead" % (sender or "?", box or "this computer"))
     if branch and not any(branch.startswith(p) for p in prefixes):
         branch = prefixes[0] + branch.split("/")[-1]
-    if not branch or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch) or ".." in branch:
+    if not branch or not ref_ok(branch):
         raise SystemExit("derpy push --from %s NAME   (pushes HEAD to %sNAME)" % (sender, prefixes[0]))
     rc = subprocess.call(["git", "push", "origin", "HEAD:refs/heads/" + branch])
     if rc == 0:
         ok("pushed to %s" % branch)
     return rc
+
+
+def publish_args(argv):
+    """Shared parser for `derpy publish` and `owner_only` (CG-02): returns (opts, name, senders_seen, files_seen)."""
+    argv = list(argv)
+    opts, name, senders, files = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, "", [], []
+    while argv:
+        w = argv.pop(0)
+        if w in opts and argv:
+            v = argv.pop(0)
+            opts[w] = v
+            if w == "--from":
+                senders.append(v)
+            elif w == "--body-file":
+                files.append(v)
+        elif w == "--pr" and argv:
+            opts["--title"] = argv.pop(0)
+        else:
+            name = w
+    return opts, name, senders, files
 
 
 def publish_cli(argv):
@@ -2147,15 +2213,7 @@ def publish_cli(argv):
     request. Works from any sandbox that can write the workspace; inside a container use /work/.derpy/publish.sh."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    opts, name = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, ""
-    while argv:
-        w = argv.pop(0)
-        if w in opts and argv:
-            opts[w] = argv.pop(0)
-        elif w == "--pr" and argv:
-            opts["--title"] = argv.pop(0)
-        else:
-            name = w
+    opts, name, _, _ = publish_args(argv)
     if not (opts["--from"] and name):
         raise SystemExit("derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F]")
     body = Path(opts["--body-file"]).read_text("utf-8") if opts["--body-file"] else ""
@@ -2230,13 +2288,40 @@ def mirror_cli(argv):
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
+        if "--dry-run" in argv[1:]:
+            sys.path.insert(0, str(HERE))
+            import connect as link
+            cfg = load_config()
+            found = [r["app"] for r in link.runners() if link.find_runner(r)]
+            may_wake = cfg.get("wake_by_timer") is not False
+            idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+            plan = {
+                "dry_run": True,
+                "work": str(WORK),
+                "files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".derpy/publish.sh", ".derpy/mirror.py"],
+                "found_runners": found,
+                "would_schedule": not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle),
+                "wake_by_timer": may_wake,
+            }
+            if "--json" in argv[1:]:
+                print(json.dumps(plan, indent=2, sort_keys=True))
+            else:
+                say("  dry-run: would write %s into %s (found runners: %s)" % (
+                    ", ".join(plan["files"]), WORK, ", ".join(found) or "none"))
+            return 0
         return agents_setup()
     if argv and argv[0] == "--install":
         if under_an_agent():
             raise SystemExit("Only a person can install agent tools.")
         sys.path.insert(0, str(HERE))
         import connect as link
-        rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
+        all_runners = link.runners()
+        known = {r["app"] for r in all_runners}
+        unknown = [a for a in argv[1:] if a not in known]
+        if unknown:
+            raise SystemExit("unknown agent app %s (choose from: %s)" % (
+                ", ".join(unknown), ", ".join(sorted(known))))
+        rows = [r for r in all_runners if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
         cfg = load_config()
         for r in rows:
             if link.find_runner(r):
@@ -2262,6 +2347,11 @@ def agents_cli(argv):
         import connect as link
         apps = [r["app"] for r in link.runners()]
         what = argv[1] if len(argv) > 1 else "status"
+        if what not in ("status", "on", "off"):
+            raise SystemExit("derpy agents --wake [on|off|status] [%s]" % "|".join(apps))
+        unknown = [a for a in argv[2:] if a not in apps]
+        if unknown:
+            raise SystemExit("unknown agent app %s (choose from: %s)" % (", ".join(unknown), ", ".join(apps)))
         pick = argv[2:] or apps
         if what == "on":
             if not argv[2:]:
@@ -2287,11 +2377,18 @@ def agents_cli(argv):
             say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
                                        exe or "(not on this computer)"))
         return 0
+    as_json = "--json" in argv
+    rest = [a for a in argv if a != "--json"]
     rows = agent_apps()
-    if argv:
-        rows = [r for r in rows if r["app"] == argv[0].lower()]
+    if rest:
+        rows = [r for r in rows if r["app"] == rest[0].lower()]
         if not rows:
             raise SystemExit("derpy agents [%s]" % "|".join(r["app"] for r in agent_apps()))
+    if as_json:
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        print(json.dumps({"apps": rows, "status": link.agent_status(load_config(), HOME)}, indent=2, sort_keys=True))
+        return 0
     for r in rows:
         say("")
         say("{o}{b}%s{x} {d}(%s){x}" % (r["app"], r["vendor"]))
@@ -2304,13 +2401,13 @@ def agents_cli(argv):
     return 0
 
 
-def say_args(argv, read=True):
-    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen). The last --from wins,
-    and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only() calls this
-    same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves --file
-    unread (owner_only only needs the names)."""
+def say_args(argv, read=True, with_files=False):
+    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen[, file paths]). The last
+    --from wins, and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only()
+    calls this same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves
+    --file unread (owner_only only needs the names)."""
     argv = list(argv)
-    a, words, seen, files = {"sender": "", "to": ""}, [], [], []
+    a, words, seen, files, file_paths = {"sender": "", "to": ""}, [], [], [], []
     while argv:
         w = argv.pop(0)
         if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
@@ -2323,12 +2420,14 @@ def say_args(argv, read=True):
                 seen.append(v)
         elif w == "--file" and argv:
             f = argv.pop(0)
+            file_paths.append(f)
             files.append(Path(f).read_text("utf-8").strip() if read else "")
         else:
             words.append(w)
     # A file's text is the message, never flags: only the typed words give back a swallowed --from (audit3
     # round 3b, Antigravity), so reading the file or not can't change who is speaking.
-    return a, [w for w in _unswallow(words, a) + files if w], seen
+    cleaned = [w for w in _unswallow(words, a) + files if w]
+    return (a, cleaned, seen, file_paths) if with_files else (a, cleaned, seen)
 
 
 def _unswallow(words, a):
@@ -2436,15 +2535,27 @@ def link_cli(cmd, argv):
     import connect as link
     cfg = load_config()
     if cmd == "connect":
-        a = {"name": None, "folder": None, "join": False}
+        a = {"name": None, "folder": None, "join": False, "dry_run": False}
+        as_json = False
         while argv:
             flag = argv.pop(0)
             if flag == "--join":
                 a["join"] = True
+            elif flag == "--dry-run":
+                a["dry_run"] = True
+            elif flag == "--json":
+                as_json = True
             elif flag in ("--name", "--folder") and argv:
                 a[flag[2:]] = argv.pop(0)
             else:
-                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH]")
+                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH] [--dry-run] [--json]")
+        if a["dry_run"]:
+            plan = link.connect(cfg, HOME, say=lambda *_: None, **a)
+            if as_json:
+                print(json.dumps(plan, indent=2, sort_keys=True))
+            else:
+                say("  dry-run: would %s %s as box:%s" % (plan["action"], plan["link_path"], plan["link_name"]))
+            return 0
         say("{b}Connecting this computer{x}")
         cfg.update(link.connect(cfg, HOME, say=print, **a))
         save_config(cfg)
@@ -2931,9 +3042,18 @@ def main(argv=None):
     if cmd == "ai":
         return ai_report()
     if cmd == "doctor":
+        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
+        if "--json" in argv:
+            checks = doctor_checks() + network_checks()
+            sys.path.insert(0, str(HERE))
+            import grandma_gate
+            gg = grandma_gate.check(HERE)
+            required_ok = all(c["ok"] for c in checks if c["name"] not in optional)
+            print(json.dumps({"ok": bool(required_ok and gg["ok"]), "checks": checks, "grandma_gate": gg},
+                             indent=2, sort_keys=True))
+            return 0 if (required_ok and gg["ok"]) else 1
         say(TIGER)
         worst = 0
-        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
         for c in doctor_checks() + network_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))

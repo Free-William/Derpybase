@@ -39,3 +39,41 @@ Notices go on the link, one for each meaningful transition. A notice counts as d
 - Duties live on one box. Moving a duty to another box (so that the monitor host itself is replaceable) is the next step. Until then, `derpy majordomo` warns when the monitor hasn't run for 15 minutes.
 
 Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (25 tests, four of them written by Antigravity on DERPY to break it; every fault is injected).
+
+### Local Ollama health check
+
+The existing non-resting link tick checks rows/ai-health.csv after wakes and voices.
+Both monitor and restart ship off. With monitor set to yes the tick runs a synchronous
+sweep at most daily by default. Allow time for model loads. A sweep can evict
+resident models and delay the next tick. It queries loopback tags and runs each
+matching rows/ai-probes.csv prompt on each distinct installed name. The wildcard
+covers all names. Answers match a whole alternative after trimming, case folding
+and removing one final period. An incorrect response is a scrambled warning,
+not a diagnosis. Unsupported models, timeouts and other HTTP failures can leave
+the check inconclusive. Only consecutive 500s on the same request flag server.
+
+With require_vram set to yes (the default), each correct answer also needs
+one matching model name in GET /api/ps with a positive integer size_vram.
+This confirms at least partial GPU residency at sampling time. Zero records
+cpu_only. Missing, ambiguous or unavailable evidence records vram_unknown.
+Either leaves an otherwise healthy sweep inconclusive, including after restart.
+Set require_vram to no for answer-only checks on CPU hosts.
+
+See ai-health.jsonl in the local Derpy home for UTC times, duration, model,
+probe, phase, passed and flag. ai-health.last holds the latest completed status.
+With separate approval and restart set to yes, a flagged sweep permits one
+restart per due sweep and one verification sweep. Escalate only on a confirmed
+repeat failure. A refused restart records restart_failed. The Windows helper
+requires an unelevated current-session user install running standalone ollama
+serve on 127.0.0.1 port 11434. With restart enabled, initial prompts request
+a five-second keep_alive even on healthy runs. This can shorten residency for
+shared models. Monitor-only runs and reprobes retain server defaults. Before
+restart the helper waits up to ten seconds for children to exit on their own
+and checks again before stopping the listener. A live parent, active children or a local
+script policy refusal prevents restart. Persistent machine and user OLLAMA_*
+settings replace tick overrides. The listener stays pinned to loopback. Wrapper-only
+settings cannot be recovered. Stderr goes to a new serve-health-*.log under
+LocalAppData/Ollama. Repeated 500s stop the whole phase. The notify row lists
+states that send one link notice until ok or recovered. A failed notice retries
+on a waiting tick without repeating the sweep.
+Run python -m unittest test_ai_health in this directory for offline tests.

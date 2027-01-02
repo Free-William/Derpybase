@@ -4,7 +4,7 @@ name: derpish
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "semantic-layer/ux/pagekit/**", "modules/cloud-trials/conditions/**", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
+    paths: ["modules/derpish/**", "modules/terrain/derpish-gaps/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "semantic-layer/ux/pagekit/**", "modules/cloud-trials/conditions/**", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
   push:
     branches: [master]
     paths: ["modules/derpish/**"]
@@ -39,11 +39,26 @@ jobs:
           modules/derpish/findings/kernel/test_fact_guarantees.py
           modules/derpish/findings/lineage/test_lineage.py
           modules/derpish/findings/teach-qwen/test_qa1.py
+          modules/derpish/test_c59_high_faces_people.py
           TESTS
+      - name: Runflow incomplete chart and row selection
+        run: node modules/derpish/findings/teach-qwen/test_runflow.js
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build
           git diff --exit-code modules/derpish/views
+
+  registers-and-gaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -W error modules/derpish/test_registers_roundtrip.py
+      - run: python -W error modules/terrain/derpish-gaps/test_gaps.py
+      - run: python tools/mutate/run.py modules/terrain/derpish-gaps
 
   b35-c55:
     runs-on: ubuntu-latest
@@ -67,7 +82,11 @@ jobs:
           modules/derpish/test_b35_probes.py
           modules/derpish/test_b35_bike_desk.py
           modules/derpish/test_b35_cascade.py
+          modules/derpish/test_b35_booking_grid.py
+          modules/derpish/test_b35_booking_context.py
+          modules/derpish/test_b35_hold_reasons.py
           modules/derpish/test_b35_checkout.py
+          modules/derpish/test_b35_clinician_room.py
           modules/derpish/test_b35_crossfade_chain.py
           modules/derpish/test_b35_compile_match.py
           modules/derpish/test_b35_cover_crash.py
@@ -88,6 +107,7 @@ jobs:
           modules/derpish/test_b35_room_buffers.py
           modules/derpish/test_b35_room_exchange.py
           modules/derpish/test_b35_round_sql.py
+          modules/derpish/test_b35_setlist.py
           modules/derpish/test_b35_sql_approval_gate.py
           modules/derpish/test_b35_tabletop_dice.py
           modules/derpish/test_c55_sqlite_s2.py

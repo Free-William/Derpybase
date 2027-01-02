@@ -1,0 +1,7 @@
+file,sha256,sealed_at,note
+rows/questions-gemini.csv,49381bba140a1a0198e1ff813419a16bf825f7c7a19af182faa277de619ca335,2026-12-31,written blind by Antigravity (Gemini) on BEAST; matches its seal (Drive 1wjkmHRf0LKDOMbd0cDWz8APYIWH0M3FX)
+antigravity truth file,ab17c85b59aa6cd2806db9e9f03a6484719bba9d162246faf8872e0952a8a4f9,2026-12-31,Antigravity's sealed truth; all 20 values match out/truth-gemini.csv within tolerance
+out/truth-gemini.csv,ecee0547342cb90e70dd2f65df6e960cffe35fdd9bc756c59fa186da7e0713e1,2027-01-01T00:25Z,recomputed here before any model saw a prompt
+trials/r3/prompt-schema.md,1dbaed59f62e86d43ea9eb49626e929dda77bef851ca3cc86e5b97c8c918116b,2027-01-01T00:25Z,frozen prompt
+trials/r3/prompt-extract.md,2871b7307c3ea481619be557d43f9c6a1d2ecec111c373b2672e1ab9f2b53d7a,2027-01-01T00:25Z,frozen prompt
+trials/r3/prompt-full.md,8e7617efebe23a62bea3be1280d94facfbd6e1980cd523ea9f9c5b4e57f96bbe,2027-01-01T00:25Z,frozen prompt

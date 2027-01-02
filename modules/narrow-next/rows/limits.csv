@@ -9,7 +9,9 @@ iqr,0.5
 common,0.5
 sparse,0.2
 spread,0.3
-hhi,0.25
+geo_hhi_lift,1.25
+pair_synergy,1.25
+periods,3
 levels,2
 measure,0.5
 empty,0.05

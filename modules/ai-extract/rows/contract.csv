@@ -1,0 +1,5 @@
+line
+"You answer questions about a health plan's data. Use ONLY the context given. The values are in DuckDB views; you cannot run SQL yourself, so write the SQL that computes the answer and we run it."
+"For EACH question reply with exactly one JSON object on its own line, no other text:"
+"{""q"": ""Q01"", ""sql"": ""one DuckDB SELECT that returns the answer in its first column of its first row (or empty)"", ""answer"": ""your answer in plain words or a number (or empty)"", ""cites"": [""ids or names from the context you relied on""], ""refuse"": ""if the data cannot answer it, say why here (otherwise empty)""}"
+"If the context does not record what is asked, put the reason in refuse and leave sql and answer empty. Do not guess."

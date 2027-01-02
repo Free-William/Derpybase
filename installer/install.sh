@@ -6,6 +6,7 @@
 #
 # Options (after `| sh -s --`):
 #   --yes                 take the defaults, ask nothing
+#   --quick               Grandma Gate quick mode: at most 2 questions, safe defaults
 #   --core                standard library only: skip DuckDB, Arrow, openpyxl and dlt
 #   --with postgres       add a private local PostgreSQL (pgserver, Apache-2.0; PostgreSQL License inside)
 #   --ref REF             a branch or tag of Free-William/Derpybase (default: master)
@@ -15,12 +16,13 @@
 #   DERPY_AUTO_UPDATE=1   let it update itself from GitHub (asked at install; default no)
 #   DERPY_WAKE=1          let its five-minute check wake your AI helpers' command lines (asked at install; default no)
 #
-# What it does, step by step (each step says what it checks):
+# What it does, six steps (each step says what it checks):
 #   1. uv        uses yours, or downloads Astral's uv (MIT/Apache-2.0) into DERPY_HOME
 #   2. Python    a private Python 3.12 in DERPY_HOME (yours is left alone)
 #   3. Files     DERPYBase itself into DERPY_HOME/app
 #   4. Packages  what you picked, each one licence-checked against modules/data-io/connectors.csv
 #   5. derpy     a `derpy` command in DERPY_BIN, and your workspace in DERPY_WORK
+#   6. Helpers   AI helper house rules and optional timer check
 # Uninstall any time with `derpy uninstall`. Your workspace stays unless you add --everything.
 set -eu
 
@@ -31,14 +33,17 @@ BIN="${DERPY_BIN:-$HOME/.local/bin}"
 WORK="${DERPY_WORK:-$HOME/DERPYBase}"
 SOURCE="${DERPY_SOURCE:-}"
 YES="${DERPY_YES:-}"
+QUICK="${DERPY_QUICK:-}"
 OPEN=1
 CORE=""
-WITH=""
+WITH="${DERPY_WITH:-}"
 NOPG=""
+CHOICES_DONE=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --yes|-y) YES=1 ;;
+    --quick) QUICK=1 ;;
     --core) CORE=1 ;;
     --with) shift; WITH="$WITH $1" ;;
     --with=*) WITH="$WITH ${1#--with=}" ;;
@@ -49,15 +54,16 @@ while [ $# -gt 0 ]; do
     --source) shift; SOURCE="$1" ;;
     --source=*) SOURCE="${1#--source=}" ;;
     --no-open) OPEN="" ;;
-    -h|--help) sed -n '2,25p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
+WITH="$(printf '%s' "$WITH" | tr ',' ' ')"
 # A ref is a branch, tag or commit of $REPO, never a path or an option (AG-P0-7a, audit3): codeload normalises ..
 # segments, so --ref ../../other/repo/tar.gz/x would download another repository. Checked before anything runs.
 case "$REF" in
-  ""|-*|.*|/*|*..*|*//*|*/|*.|*.lock|*/.*|*/-*|*/_*|_*|*[!A-Za-z0-9._/-]*)
+  ""|-*|.*|/*|*..*|*//*|*/|*.|*./*|*.[Ll][Oo][Cc][Kk]|*.[Ll][Oo][Cc][Kk]/*|*/.*|*/-*|*/_*|_*|*[!A-Za-z0-9._/-]*)
     echo "--ref: a branch, tag or commit of $REPO (letters, digits, . _ - /; no .., no leading - . or /)" >&2; exit 2 ;;
 esac
 # These folders are written inside double quotes into the derpy launcher, the .desktop file and your shell's rc,
@@ -96,7 +102,8 @@ ask() {  # ask "question" default(y/n)
   if [ "$2" = y ]; then hint="Y/n"; else hint="y/N"; fi
   printf '  %s?%s %s [%s] ' "$O" "$X" "$1" "$hint"
   read -r reply </dev/tty || reply=""
-  case "${reply:-$2}" in y|Y|yes|Yes) return 0 ;; *) return 1 ;; esac
+  reply="$(printf '%s' "$reply" | tr -d ' \t\r' | tr '[:upper:]' '[:lower:]')"
+  case "${reply:-$2}" in y|yes) return 0 ;; *) return 1 ;; esac
 }
 
 fetch() {  # fetch URL FILE
@@ -129,11 +136,21 @@ if [ -z "$CORE" ]; then
   if ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" y; then EXTRAS="everything"; fi
 fi
 case " $WITH " in *" postgres "*) EXTRAS="$EXTRAS postgres" ;; *)
-  if [ -z "$NOPG" ] && ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" n; then EXTRAS="$EXTRAS postgres"; fi ;;
+  if [ -z "$NOPG" ] && [ -z "$QUICK" ] && [ ! -f "$DHOME/config.json" ] && ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" n; then EXTRAS="$EXTRAS postgres"; fi ;;
 esac
 for w in $WITH; do case "$w" in postgres|everything) ;; *) die "unknown --with $w (choose: everything, postgres)" ;; esac
   case " $EXTRAS " in *" $w "*) ;; *) EXTRAS="$EXTRAS $w" ;; esac; done
 EXTRAS="$(echo $EXTRAS)"
+# On a fresh install, defaults are always no/no so ask upfront before downloads (no mid-install ambush).
+if [ ! -f "$DHOME/config.json" ]; then
+  case "$(printf '%s' "${DERPY_AUTO_UPDATE:-}" | tr '[:upper:]' '[:lower:]')" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
+    if [ -z "$QUICK" ] && ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" n; then UPD=y; else UPD=n; fi ;;
+  esac
+  case "$(printf '%s' "${DERPY_WAKE:-}" | tr '[:upper:]' '[:lower:]')" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
+    if [ -z "$QUICK" ] && ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" n; then WAKE=y; else WAKE=n; fi ;;
+  esac
+  CHOICES_DONE=1
+fi
 
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
 echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpybase-home"
@@ -170,25 +187,50 @@ ok "Python $("$PY" -c 'import platform; print(platform.python_version())')"
 # Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
 # computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
 # for an install with nobody at the keyboard.
-CUR_UPD=n; CUR_WAKE=n
-if [ -f "$DHOME/config.json" ]; then
-  defaults=$("$PY" - "$DHOME/config.json" <<'EOF'
+if [ -z "${CHOICES_DONE:-}" ]; then
+  CUR_UPD=n; CUR_WAKE=n; CUR_PG=n; CUR_WORK=""
+  if [ -f "$DHOME/config.json" ]; then
+    defaults=$("$PY" - "$DHOME/config.json" <<'EOF'
 import json, pathlib, sys
 cfg = json.loads(pathlib.Path(sys.argv[1]).read_text("utf-8-sig"))
+if not isinstance(cfg, dict):
+    sys.exit(1)
 def choice(key):
     # Missing keys predate the prompts. Only a boolean true opts an existing key in.
     return "y" if cfg.get(key, True) is True else "n"
-print(choice("auto_update") + choice("wake_by_timer"))
+extras = cfg.get("extras") if isinstance(cfg.get("extras"), list) else []
+pg = "y" if "postgres" in extras else "n"
+work = cfg.get("work") if isinstance(cfg.get("work"), str) else ""
+print(choice("auto_update") + choice("wake_by_timer") + pg + "|" + work.strip())
 EOF
-  ) || die "cannot read the existing choices in config.json"
-  CUR_UPD=${defaults%?}; CUR_WAKE=${defaults#?}
+    ) || die "cannot read the existing choices in config.json ($DHOME/config.json); move it aside and run me again"
+    flags="${defaults%%|*}"
+    CUR_WORK="${defaults#*|}"
+    CUR_UPD="$(printf '%s' "$flags" | cut -c1)"
+    CUR_WAKE="$(printf '%s' "$flags" | cut -c2)"
+    CUR_PG="$(printf '%s' "$flags" | cut -c3)"
+    if [ -z "${DERPY_WORK:-}" ] && [ -n "$CUR_WORK" ]; then
+      case "$CUR_WORK" in *[\"\$\`\\]*)
+        die "DERPY_WORK in config.json ($DHOME/config.json) has unsupported shell characters; move it aside and run me again" ;;
+      esac
+      WORK="$CUR_WORK"
+    fi
+    case " ${EXTRAS:-} " in *" postgres "*) ;; *)
+      if [ -z "${NOPG:-}" ]; then
+        if [ -n "${QUICK:-}" ]; then [ "$CUR_PG" = y ] && EXTRAS="$(echo "${EXTRAS:-} postgres")"
+        elif ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" "$CUR_PG"; then EXTRAS="$(echo "${EXTRAS:-} postgres")"; fi
+      fi ;;
+    esac
+  fi
+  case "$(printf '%s' "${DERPY_AUTO_UPDATE:-}" | tr '[:upper:]' '[:lower:]')" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
+    if [ -n "${QUICK:-}" ]; then UPD="$CUR_UPD"
+    elif ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
+  esac
+  case "$(printf '%s' "${DERPY_WAKE:-}" | tr '[:upper:]' '[:lower:]')" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
+    if [ -n "${QUICK:-}" ]; then WAKE="$CUR_WAKE"
+    elif ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
+  esac
 fi
-case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
-  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
-esac
-case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
-  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
-esac
 
 # ---------------------------------------------------------------------------------- 3. files
 step "3." "DERPYBase's files (check: the kernel and the launcher are there)"

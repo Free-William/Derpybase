@@ -12,3 +12,7 @@ K10,gpu_present=1;vram_total_mb=5900;ai_wanted=1;ai_need_mb=3400,ai_holds,"Bound
 K11,gpu_present=1;vram_total_mb=8192;ai_wanted=1;ai_need_mb=3400;studio_heavy=1,shared,"Studio busy but both still fit"
 K12,gpu_present=1;vram_total_mb=8192;ai_loaded=1;ai_wanted=0,studio_holds,"A loaded but idle model is unloaded for Studio"
 K13,gpu_present=1;vram_total_mb=5960;ai_wanted=1;ai_need_mb=3400,shared,"Exactly enough: 5960 - 3400 - 1024 = 1536 MB, Studio's share to the megabyte"
+K14,gpu_present=1;vram_total_mb=8192;heavy_app=2;ai_wanted=1;ai_need_mb=3400,ai_on_cpu,"Multiple heavy apps (count > 1) still push the local AI to CPU"
+K15,gpu_present=-1;vram_total_mb=8192;ai_wanted=0,cpu_only,"Negative gpu_present cannot pass as a usable card"
+K16,gpu_present=1;vram_total_mb=0;ai_wanted=1;ai_need_mb=-5000,ai_holds,"Malformed negative ai_need_mb on a 0 MB card must not claim shared"
+K17,gpu_present=1;vram_total_mb=8192;ai_wanted=2;ai_need_mb=7200,ai_holds,"Count-style ai_wanted > 1 still gives the local AI the card when tight"

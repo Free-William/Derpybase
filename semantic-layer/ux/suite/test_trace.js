@@ -16,7 +16,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   // ---- T-02: ?trace= opens the tape on that robot, by id or name
   const u0 = await ui();
   ok(u0.m === 'Rivet Copperfield (NG-239)' && u0.n > 10, 'T-02a ?trace=GW006210 opens on ' + u0.m + ' (' + u0.n + ' events)');
-  const chips = await p.evaluate(() => [...document.querySelectorAll('#trace .trchip')].map(c => c.textContent));
+  const chips = await p.evaluate(() => [...document.querySelectorAll('#trace .trchip')].map(c => c.getAttribute('aria-label')));
   ok(chips.some(c => /^Arrived in a file/.test(c)) && chips.some(c => /^Planted test case/.test(c)), 'T-02b stage chips name where things happened (' + chips.length + ')');
   const vw = await p.evaluate(() => { const v = document.querySelector('#view').getBoundingClientRect(), t = document.querySelector('#trace').getBoundingClientRect(); return { v: Math.round(v.width), free: Math.round(t.left - v.left), marks: document.querySelectorAll('#view .mk').length }; });
   ok(vw.marks > 0 && vw.free > 500, 'T-02c the viz stays on screen beside the tape (' + vw.free + 'px of it clear, ' + vw.marks + ' marks)');
@@ -79,6 +79,32 @@ module.exports = async function (p, ok, go, settle, errs) {
   const menu = await p.evaluate(() => [...document.querySelectorAll('.ctx .citem .cl')].map(x => x.textContent));
   ok(menu.some(l => /Rewind/.test(l)), 'T-06b right-clicking a robot mark offers Rewind (' + menu.filter(l => /Rewind|Spin/.test(l)).join(', ') + ')');
   await p.keyboard.press('Escape'); await settle(200);
+
+  // ---- T-10..T-13: the level-up (Will 2027-01-01, flow and usability). Rows: tracebeats, tracefeeds, tracerefs, tracejoin.
+  await go('?ds=gw-member&trace=GW005558&take=tape'); await settle(3500);
+  const bt = await p.evaluate(() => { const u = SUITE_TRACE.state(), bs = u.beats || [], st = bs.filter(b => b.story);
+    const shown = [...document.querySelectorAll('#trace .trev')].map(n => n.textContent).join(' ');
+    return { ev: u.evs.length, beats: bs.length, stories: st.length, long: st.filter(b => b.steps.length >= 3).length, tagged: st.filter(b => b.tags.length).length,
+      pipes: /[BD]\|[0-9A-Z]{11}/.test(shown), robot: ['.trhead', '.trroad', '.trclock', '.trbelieved', '.trkeys'].some(q => /robot/i.test((document.querySelector('#trace ' + q) || {}).textContent || '')), plain: SUITE_TRACE.plain('A cancel for claim B|528994747966|2023-12-11|2023-12-11|1625312651|GWEM213| arrived, paid 48.82') }; });
+  ok(bt.beats < bt.ev / 2 && bt.long > 0, 'T-10a a claim\'s versions fold into one story (' + bt.ev + ' events read as ' + bt.beats + ' beats, ' + bt.stories + ' stories)');
+  ok(bt.tagged > 0, 'T-10b a planted case joins the story it explains, by tracejoin rows (' + bt.tagged + ' stories carry one)');
+  ok(!bt.pipes && bt.plain === 'A cancel for claim of 2023-12-11 (GWEM213) arrived, paid $48.82', 'T-11a claim keys and money read as words (' + bt.plain + ')');
+  ok(!bt.robot, 'T-11b the pane\'s own words say patients, never robots');
+  const nav = await p.evaluate(() => { const k = SUITE.R.tracesrc[0], rk = (SUITE.D[k.suspects] || []).slice().sort((a, b) => b.look_closer - a.look_closer).map(r => r[k.key]); return { rk: rk.slice(0, 3), prev: document.querySelector('#trace .trprev').disabled, focus: document.activeElement && document.activeElement.id }; });
+  ok(nav.rk[1] === 'Zinc Ångström (M2-211)' && !nav.prev && nav.focus === 'trace', 'T-12a the pane takes focus and knows its place in the look-closer ranking (#2)');
+  await p.keyboard.press('ArrowRight'); await settle(900);
+  const nx = (await ui()).m; await p.keyboard.press('ArrowLeft'); await settle(900);
+  ok(nx === nav.rk[2] && (await ui()).m === nav.rk[1], 'T-12b → and ← step to the next and previous patient (' + nx + ')');
+  await p.keyboard.press(']'); await p.keyboard.press('['); await p.keyboard.press('['); await settle(200);
+  const u2 = await ui(); ok(u2.asOf === (await p.evaluate(() => { const u = SUITE_TRACE.state(); return u.months[u.months.length - 3]; })), 'T-12c [ and ] step the clock one drop (' + u2.asOf + ')');
+  await p.evaluate(() => document.querySelector('#trace .trev.story').click()); await settle(400);
+  const inl = await p.evaluate(() => { const it = document.querySelector('#trace .trev.story'), d = it.querySelector('.trdetail'); if (!d) return null; const a = it.getBoundingClientRect(), b = d.getBoundingClientRect();
+    return { inside: b.top >= a.top && b.bottom <= a.bottom + 1, steps: d.querySelectorAll('.trone').length, exp: it.getAttribute('aria-expanded') }; });
+  ok(inl && inl.inside && inl.steps >= 3 && inl.exp === 'true', 'T-13a a story opens in place, under its title, every version listed (' + (inl && inl.steps) + '), covering nothing');
+  const road = await p.evaluate(() => { const c = document.querySelector('#trace .trchip[data-stage="planted"]'); c.click(); return { off: !!document.querySelector('#trace .trchip[data-stage="planted"].off'), tags: document.querySelectorAll('#trace .trev.st-planted').length }; });
+  ok(road.off && road.tags === 0, 'T-13b the road bar hides a stage with one tap (planted cases gone from the tape)');
+  await p.evaluate(() => document.querySelector('#trace .trchip[data-stage="planted"]').click());
+  await p.keyboard.press('Escape'); await settle(300);
 
   // ---- T-09: datasets without a road say so, no trace offered
   await go('?ds=wd-year'); await settle(1500);

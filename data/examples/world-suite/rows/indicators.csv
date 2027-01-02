@@ -81,11 +81,11 @@ cc_vser_t_per,cc_vser_t_per,See climate change as a serious threat (% of populat
 cc_somw_t_per,cc_somw_t_per,See climate change as a somewhat serious threat (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--cc_somw_t_per--by--country--time.csv
 cc_vser_somw_t_per,cc_vser_somw_t_per,See climate change as a threat (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--cc_vser_somw_t_per--by--country--time.csv
 terr_emissions,terr_emissions,"Territorial CO₂ emissions, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--terr_emissions--by--country--time.csv
-cons_emissions,cons_emissions,"Consumption CO₂ emissions, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--cons_emissions--by--country--time.csv
+cons_emissions,cons_emissions,"Consumption CO₂ emissions, million tonnes (GCP)",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--cons_emissions--by--country--time.csv
 transfer_emissions,transfer_emissions,"CO₂ emission transfers, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--transfer_emissions--by--country--time.csv
-co2_cons,co2_cons,"Consumption CO₂ emissions, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_cons--by--country--time.csv
-co2_pcap_terr,co2_pcap_terr,"Territorial CO₂ emissions, million tonnes per capita",MtCO2/capita,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_pcap_terr--by--country--time.csv
-co2_terr,co2_terr,"Territorial CO₂ emissions, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_terr--by--country--time.csv
+co2_cons,co2_cons,"Consumption CO₂ emissions, million tonnes (GM)",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_cons--by--country--time.csv
+co2_pcap_terr,co2_pcap_terr,"Territorial CO₂ emissions, tonnes per capita",tCO2/capita,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_pcap_terr--by--country--time.csv
+co2_terr,co2_terr,"Territorial CO₂ emissions, tonnes (GCP)",tCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_terr--by--country--time.csv
 number_of_child_deaths,number_of_child_deaths,Child deaths (total count),deaths,0,tall side only,countries_etc_datapoints/ddf--datapoints--number_of_child_deaths--by--country--time.csv
 population_aged_0_4_years_both_sexes_percent,population_aged_0_4_years_both_sexes_percent,"Population aged 0-4, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_0_4_years_both_sexes_percent--by--geo--time.csv
 population_aged_0_14_years_both_sexes_percent,population_aged_0_14_years_both_sexes_percent,"Population aged 0-14, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_0_14_years_both_sexes_percent--by--geo--time.csv

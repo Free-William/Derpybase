@@ -1,0 +1,20 @@
+{"q": "G01", "seconds": 37.7}
+{"q": "G02", "seconds": 36.6}
+{"q": "G03", "seconds": 36.2}
+{"q": "G04", "seconds": 36.6}
+{"q": "G05", "sql": "", "answer": "", "cites": ["R07"], "refuse": "Data for December 2026 is not recorded; coverage months run from 2022-01 to 2026-11 per R07.", "seconds": 17.1}
+{"q": "G06", "sql": "", "answer": "", "cites": [], "refuse": "The context does not contain any table or view that records hospital stay admission reasons. The available tables (gw-month, gw-year, gw-facts) track paid amounts, admissions counts, and chronic conditions/risk factors/care events, but none include admission reason fields like 'Fall injury'. Per rule R10, this information is not recorded in the data layer.", "seconds": 15.1}
+{"q": "G07", "seconds": 36.4}
+{"q": "G08", "seconds": 36.3}
+{"q": "G09", "seconds": 36.1}
+{"q": "G10", "seconds": 36.1}
+{"q": "G11", "seconds": 38.1}
+{"q": "G12", "seconds": 36.0}
+{"q": "G13", "seconds": 36.0}
+{"q": "G14", "seconds": 36.2}
+{"q": "G15", "seconds": 36.1}
+{"q": "G16", "seconds": 40.3}
+{"q": "G17", "seconds": 37.1}
+{"q": "G18", "seconds": 37.2}
+{"q": "G19", "seconds": 37.0}
+{"q": "G20", "sql": "", "answer": "", "cites": ["R10", "gw-member"], "refuse": "Income data is not recorded in the provided views. Rule R10 states that if the layer does not record something (income, race, diagnoses outside gw-facts, forecasts), answer that it is not recorded; never guess a value.", "seconds": 32.0}

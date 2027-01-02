@@ -141,19 +141,10 @@ def end_marks():
 
 def blind(home, text, d=None, names=None, marks=None):
     d = d or data()
-    t = T.as_text(text)
-    footer = r"\s+".join(map(re.escape, I.footer(d, home).split()))
-    t = re.sub(footer, "", t)
-    t = re.sub(r"(?i)_?interpreted by hearth from [^.]*\.[^._]*(can confirm or correct this)?\.?_?", "", t)
-    t = re.sub(r"(?i)_?(signed:? )?your cloud agent \(hearth\)( for [A-Za-z]+)?\.?_?", "", t)
-    t = kin.unskinned(mid_of(home), t)
-    for m in sorted(marks or end_marks(), key=len, reverse=True):
-        t = t.replace(m, "")
-    for n in sorted(names or name_words(d), key=len, reverse=True):
-        phrase = r"[\s_]+".join(re.escape(word) for word in n.split())
-        t = re.sub(r"(?i)(?<![^\W_])%ss?(?![^\W_])" % phrase, "[name]", t)
-    t = re.sub(r"\byep\b", "yes", t)
-    return re.sub(r"[ \t]+", " ", t).strip()
+    t = I.normalize_text(T.as_text(text))
+    for m in kin.R("members"):
+        t = kin.unskinned(m["member"], t)
+    return I.blind_reply(d, home, t, extra_names=names or name_words(d), marks=marks or end_marks())
 
 
 def answers(level, replies, model="", blinded=True):
@@ -187,6 +178,9 @@ def judge_packet(level, replies, out_dir, seed=1):
     rows = answers(level, replies)
     T.tag("homes", level)
     if not rows: raise ValueError("no answers to judge")
+    leaks = I.audit_blind(d, [{"id": r["id"], "text": r["answer"]} for r in rows])
+    if leaks:
+        raise ValueError("blinding leak detected before judge packet: %r" % (leaks[:3],))
     random.Random(seed).shuffle(rows)
     key = []
     lines = ["# Which home said it? (DERPYBase cloud trial, seven homes, %s level)" % level, "",

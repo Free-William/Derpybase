@@ -1,0 +1,3 @@
+model,id,prompt,expected,tolerance
+*,sum,What is 2+3? Reply with just the answer.,5|five,case-space-period
+*,difference,What is 10 minus 3? Reply with just the answer.,7|seven,case-space-period

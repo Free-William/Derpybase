@@ -1,0 +1,4 @@
+id,gives,about
+schema,"Every table's view name, columns with types, and 3 sample rows","What most 'AI on your data' tools hand a model: raw tables and hope"
+extract,"The question's task-scoped extract (recipes.csv)","The slice of the complete layer the task needs, inside a byte budget"
+full,"The whole layer as one extract (recipe full)","Same meaning rows, no task scoping"

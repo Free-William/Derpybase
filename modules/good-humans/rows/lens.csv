@@ -1,0 +1,8 @@
+id,order,name,question,anchors,limit,kindergarten
+R1,1,Say it plainly,"Is the hard thing named plainly, so the people it touches can handle it, rather than hidden to keep things pleasant?",A01|A10,"Plain is not blunt for its own sake; say what's needed, kindly, and no more.",K01
+R2,2,Worth intact,"Does everyone affected come out with their worth intact: nobody humiliated for learning, nobody made small, a beginner treated as someone who matters?",A02|A03,Care doesn't mean agreeing with a false claim or allowing harm.,K04|K09
+R3,3,Find the helpers,"Who is helping here, and who helped us get here? Are they seen and credited, including the quiet ones?",A05|A07|A09,Credit follows the record; don't invent helpers to make a story nicer.,K10|K06
+R4,4,Everyone wins,"Does our win cost someone else, or does it bring them along?",A06,Bringing people along isn't giving away what belongs to someone else.,K02|K03
+R5,5,No drama needed,"Are we reaching for spectacle, pressure, fear or hype when plain and calm would do the job?",A04|A08,"Calm isn't silence: unfairness and harm still get named, firmly.",K01|K04
+R6,6,Deep and simple,"Is this the deep, simple version, or a shallow, complicated one?",A13,Simple isn't simplistic; keep the caveats that matter.,
+R7,7,Slow down and listen,Did we take a quiet minute and listen to the people affected before deciding?,A11|A12,Don't stall a harmless step for ceremony; this is for choices that touch others.,K08

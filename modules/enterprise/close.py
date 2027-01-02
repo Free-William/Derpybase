@@ -74,6 +74,13 @@ def receive(s):
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
             if r["feed"] in s:
                 raise ValueError("multiple deliveries for " + r["feed"])
+            if not unique:
+                raise ValueError("duplicate column in " + name)
+            for line_no, row in zip(source_lines, rows, strict=True):
+                if None in row:
+                    raise ValueError("extra columns in %s at line %d" % (name, line_no))
+                if any(v is None for v in row.values()):
+                    raise ValueError("missing columns in %s at line %d" % (name, line_no))
             s[r["feed"]] = rows
             # Use the CSV record's ending physical line, as in the receive hold.
             if source_lines and source_lines[-1] != len(rows) + 1:
@@ -282,16 +289,29 @@ def policy():
     def add(entity, **attrs):
         rows.extend(dict(entity=entity, attr="rights." + a, value=v) for a, v in attrs.items())
 
+    def _principal_parts(p):
+        for pre, knd in rights.PREFIX.items():
+            if knd != "group" and p.startswith(pre) and len(p) > len(pre):
+                return knd, (p[len(pre):] if pre == "user:" else knd + "-" + p[len(pre):])
+        raise ValueError("invalid principal %r (expected user:, agent:, or service:)" % (p,))
+
+    declared = set()
     for entry in config("access"):
         p = entry["principal"]
-        add(p, kind="user")
-        add("rule:" + p[5:], principal=p, applies_to="ticket", effect="allow",
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("rule:" + slug, principal=p, applies_to="ticket", effect="allow",
             attr="owner", op=entry["scope"])
-        add("col:" + p[5:], principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
+        add("col:" + slug, principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
     for entry in config("signers"):   # who may decide a person step of the close (break-it ENT-04)
         p = entry["principal"]
-        add(p, kind="user")
-        add("grant:sign-" + p[5:], principal=p, object="close", capability="sign_close", effect="allow",
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("grant:sign-" + slug, principal=p, object="close", capability="sign_close", effect="allow",
             why=entry["why"])
     add("col:summary", principal="*", applies_to="ticket", attr="reason", treatment="show")
     rights.propose_and_approve(c, "roles", rows, AT, "user:cog", "user:sam", "2026-12-01T00:01Z")
@@ -299,6 +319,8 @@ def policy():
 
 
 def project(tickets, principal, snap):
+    if principal in getattr(snap, "inactive", ()):
+        return {}
     managers = [r["principal"] for r in config("access") if r["scope"] == "self"]
     result = {}
     for i, t in enumerate(tickets, 1):
@@ -361,6 +383,9 @@ def _canon(value):
     C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
+        if any(not isinstance(k, str) for k in value):
+            return [[k, _canon(v)] for k, v in sorted(
+                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0]), type(kv[0]).__name__))]   # 1 and "1" never tie
         return {k: _canon(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_canon(v) for v in value]
@@ -433,6 +458,8 @@ def _signer(step, decisions):
 def signed_in(store, issuer, subject, at):
     """The principal the customer's identity provider signed in, through accounts.sign_in on the accounts store: the
     command line never takes a principal on its word (Codex on PR 173). A refused sign-in stops the run."""
+    if str(store) != ":memory:" and not Path(store).is_file():
+        raise SystemExit("sign-in refused: accounts store not found: %s" % store)
     sys.path.insert(0, str(ROOT / "modules" / "accounts"))
     import accounts
     conn = k.connect(store)

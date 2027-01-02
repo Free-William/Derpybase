@@ -461,12 +461,16 @@ async function refresh() {
   if (S.first_run && !sessionStorage.getItem('coached')) coach();
 }
 
+function safeHref(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  return (/^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//'))) ? s : '#';
+}
 function renderTiles() {
   $('#tiles').innerHTML = S.tools.map(t => `
     <article class="tile">
-      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${esc(t.thumb)}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
+      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${encodeURI(String(t.thumb)).replace(/['"()]/g, '')}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
       <div class="body"><h3>${esc(t.title)}</h3><p>${esc(t.blurb)}</p>
-        <div class="acts"><a class="btn go" href="${esc(t.href || '/app/' + t.page)}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
+        <div class="acts"><a class="btn go" href="${esc(safeHref(t.href || '/app/' + t.page))}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
         ${t.rebuild ? `<button class="btn" data-rebuild="${esc(t.key)}" title="Regenerate this page from its rows">Rebuild from rows</button>` : ''}</div></div>
     </article>`).join('');
   document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { got('explorer'); }));
@@ -478,7 +482,12 @@ function renderTiles() {
 function renderSamples() {
   $('#samples').innerHTML = S.samples.length ? S.samples.map(n => `<span class="chip" data-sample="${esc(n)}">📄 ${esc(n)}</span>`).join('') : '<span class="note">Files you put in drop-files-here show up here.</span>';
   document.querySelectorAll('[data-sample]').forEach(c => c.onclick = () => plan(api('/api/plan-sample', {name: c.dataset.sample})));
-  $('#plans').innerHTML = S.plans.length ? S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`).join('') : '<span class="note">None yet.</span>';
+  const unreadable = S.plans_unreadable || [];
+  const plans = S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`);
+  for (const p of unreadable) {
+    plans.push(`<span class="note" role="status">⚠️ Can't read ${esc(p.name)} (${esc(p.error)})</span>`);
+  }
+  $('#plans').innerHTML = plans.join('') || '<span class="note">None yet.</span>';
   document.querySelectorAll('[data-plan]').forEach(c => c.onclick = async () => showPlan(await api('/api/plan/' + encodeURIComponent(c.dataset.plan))));
 }
 

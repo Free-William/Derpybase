@@ -20,10 +20,10 @@ import re
 import sys
 
 LABELS = [
-    ("count where", r"^select count\(\*\) from \w+(?: as \w+)? where (?!.*\b(select|join|group)\b).*$"),
+    ("count where", r"^select count\(\*\) from \w+(?: as \w+)? where (?!.*\b(select|join|group|having|union|intersect|except|order|limit)\b).*$"),
     ("count by", r"^select (?:\w+\.)?(\w+) ?, count\(\*\) from \w+(?: as \w+)? group by (?:\w+\.)?\1$"),
     ("count by", r"^select count\(\*\) ?, (?:\w+\.)?(\w+) from \w+(?: as \w+)? group by (?:\w+\.)?\1$"),
-    ("average of", r"^select avg\((?:\w+\.)?\w+\) from \w+$"),
+    ("average of", r"^select avg\((?:\w+\.)?\w+\) from \w+(?: as \w+)?$"),
 ]
 
 
@@ -36,7 +36,8 @@ def label(sql):
 
 
 def main(path):
-    rows = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
     w = csv.writer(sys.stdout, lineterminator="\n")
     w.writerow(["id", "ask", "expect", "author", "licence"])
     for i, r in enumerate(rows):

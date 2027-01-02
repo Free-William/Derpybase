@@ -289,7 +289,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   // the ladder stands in whichever ground-floor room spans it (house.py --check refuses a house with none)
   const ladderHost = R.find(r => r.place === 'ground' && r.box.x <= 535 && r.box.x + r.box.w >= 585);
   if (ladderHost) svg.insertBefore(ladder, ladderHost.el.nextSibling); else svg.append(ladder);
-  // ---- the card: a room explains itself; nobody pointing = the front door ----
+  // ---- the card: a room explains itself; keep the preview while crossing to its links ----
   const card = $('card'), nav = $('parts');
   R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour, title: r.name + ': ' + r.hint }, r.name)));
   function intro() {
@@ -318,9 +318,12 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
         h('div', {}, [h('h3', {}, 'Inside'), h('p', {}, r.inside), h('h3', {}, 'Where it stands'), h('p', {}, r.stand)]),
         h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
           h('div', { class: 'go' }, [h('button', { class: 'btn', type: 'button', 'data-open': r.room }, 'Open the room'),
-            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more')])])]));
+            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more'),
+            h('button', { type: 'button', class: 'btn ghost', 'data-intro': '' }, D.card.return_label)])])]));
   }
-  card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-intro]')) { near(null); return; }
+    const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
   const state = { near: null, open: null, idle: 0, demo: 0, pick: null, zoom: null };
@@ -333,12 +336,36 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     if (id) walkTo(id);
     if (take === 'zoom' && !state.open) zoomTo(id); placeCard();
   }
-  svg.addEventListener('pointerover', e => { const g = e.target.closest('.room'); if (g && !state.open) near(g.dataset.room); });
-  // leaving the house lets go of the room; in the zoom take the room's wall card counts as inside the house
-  svg.addEventListener('pointerleave', e => { if (!state.open && !(take === 'zoom' && card.contains(e.relatedTarget))) near(null); });
+  // A direct route to the card can cross other rooms. Only switch previews on a pause.
+  let preview;
+  function cancelPreview() { cancelAnimationFrame(preview); }
+  function afterPause(id) {
+    // A slow paint can consume the whole delay. Give queued movement two input
+    // frames to cancel the switch, even when the first frame is already late.
+    const deadline = performance.now() + Number(D.card.switch_ms);
+    preview = requestAnimationFrame(() => {
+      preview = requestAnimationFrame(function check() {
+        if (performance.now() < deadline) preview = requestAnimationFrame(check);
+        else near(id);
+      });
+    });
+  }
+  svg.addEventListener('pointermove', e => {
+    cancelPreview();
+    const g = e.target.closest('.room');
+    if (!g || state.open || e.pointerType === 'touch') return;
+    const id = g.dataset.room;
+    if (!state.near) near(id);
+    else if (state.near !== id) afterPause(id);
+  });
+  // leaving the house keeps the preview (C115-F01: the card's links stay reachable); the Front door button returns
+  svg.addEventListener('pointerleave', cancelPreview);
+  // zoom take: the card sits on the room's wall, so leaving the card for outside the house lets go of the room
   card.addEventListener('pointerleave', e => { if (take === 'zoom' && !state.open && !svg.contains(e.relatedTarget)) near(null); });
+  svg.addEventListener('pointerdown', cancelPreview);
+  svg.addEventListener('focusin', cancelPreview);
   svg.addEventListener('focusin', e => { const g = e.target.closest('.room'); if (g) near(g.dataset.room); });
-  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); });
+  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); else near(null); });
   svg.addEventListener('keydown', e => { const g = e.target.closest('.room'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.room); } });
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) (state.open === b.dataset.room ? close() : open(b.dataset.room)); });
   nav.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
@@ -352,13 +379,14 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     else if (state.demo !== i) state.pick(i, true);
     if (location.hash !== hashFor(q[0], i)) history.replaceState(null, '', hashFor(q[0], i));
   }
-  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn); else fn(); }
+  // a newer swap skips the one in flight; its ready promise then rejects, which is expected, not a page error
+  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn).ready.catch(() => {}); else fn(); }
   // which demo an address asks for: a whole number inside the room's list, else the first (C103-F03)
   function demoAt(r, i) { i = Number(i); return Number.isInteger(i) && i >= 0 && i < r.demos.length ? i : 0; }
   function hashFor(id, i) { return '#' + id + '/' + i; }
   function open(id, i, fromAddress) {
     const r = byId[id]; if (!r) return;
-    i = demoAt(r, i);
+    i = demoAt(r, i); cancelPreview();
     swap(() => {
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));
@@ -421,14 +449,15 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   }
   function setVB(v) { svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); }
   function zoomTo(id, now) {
-    cancelAnimationFrame(zoomAnim);
+    cancelAnimationFrame(zoomAnim); state.zooming = false;
     const to = zoomTarget(id), from = (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })();
     state.zoom = id || null;
     if (now || calm()) { setVB(to); placeCard(); return; }
+    state.zooming = true;
     const t0 = performance.now(), T = 380;
     (function step(t) { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 3);
       setVB(from.map((f, i) => f + (to[i] - f) * e)); placeCard();
-      if (k < 1) zoomAnim = requestAnimationFrame(step); })(t0);
+      if (k < 1) zoomAnim = requestAnimationFrame(step); else state.zooming = false; })(t0);
   }
   // where the card goes: the card take leaves it to the grid; the zoom take puts it on the room's wall (right part of
   // the room, so the room's own drawing shows on the left), or, with no room, as a small note in the corner

@@ -4,9 +4,9 @@ def parse_duration(s):
     if not isinstance(s,str): raise ValueError
     t=s.strip()
     if not t: raise ValueError
-    if re.fullmatch(r'\d+(\.\d+)?',t): return int(round(float(t)+1e-9)) if False else _r(float(t))
+    if re.fullmatch(r'\d+(\.\d+)?',t,re.ASCII): return int(round(float(t)+1e-9)) if False else _r(float(t))
     seen=set(); total=0.0; pos=0
-    for mt in re.finditer(r'\s*(\d+(?:\.\d+)?)([dhmsDHMS])\s*',t):
+    for mt in re.finditer(r'\s*(\d+(?:\.\d+)?)([dhmsDHMS])\s*',t,re.ASCII):
         if mt.start()!=pos: raise ValueError
         u=mt.group(2).lower()
         if u in seen: raise ValueError

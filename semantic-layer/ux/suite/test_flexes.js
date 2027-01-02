@@ -20,7 +20,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   const t0 = await p.evaluate(() => { const tr = document.querySelector('#trace').getBoundingClientRect(), pn = document.querySelector('#panel').getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect();
     return { ds: SUITE_APP.st.ds, viz: SUITE_APP.st.viz, ring: !!document.querySelector('#view .trfocus circle'), label: (document.querySelector('#view .trfocus text') || {}).textContent || '', overPanel: tr.left < pn.right, overView: tr.left < v.right - 2, vb: document.querySelector('#view').getAttribute('viewBox') }; });
   ok(t0.ds === 'gw-suspects' && t0.viz === 'scatter', 'F-02a the view behind the tape is every robot by what happened on their road (' + t0.ds + ', ' + t0.viz + ')');
-  ok(t0.ring && /Rivet Copperfield.*#\d+ of 400/.test(t0.label), 'F-02b the traced robot is ringed and ranked (' + t0.label + ')');
+  ok(t0.ring && /Rivet Copperfield.*#\d+ of \d+/.test(t0.label), 'F-02b the traced robot is ringed and ranked (' + t0.label + ')');
   ok(!t0.overPanel && !t0.overView, 'F-02c the tape covers neither the panel nor the view');
   ok(/^0 0 /.test(t0.vb), 'F-02d the camera ends on the whole view (' + t0.vb + ')');
   // the camera starts close: sample the viewBox right after the pull back begins

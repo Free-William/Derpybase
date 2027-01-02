@@ -101,7 +101,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   // ---- L-10: tall snapshot tables (wd-facts, gw-facts) never silently lock to max year (C108-F01)
   await go('?ds=gw-facts&viz=bar'); await settle(2200);
   const gwf = await p.evaluate(() => ({ total: (SUITE.D['gw-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
-  ok(gwf.total > 5000 && gwf.drawn === gwf.total && !gwf.tf, 'L-10a gw-facts draws all rows without silent first_seen lock (' + gwf.drawn + ' of ' + gwf.total + ')');
+  ok(gwf.total > 2500 && gwf.drawn === gwf.total && !gwf.tf, 'L-10a gw-facts draws all rows without silent first_seen lock (' + gwf.drawn + ' of ' + gwf.total + ')');
   await go('?ds=wd-facts&viz=bar'); await settle(2200);
   const wdf = await p.evaluate(() => ({ total: (SUITE.D['wd-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
   ok(wdf.total > 15000 && wdf.drawn === wdf.total && !wdf.tf, 'L-10b wd-facts draws all rows without silent as_of lock (' + wdf.drawn + ' of ' + wdf.total + ')');

@@ -9,3 +9,5 @@ gw-claims,Where,setting,facility_kind
 gw-claims,Where,facility_kind,facility
 gw-risk,Score,part,factor
 gw-ed,Calendar,year,month
+gw-versions,Calendar,year,delivered
+gw-segments,Plan,living,segment

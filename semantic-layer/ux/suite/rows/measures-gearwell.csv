@@ -1,0 +1,26 @@
+dataset,name,label,table,expr,per,scale,unit,meaning,in_this_cut
+gw-month,pmpm,Paid per member per month,gw-month,SUM([paid]) / SUM([member_month]),member month,,USD,The plan's headline cost: everything paid over the months covered,1
+gw-month,members,Members,gw-month,COUNTD([member]),,,robots,Different robots under the mark,1
+gw-month,hospital_share,Hospital share of paid,gw-month,SUM([inpatient]) / SUM([paid]),,,share,How much of the money went to hospital stays,1
+gw-month,ltc_share,Long-term care share of paid,gw-month,SUM([long_term_care]) / SUM([paid]),,,share,"Nursing facility, waiver and home health as a share of paid",1
+gw-month,drug_pmpm,Drug cost per member per month,gw-month,SUM([drugs]) / SUM([member_month]),member month,,USD,"Part D drug cost for context: the drug plan pays it, so it is not in paid",1
+gw-month,risk_adjusted_pmpm,Risk-adjusted PMPM,gw-month,SUM([paid]) / SUM([member_month] * RELATED([risk_score])),member month,,USD,PMPM divided by each member's risk score (from gw-member through RELATED): cost for an average-risk robot,1
+gw-month,chf_pmpm,PMPM for heart failure members,gw-month,"SUM(IIF(KEYFLAG(""gw-chf-now""), [paid], 0)) / SUM(IIF(KEYFLAG(""gw-chf-now""), [member_month], 0))",member month,,USD,"PMPM for robots in the key flag Heart failure (current), read from the tall side",1
+gw-member,avg_risk,Average risk score,gw-member,AVG([risk_score]),,,points,Mean of the newest CMS-HCC blended score (1.0 is average),1
+gw-member,lifetime_pmpm,Lifetime PMPM,gw-member,SUM([paid]) / SUM([member_months]),member month,,USD,Everything paid over every month covered,1
+gw-member,died_share,Share who died,gw-member,"SUM(IIF([status] = ""Died"", 1, 0)) / COUNT([member])",,,share,Robots who died by November 2026,1
+gw-year,admits_per_1000,Admissions per 1000,gw-year,SUM([admissions]) / SUM([member_months]) * 12000,1000 member years,,stays,Hospital admissions per thousand member years,1
+gw-year,ed_per_1000,ED visits per 1000,gw-year,SUM([ed_visits]) / SUM([member_months]) * 12000,1000 member years,,visits,Emergency visits per thousand member years,1
+gw-stays,readmit_rate,30-day readmission rate,gw-stays,"SUM(IIF([readmitted] = ""Back within 30 days"", 1, 0)) / SUM([stays])",,,share,Stays followed by another acute admission within 30 days (no planned-readmission filter),1
+gw-stays,alos,Average length of stay,gw-stays,SUM([days]) / SUM([stays]),,,days,Days per stay with transfers merged,1
+gw-claims,paid_to_allowed,Paid to allowed,gw-claims,SUM([paid]) / SUM([allowed]),,,share,What the plan paid as a share of what it allowed,1
+gw-claims,risk_claim_share,Claims that count for risk,gw-claims,"SUM(IIF([risk_eligible] = ""Counts for risk"", 1, 0)) / SUM([claims])",,,share,Share of claims whose diagnoses CMS counts toward the risk score,1
+gw-ed,avoidable,Avoidable ED share,gw-ed,AVG([avoidable_share]),,,share,Mean NYU non-emergent plus primary-care-treatable share,1
+gw-ed,observation_rate,Kept for observation,gw-ed,"SUM(IIF([outcome] = ""Kept for observation"", 1, 0)) / SUM([visits])",,,share,Visits where the robot was kept for observation,1
+gw-episodes,episode_days,Average episode days,gw-episodes,SUM([days]) / SUM([episodes]),,,days,Days per post-acute episode,1
+gw-episodes,home_share,Went home,gw-episodes,"SUM(IIF([went_to] = ""Home"" OR [went_to] = ""Home with care"", 1, 0)) / SUM([episodes])",,,share,Episodes that ended with the robot going home,1
+gw-risk,score,Risk score,gw-risk,SUM([coefficient]),,,points,"Sum of factors for a member, payment year and model: the raw score before normalization and blending",1
+gw-quality,screening_rate,Depression screening rate,gw-quality,"SUM([met]) / SUM(IIF([finding] = ""Chart not received"", 0, 1))",,,share,Charts showing a screening among the charts received,1
+gw-versions,changed_share,Claims changed after the fact,gw-versions,"COUNTD(IIF([adjustment] <> ""Original"", [claim], NULL)) / COUNTD([claim])",,,share,Claims with at least one cancel or replacement,1
+gw-facilities,paid_per_member,Paid per member seen,gw-facilities,SUM([paid]) / SUM([members]),,,USD,What the plan paid a facility per robot who used it,1
+gw-clinicians,panel_size,Primary care panel,gw-clinicians,AVG([pcp_members]),,,robots,Robots assigned to a clinician for primary care,1

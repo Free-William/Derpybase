@@ -1,0 +1,23 @@
+dataset,from_table,from_field,to_table,to_field,cardinality,meaning,columns_from_to_table
+gw-claims,claims,member_id,members,member_id,many-to-one,the member,first_name|last_name|model
+gw-claims,claims,facility_id,facilities,facility_id,many-to-one,the facility,name|kind
+gw-claims,claims,clinician_id,clinicians,clinician_id,many-to-one,the clinician,first_name|last_name|credential|specialty_code
+gw-claims,clinicians,specialty_code,specialties,spec_code,many-to-one,the specialty (with the clinician's role),label
+gw-claims,facilities,kind,facility_kinds,kind,many-to-one,the kind of facility,label
+gw-claims,claims,code,services,code,many-to-one,the service,label
+gw-claims,claims,dx,conditions,icd10,many-to-one,the condition the first diagnosis stands for,label
+gw-ed,ed_visits,facility,facilities,facility_id,many-to-one,the hospital,name
+gw-ed,ed_visits,principal_dx,ed_reasons,dx,many-to-one,the ED reason,label
+gw-episodes,episodes,facility,facilities,facility_id,many-to-one,the facility,name
+gw-episodes,episodes,kind,facility_kinds,kind,many-to-one,the kind of episode,label
+gw-member,members,county_fips,counties,fips,many-to-one,the county,county
+gw-member,members,segment_last,segments,segment,many-to-one,the latest segment,label
+gw-member,members,pcp_clinician,clinicians,clinician_id,many-to-one,the primary care clinician,first_name|last_name|credential
+gw-member,members,home_hospital,facilities,facility_id,many-to-one,the home hospital,name
+gw-member,members,member_id,member_year,member_id,one-to-many,the newest member year,risk_tier|risk_score|hfrs_band
+gw-month,member_month,segment,segments,segment,many-to-one,the segment that month,label
+gw-month,member_month,member_id,members,member_id,many-to-one,the member,first_name|last_name|model
+gw-versions,claim_versions,claim_id,claims,claim_id,many-to-one,the claim's newest version,type|paid
+gw-segments,segments,segment,rate_cells,segment,one-to-one,the segment's rate cell,medicaid_pmpm_2022|medicare_base_pmpm_2022|trend
+gw-facilities,facilities,county_fips,counties,fips,many-to-one,the county,county
+gw-clinicians,clinicians,group_facility_id,facilities,facility_id,many-to-one,the practice,name

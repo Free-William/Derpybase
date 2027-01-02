@@ -152,3 +152,49 @@ gw-clinicians,pcp_members,measure,Primary care for,robots,Robots assigned to the
 gw-clinicians,claims,measure,Claims,claims,Claims they billed,claims.clinician_id,sum
 gw-clinicians,members,measure,Members seen,robots,Robots with a claim from them,claims.member_id,sum
 gw-clinicians,paid,measure,Paid,USD,What the plan paid them,claims.paid,sum
+gw-versions,member,dim,Member,,The robot (meets gw-member),members,
+gw-versions,claim,dim,Claim,,The claim id (meets gw-claims),claim_versions.claim_id,
+gw-versions,version,measure,Version,,"0 for the original, then each cancel and replacement in order",claim_versions.version,max
+gw-versions,adjustment,dim,Adjustment,,"Original, cancel or replacement",claim_versions.adjustment_type,
+gw-versions,loaded,time,Loaded,,Day the version was loaded,claim_versions.load_date,
+gw-versions,delivered,time,Delivered,,Month of the drop that carried it,claim_versions.delivery_month,
+gw-versions,year,time,Year delivered,,Year of the drop,claim_versions.delivery_month,
+gw-versions,paid_factor,measure,Paid factor,share,"What this version pays as a share of the original (a cancel reverses it)",claim_versions.paid_factor,mean
+gw-versions,chain,dim,Chain,,Whether the claim ever changed after the fact,claim_versions.adjustment_type,
+gw-versions,versions,measure,Versions,versions,One per version,(built),sum
+gw-quality,member,dim,Member,,The robot (meets gw-member),members,
+gw-quality,measure,dim,Measure,,The quality measure the chart was pulled for,chart_sample.measure,
+gw-quality,year,time,Year,,Measurement year,chart_sample.year,
+gw-quality,sample_order,measure,Sample order,,Order drawn in the chart sample,chart_sample.seq,min
+gw-quality,months_enrolled,measure,Months enrolled,months,Months enrolled that year,chart_sample.months_enrolled,mean
+gw-quality,finding,dim,Finding,,"What the chart showed: screening found, none found, or chart not received",chart_sample.finding,
+gw-quality,met,measure,Met,charts,1 when the chart showed a screening,chart_sample.finding,sum
+gw-quality,charts,measure,Charts,charts,One per chart pulled,(built),sum
+gw-counties,county,dim,County,,"Ohio county name (meets gw-member county and gw-facilities county)",counties.county,
+gw-counties,fips,label,FIPS,,"Real five-digit county code, so outside county data joins",counties.fips,
+gw-counties,zip3,label,ZIP3,,First three ZIP digits the generator uses,counties.zip3,
+gw-counties,planned_share,measure,Planned share,share,Share of robots the generator places here,counties.share,mean
+gw-counties,members,measure,Members,robots,Robots kept in this county,members.county_fips,sum
+gw-counties,paid,measure,Paid,USD,What the kept robots here cost 2022 to 2026,member_year.total_paid,sum
+gw-counties,member_months,measure,Member months,months,Months covered,member_year.member_months,sum
+gw-segments,segment,dim,Segment,,Eligibility segment (meets gw-member segment),segments.label,
+gw-segments,code,label,Code,,The segment's code,segments.segment,
+gw-segments,rate_cell,dim,Rate cell,,The Medicaid rate cell,segments.medicaid_rate_cell,
+gw-segments,living,dim,Living,,At home or in a facility,segments.institutional,
+gw-segments,medicaid_rate_2022,measure,Medicaid rate 2022,USD,Invented Medicaid capitation per member per month in 2022,rate_cells.medicaid_pmpm_2022,mean
+gw-segments,medicare_base_2022,measure,Medicare base 2022,USD,Invented Medicare base rate (times the risk score),rate_cells.medicare_base_pmpm_2022,mean
+gw-segments,trend,measure,Trend,share,Yearly rate trend,rate_cells.trend,mean
+gw-segments,hospital_multiplier,measure,Hospital multiplier,times,How much more hospital use the generator gives this segment,segments.ip_mult,mean
+gw-segments,ed_multiplier,measure,ED multiplier,times,How much more emergency use,segments.ed_mult,mean
+gw-segments,members,measure,Members,robots,Robots whose latest segment this is,members.segment_last,sum
+gw-segments,about,label,About,,What the segment means,segments.about,
+gw-conditions,condition,dim,Condition,,"Chronic condition (meets gw-claims why, and the facts table's chronic conditions)",conditions.label,
+gw-conditions,code,label,Code,,The generator's condition code,conditions.cond,
+gw-conditions,icd10_codes,label,ICD-10 codes,,Diagnosis codes that stand for it,conditions.icd10,
+gw-conditions,hospital_risk,measure,Hospital risk,times,Relative risk of a hospital stay,conditions.ip_rr,mean
+gw-conditions,ed_risk,measure,ED risk,times,Relative risk of an emergency visit,conditions.ed_rr,mean
+gw-conditions,nursing_risk,measure,Nursing home risk,times,Relative risk of a nursing-home stay,conditions.snf_rr,mean
+gw-conditions,death_risk,measure,Death risk,times,Relative risk of dying,conditions.death_rr,mean
+gw-conditions,medicines,dim,Medicines,,Drug class it brings,conditions.rx_class,
+gw-conditions,equipment_code,label,Equipment code,,HCPCS equipment it brings,conditions.dme,
+gw-conditions,members,measure,Members,robots,Kept robots who joined with it,members.conditions,sum

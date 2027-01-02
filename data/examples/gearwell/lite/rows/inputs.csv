@@ -23,3 +23,10 @@ specialties,spec/specialties.csv,spec rows
 services,spec/services.csv,spec rows
 ed_reasons,spec/ed_reasons.csv,spec rows
 conditions,spec/conditions.csv,spec rows
+sample,lite/rows/sample.csv,spec rows
+reality_planted,answer_key/reality_planted.csv.gz,gearwell build
+story_facts,answer_key/story_facts.csv.gz,gearwell build
+claim_versions,answer_key/claim_versions.csv.gz,gearwell build
+chart_sample,answer_key/chart_sample.csv.gz,gearwell build
+rate_cells,spec/rate_cells.csv,spec rows
+measure_codes,spec/measure_codes.csv,spec rows

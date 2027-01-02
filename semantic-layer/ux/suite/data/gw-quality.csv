@@ -1,0 +1,426 @@
+member,measure,year,sample_order,months_enrolled,finding,met,charts
+Axle Pistonberg (GN-414),GW-DEP,2022,210,12,No screening found,0,1
+Axle Pistonberg (GN-414),GW-DEP,2023,96,12,No screening found,0,1
+Axle Pistonberg (GN-414),GW-DEP,2024,116,12,Screening found,1,1
+Axle Pistonberg (GN-414),GW-DEP,2025,186,12,No screening found,0,1
+Beeper Alloyson (G6-616),GW-DEP,2022,1,12,No screening found,0,1
+Beeper Alloyson (G6-616),GW-DEP,2023,174,12,No screening found,0,1
+Beeper Alloyson (G6-616),GW-DEP,2024,4,12,No screening found,0,1
+Beeper Alloyson (G6-616),GW-DEP,2025,167,12,No screening found,0,1
+Beeper Boltwood (HK-779),GW-DEP,2025,24,12,No screening found,0,1
+Beeper Cathode (R7-147),GW-DEP,2022,106,12,No screening found,0,1
+Beeper Tinsley (KC-549),GW-DEP,2022,104,12,No screening found,0,1
+Beeper Tinsley (KC-549),GW-DEP,2023,145,12,Screening found,1,1
+Beeper Tinsley (KC-549),GW-DEP,2024,175,12,No screening found,0,1
+Beeper Tinsley (KC-549),GW-DEP,2025,2,12,Screening found,1,1
+Bolt Capacitor (ME-411),GW-DEP,2022,48,12,Screening found,1,1
+Bolt Capacitor (ME-411),GW-DEP,2023,136,12,No screening found,0,1
+Bolt Capacitor (ME-411),GW-DEP,2024,184,12,No screening found,0,1
+Bolt Capacitor (ME-411),GW-DEP,2025,47,12,No screening found,0,1
+Bolt Gaskell (ZN-435),GW-DEP,2022,123,12,No screening found,0,1
+Bolt Magnusson (M2-708),GW-DEP,2022,211,12,No screening found,0,1
+Bolt Magnusson (M2-708),GW-DEP,2023,53,12,No screening found,0,1
+Bolt Magnusson (M2-708),GW-DEP,2024,159,12,Screening found,1,1
+Clank Ferrous (TC-211),GW-DEP,2024,35,12,No screening found,0,1
+Clank Gyrowitz (VG-984),GW-DEP,2022,188,12,Screening found,1,1
+Clank Gyrowitz (VG-984),GW-DEP,2023,142,10,Screening found,1,1
+Clank Pistonberg (PG-271),GW-DEP,2022,84,12,Screening found,1,1
+Clank Pistonberg (PG-271),GW-DEP,2023,20,12,Screening found,1,1
+Clank Pistonberg (PG-271),GW-DEP,2024,58,12,No screening found,0,1
+Clank Pistonberg (PG-271),GW-DEP,2025,104,12,No screening found,0,1
+Clank Steelman (P5-239),GW-DEP,2022,198,12,No screening found,0,1
+Clank Torquemada (RE-777),GW-DEP,2022,178,12,No screening found,0,1
+Clank Torquemada (RE-777),GW-DEP,2023,202,12,No screening found,0,1
+Clank Torquemada (RE-777),GW-DEP,2024,152,12,No screening found,0,1
+Clank Torquemada (RE-777),GW-DEP,2025,150,12,No screening found,0,1
+Cobalt Boltwood (H4-609),GW-DEP,2023,105,12,Screening found,1,1
+Cobalt Boltwood (H4-609),GW-DEP,2024,64,12,No screening found,0,1
+Cog Boltwood (VP-619),GW-DEP,2022,170,12,No screening found,0,1
+Cog Sprocketti (XM-201),GW-DEP,2024,88,12,Chart not received,0,1
+Cog Sprocketti (XM-201),GW-DEP,2025,182,12,Screening found,1,1
+Cogsley Diodé (PH-775),GW-DEP,2022,97,12,No screening found,0,1
+Cogsley Diodé (PH-775),GW-DEP,2023,3,12,No screening found,0,1
+Cogsley Diodé (PH-775),GW-DEP,2024,143,12,No screening found,0,1
+Cogsley Diodé (PH-775),GW-DEP,2025,106,12,Screening found,1,1
+Cogsley Widgeworth (D6-363),GW-DEP,2022,197,12,No screening found,0,1
+Cogsley Widgeworth (D6-363),GW-DEP,2023,169,12,No screening found,0,1
+Cogsley Widgeworth (D6-363),GW-DEP,2024,76,12,Screening found,1,1
+Cogsley Widgeworth (D6-363),GW-DEP,2025,173,12,Screening found,1,1
+Coil Bellweather (TE-98),GW-DEP,2022,100,12,No screening found,0,1
+Coil Bellweather (TE-98),GW-DEP,2023,41,12,Screening found,1,1
+Coil Bellweather (TE-98),GW-DEP,2024,168,12,Screening found,1,1
+Coil Bellweather (TE-98),GW-DEP,2025,25,12,No screening found,0,1
+Coil Nickelby (JZ-890),GW-DEP,2022,41,12,No screening found,0,1
+Coil Nickelby (JZ-890),GW-DEP,2023,157,12,Screening found,1,1
+Coil Nickelby (JZ-890),GW-DEP,2024,107,12,No screening found,0,1
+Coil Nickelby (JZ-890),GW-DEP,2025,55,12,Screening found,1,1
+Coil Sparkman (PT-898),GW-DEP,2022,19,12,Screening found,1,1
+Coil Sparkman (PT-898),GW-DEP,2023,132,12,No screening found,0,1
+Coil Sparkman (PT-898),GW-DEP,2024,154,12,Screening found,1,1
+Coil Sparkman (PT-898),GW-DEP,2025,174,12,Screening found,1,1
+Diode Brassington (HJ-21),GW-DEP,2024,7,12,Screening found,1,1
+Diode Brassington (HJ-21),GW-DEP,2025,215,12,No screening found,0,1
+Diode Copperfield (KV-694),GW-DEP,2022,43,12,No screening found,0,1
+Diode Copperfield (KV-694),GW-DEP,2023,18,12,Screening found,1,1
+Diode Copperfield (KV-694),GW-DEP,2024,99,12,No screening found,0,1
+Diode Copperfield (KV-694),GW-DEP,2025,1,12,Screening found,1,1
+Diode Diodé (Z5-283),GW-DEP,2022,17,12,No screening found,0,1
+Diode Diodé (Z5-283),GW-DEP,2023,130,12,No screening found,0,1
+Diode Diodé (Z5-283),GW-DEP,2024,72,12,No screening found,0,1
+Diode Diodé (Z5-283),GW-DEP,2025,123,12,Screening found,1,1
+Diode Widgeworth (TG-704),GW-DEP,2023,127,12,No screening found,0,1
+Diode Widgeworth (TG-704),GW-DEP,2024,21,12,Screening found,1,1
+Diode Widgeworth (TG-704),GW-DEP,2025,208,12,No screening found,0,1
+Dyna Chromewell (H5-510),GW-DEP,2022,79,12,Screening found,1,1
+Dyna Hydraulix (TT-773),GW-DEP,2022,11,12,Screening found,1,1
+Dyna Hydraulix (TT-773),GW-DEP,2023,123,12,Screening found,1,1
+Dyna Hydraulix (TT-773),GW-DEP,2024,204,12,No screening found,0,1
+Dyna Hydraulix (TT-773),GW-DEP,2025,124,12,No screening found,0,1
+Dyna Ironsides (BR-416),GW-DEP,2023,187,12,No screening found,0,1
+Dyna Ironsides (BR-416),GW-DEP,2024,187,12,No screening found,0,1
+Dyna Ironsides (BR-416),GW-DEP,2025,131,12,No screening found,0,1
+Dynamo Brassington (MK-655),GW-DEP,2022,52,12,Screening found,1,1
+Dynamo Brassington (MK-655),GW-DEP,2023,17,12,No screening found,0,1
+Dynamo Brassington (MK-655),GW-DEP,2024,113,12,Screening found,1,1
+Dynamo Brassington (MK-655),GW-DEP,2025,143,12,No screening found,0,1
+Dynamo Gaskell (H1-27),GW-DEP,2022,101,12,No screening found,0,1
+Dynamo Gaskell (H1-27),GW-DEP,2023,91,12,No screening found,0,1
+Dynamo Gaskell (H1-27),GW-DEP,2024,37,12,No screening found,0,1
+Dynamo Gaskell (H1-27),GW-DEP,2025,61,12,No screening found,0,1
+Dynamo Transistor (XA-849),GW-DEP,2022,49,12,No screening found,0,1
+Dynamo Transistor (XA-849),GW-DEP,2023,201,12,No screening found,0,1
+Dynamo Transistor (XA-849),GW-DEP,2024,146,12,No screening found,0,1
+Dynamo Transistor (XA-849),GW-DEP,2025,53,12,No screening found,0,1
+Dynamo Ångström (VC-801),GW-DEP,2022,182,12,Screening found,1,1
+Dynamo Ångström (VC-801),GW-DEP,2023,7,12,No screening found,0,1
+Dynamo Ångström (VC-801),GW-DEP,2024,173,12,No screening found,0,1
+Dynamo Ångström (VC-801),GW-DEP,2025,180,12,No screening found,0,1
+Electra Alloyson (ZN-251),GW-DEP,2022,98,12,Screening found,1,1
+Electra Alloyson (ZN-251),GW-DEP,2023,167,12,Screening found,1,1
+Electra Alloyson (ZN-251),GW-DEP,2024,157,12,Screening found,1,1
+Electra Alloyson (ZN-251),GW-DEP,2025,92,12,No screening found,0,1
+Electra Ampleforth (X1-731),GW-DEP,2022,171,12,Screening found,1,1
+Electra Ampleforth (X1-731),GW-DEP,2023,155,12,No screening found,0,1
+Electra Ampleforth (X1-731),GW-DEP,2024,86,12,Screening found,1,1
+Electra Ampleforth (X1-731),GW-DEP,2025,161,12,No screening found,0,1
+Electra Brassington (K1-115),GW-DEP,2022,4,12,Chart not received,0,1
+Electra Brassington (K1-115),GW-DEP,2024,148,12,No screening found,0,1
+Electra Brassington (K1-115),GW-DEP,2025,146,11,Screening found,1,1
+Ember-9 Alloyson (CD-565),GW-DEP,2022,118,12,No screening found,0,1
+Ember-9 Alloyson (CD-565),GW-DEP,2023,10,12,Screening found,1,1
+Ember-9 Alloyson (CD-565),GW-DEP,2024,41,12,Screening found,1,1
+Ember-9 Alloyson (CD-565),GW-DEP,2025,65,12,No screening found,0,1
+Ember-9 Ampleforth (C8-252),GW-DEP,2023,179,12,Screening found,1,1
+Ember-9 Ampleforth (C8-252),GW-DEP,2024,137,12,No screening found,0,1
+Ember-9 Ampleforth (C8-252),GW-DEP,2025,57,12,Chart not received,0,1
+Ember-9 Hydraulix (Z6-520),GW-DEP,2022,88,12,Screening found,1,1
+Ember-9 Hydraulix (Z6-520),GW-DEP,2023,186,12,No screening found,0,1
+Ember-9 Hydraulix (Z6-520),GW-DEP,2024,91,12,No screening found,0,1
+Ember-9 Hydraulix (Z6-520),GW-DEP,2025,18,12,Screening found,1,1
+Ferris Copperfield (H9-790),GW-DEP,2022,39,12,Screening found,1,1
+Ferris Copperfield (H9-790),GW-DEP,2023,6,12,Screening found,1,1
+Ferris Copperfield (H9-790),GW-DEP,2024,26,12,No screening found,0,1
+Ferris Copperfield (H9-790),GW-DEP,2025,26,12,No screening found,0,1
+Ferris Voltaire (PM-206),GW-DEP,2022,12,12,No screening found,0,1
+Ferris Voltaire (PM-206),GW-DEP,2023,98,12,Screening found,1,1
+Ferris Voltaire (PM-206),GW-DEP,2024,138,12,No screening found,0,1
+Ferris Voltaire (PM-206),GW-DEP,2025,125,12,Chart not received,0,1
+Flux Anodyne (MB-718),GW-DEP,2022,153,12,No screening found,0,1
+Flux Anodyne (MB-718),GW-DEP,2023,180,12,No screening found,0,1
+Flux Anodyne (MB-718),GW-DEP,2024,61,12,No screening found,0,1
+Flux Anodyne (MB-718),GW-DEP,2025,11,12,Screening found,1,1
+Flux Boltwood (KA-699),GW-DEP,2025,194,12,No screening found,0,1
+Flux Servomann (ER-356),GW-DEP,2024,67,12,No screening found,0,1
+Gadget Bellweather (CR-205),GW-DEP,2022,143,12,No screening found,0,1
+Gadget Boltwood (BB-123),GW-DEP,2022,70,12,No screening found,0,1
+Gadget Gyrowitz (K5-402),GW-DEP,2022,209,12,No screening found,0,1
+Gadget Gyrowitz (K5-402),GW-DEP,2023,200,12,No screening found,0,1
+Gadget Gyrowitz (K5-402),GW-DEP,2024,79,12,No screening found,0,1
+Gadget Gyrowitz (K5-402),GW-DEP,2025,34,12,No screening found,0,1
+Gadget Hydraulix (J4-803),GW-DEP,2024,118,12,Screening found,1,1
+Gadget Hydraulix (J4-803),GW-DEP,2025,195,12,Screening found,1,1
+Gadget Widgeworth (EP-381),GW-DEP,2024,92,12,Screening found,1,1
+Gadget Widgeworth (EP-381),GW-DEP,2025,189,12,Screening found,1,1
+Gauge Ampleforth (D5-599),GW-DEP,2023,12,12,Screening found,1,1
+Gauge Ampleforth (D5-599),GW-DEP,2024,176,12,No screening found,0,1
+Gauge Ampleforth (D5-599),GW-DEP,2025,177,12,Screening found,1,1
+Gauge Gyrowitz (RD-735),GW-DEP,2022,58,12,No screening found,0,1
+Gauge Gyrowitz (RD-735),GW-DEP,2023,110,12,No screening found,0,1
+Gauge Gyrowitz (RD-735),GW-DEP,2024,1,12,Screening found,1,1
+Gauge Gyrowitz (RD-735),GW-DEP,2025,87,12,Screening found,1,1
+Gauge Platewright (NM-607),GW-DEP,2025,13,12,No screening found,0,1
+Gauge Sprocketti (J4-699),GW-DEP,2022,120,12,Screening found,1,1
+Gauge Sprocketti (J4-699),GW-DEP,2023,37,12,No screening found,0,1
+Gauge Sprocketti (J4-699),GW-DEP,2024,126,12,No screening found,0,1
+Gauge Sprocketti (J4-699),GW-DEP,2025,126,12,No screening found,0,1
+Gizmo Coilworth (ET-133),GW-DEP,2022,54,12,Screening found,1,1
+Gizmo Copperfield (KX-863),GW-DEP,2022,189,10,Screening found,1,1
+Gizmo Copperfield (KX-863),GW-DEP,2023,42,12,Screening found,1,1
+Gizmo Copperfield (KX-863),GW-DEP,2024,198,12,Screening found,1,1
+Gizmo Copperfield (KX-863),GW-DEP,2025,52,12,No screening found,0,1
+Gizmo Platewright (N2-706),GW-DEP,2022,38,12,No screening found,0,1
+Gizmo Platewright (N2-706),GW-DEP,2023,172,12,No screening found,0,1
+Gizmo Platewright (N2-706),GW-DEP,2025,111,12,No screening found,0,1
+Gizmo Torquemada (NJ-737),GW-DEP,2025,132,11,No screening found,0,1
+Hertz Ferrous (HA-766),GW-DEP,2022,14,12,Screening found,1,1
+Hertz Servomann (AG-805),GW-DEP,2023,14,12,No screening found,0,1
+Hertz Servomann (AG-805),GW-DEP,2024,149,12,No screening found,0,1
+Hertz Servomann (AG-805),GW-DEP,2025,67,12,No screening found,0,1
+Hertz Torquemada (AD-605),GW-DEP,2022,113,12,No screening found,0,1
+Hertz Torquemada (AD-605),GW-DEP,2023,138,12,No screening found,0,1
+Hertz Torquemada (AD-605),GW-DEP,2024,141,12,Screening found,1,1
+Hertz Torquemada (AD-605),GW-DEP,2025,128,12,No screening found,0,1
+Hertz Widgeworth (TC-780),GW-DEP,2022,69,12,Screening found,1,1
+Hertz Widgeworth (TC-780),GW-DEP,2023,129,12,Screening found,1,1
+Hertz Widgeworth (TC-780),GW-DEP,2024,74,12,Screening found,1,1
+Hertz Widgeworth (TC-780),GW-DEP,2025,207,12,No screening found,0,1
+Ion Gyrowitz (JG-570),GW-DEP,2022,147,12,No screening found,0,1
+Ion Transistor (NJ-863),GW-DEP,2022,201,12,No screening found,0,1
+Joule Transistor (G6-834),GW-DEP,2022,85,12,Screening found,1,1
+Joule Transistor (G6-834),GW-DEP,2023,181,12,No screening found,0,1
+Joule Transistor (G6-834),GW-DEP,2024,160,12,Screening found,1,1
+Joule Transistor (G6-834),GW-DEP,2025,142,12,Screening found,1,1
+Kilo Brassington (G4-393),GW-DEP,2023,134,12,No screening found,0,1
+Kilo Gaskell (GR-986),GW-DEP,2022,187,12,Screening found,1,1
+Kilo Gaskell (GR-986),GW-DEP,2023,140,12,No screening found,0,1
+Kilo Gaskell (GR-986),GW-DEP,2024,25,12,Screening found,1,1
+Kilo Gaskell (GR-986),GW-DEP,2025,86,12,Screening found,1,1
+Kilo Gearhart (E3-852),GW-DEP,2022,60,12,No screening found,0,1
+Kilo Gearhart (E3-852),GW-DEP,2023,151,12,Screening found,1,1
+Kilo Gearhart (E3-852),GW-DEP,2024,189,12,No screening found,0,1
+Kilo Gearhart (E3-852),GW-DEP,2025,42,12,Screening found,1,1
+Kilo Servomann (NK-802),GW-DEP,2022,56,12,No screening found,0,1
+Kilo Servomann (NK-802),GW-DEP,2023,13,12,No screening found,0,1
+Kilo Servomann (NK-802),GW-DEP,2024,62,12,No screening found,0,1
+Kilo Servomann (NK-802),GW-DEP,2025,175,12,No screening found,0,1
+Kilo Springfield-Coil (CA-695),GW-DEP,2024,139,12,No screening found,0,1
+Kilo Springfield-Coil (CA-695),GW-DEP,2025,16,12,No screening found,0,1
+Lumen Bellweather (VZ-608),GW-DEP,2022,102,12,No screening found,0,1
+Lumen Bellweather (VZ-608),GW-DEP,2023,189,12,No screening found,0,1
+Lumen Bellweather (VZ-608),GW-DEP,2024,13,12,Screening found,1,1
+Lumen Bellweather (VZ-608),GW-DEP,2025,120,12,No screening found,0,1
+Lumen Cathode (G2-136),GW-DEP,2022,203,12,Screening found,1,1
+Lumen Cathode (G2-136),GW-DEP,2023,33,12,No screening found,0,1
+Lumen Cathode (G2-136),GW-DEP,2024,209,12,Screening found,1,1
+Lumen Cathode (G2-136),GW-DEP,2025,144,12,No screening found,0,1
+Lumen Chromewell (XJ-198),GW-DEP,2022,13,12,Screening found,1,1
+Lumen Chromewell (XJ-198),GW-DEP,2023,81,12,No screening found,0,1
+Lumen Chromewell (XJ-198),GW-DEP,2024,54,12,No screening found,0,1
+Lumen Chromewell (XJ-198),GW-DEP,2025,164,12,No screening found,0,1
+Lumen Gearhart (DN-496),GW-DEP,2023,119,12,No screening found,0,1
+Lumen Gearhart (DN-496),GW-DEP,2024,162,12,No screening found,0,1
+Lumen Gearhart (DN-496),GW-DEP,2025,105,12,No screening found,0,1
+Lumen Gearhart (HX-993),GW-DEP,2022,195,12,No screening found,0,1
+Lumen Gearhart (HX-993),GW-DEP,2023,64,12,No screening found,0,1
+Lumen Gearhart (HX-993),GW-DEP,2024,167,12,No screening found,0,1
+Lumen Gearhart (HX-993),GW-DEP,2025,129,12,Chart not received,0,1
+Lumen Servomann (VD-523),GW-DEP,2022,105,12,No screening found,0,1
+Lumen Servomann (VD-523),GW-DEP,2023,213,11,No screening found,0,1
+Lumen Servomann (VD-523),GW-DEP,2025,163,12,Screening found,1,1
+Magneto Ampleforth (KB-60),GW-DEP,2025,172,12,Screening found,1,1
+Magneto Bellweather (NV-141),GW-DEP,2022,127,12,No screening found,0,1
+Magneto Bellweather (NV-141),GW-DEP,2023,83,12,Screening found,1,1
+Magneto Bellweather (NV-141),GW-DEP,2024,16,12,Screening found,1,1
+Magneto Bellweather (NV-141),GW-DEP,2025,7,12,Screening found,1,1
+Magneto Cogburn (AP-114),GW-DEP,2023,71,12,Screening found,1,1
+Magneto Cogburn (AP-114),GW-DEP,2024,145,12,Screening found,1,1
+Magneto Cogburn (AP-114),GW-DEP,2025,205,12,No screening found,0,1
+Magneto Lockridge (MG-855),GW-DEP,2022,3,12,No screening found,0,1
+Magneto Lockridge (MG-855),GW-DEP,2023,55,12,Screening found,1,1
+Magneto Lockridge (MG-855),GW-DEP,2024,20,12,Screening found,1,1
+Magneto Lockridge (MG-855),GW-DEP,2025,51,12,No screening found,0,1
+Magneto Sprocketti (B5-37),GW-DEP,2022,92,12,Screening found,1,1
+Magneto Sprocketti (B5-37),GW-DEP,2023,160,12,No screening found,0,1
+Magneto Sprocketti (B5-37),GW-DEP,2024,103,12,No screening found,0,1
+Magneto Sprocketti (B5-37),GW-DEP,2025,200,12,No screening found,0,1
+Magneto Voltaire (KE-697),GW-DEP,2022,196,12,No screening found,0,1
+Magneto Voltaire (KE-697),GW-DEP,2023,30,10,No screening found,0,1
+Nimbus Boltwood (J3-769),GW-DEP,2025,83,12,No screening found,0,1
+Nimbus Sparkman (K7-621),GW-DEP,2022,67,12,Screening found,1,1
+Nimbus Sparkman (K7-621),GW-DEP,2023,16,12,No screening found,0,1
+Nimbus Sparkman (K7-621),GW-DEP,2024,14,12,No screening found,0,1
+Nimbus Sparkman (K7-621),GW-DEP,2025,170,12,Screening found,1,1
+Nova Nickelby (NA-4),GW-DEP,2025,19,10,Screening found,1,1
+Nova Wireman (HZ-5),GW-DEP,2022,190,12,Screening found,1,1
+Nova Wireman (HZ-5),GW-DEP,2023,57,12,No screening found,0,1
+Nova Wireman (HZ-5),GW-DEP,2024,80,12,No screening found,0,1
+Nova Wireman (HZ-5),GW-DEP,2025,27,12,Screening found,1,1
+Nova Wireman (RT-991),GW-DEP,2023,199,11,Screening found,1,1
+Nova Wireman (RT-991),GW-DEP,2024,183,12,No screening found,0,1
+Nova Wireman (RT-991),GW-DEP,2025,72,11,No screening found,0,1
+Ohm Chromewell (G9-920),GW-DEP,2022,15,12,Screening found,1,1
+Ohm Chromewell (G9-920),GW-DEP,2023,84,12,No screening found,0,1
+Ohm Chromewell (G9-920),GW-DEP,2024,93,12,Screening found,1,1
+Ohm Chromewell (G9-920),GW-DEP,2025,176,12,No screening found,0,1
+Ohm Cogburn (VD-325),GW-DEP,2022,148,12,No screening found,0,1
+Ohm Cogburn (VD-325),GW-DEP,2023,56,12,No screening found,0,1
+Ohm Cogburn (VD-325),GW-DEP,2024,190,11,Screening found,1,1
+Ohm Cogburn (VD-325),GW-DEP,2025,199,12,Screening found,1,1
+Ohm Hydraulix (PR-322),GW-DEP,2022,117,12,No screening found,0,1
+Piston Nickelby (R3-251),GW-DEP,2022,158,12,Screening found,1,1
+Piston Nickelby (R3-251),GW-DEP,2023,107,12,No screening found,0,1
+Piston Nickelby (R3-251),GW-DEP,2024,12,12,No screening found,0,1
+Piston Nickelby (R3-251),GW-DEP,2025,82,12,Screening found,1,1
+Piston O'Gearity (C2-8),GW-DEP,2022,145,12,Screening found,1,1
+Piston O'Gearity (C2-8),GW-DEP,2023,120,12,No screening found,0,1
+Piston O'Gearity (C2-8),GW-DEP,2024,172,12,No screening found,0,1
+Piston O'Gearity (C2-8),GW-DEP,2025,73,12,Screening found,1,1
+Piston Rotorford (EK-976),GW-DEP,2025,203,12,No screening found,0,1
+Piston Servomann (P9-376),GW-DEP,2024,94,12,No screening found,0,1
+Piston Servomann (P9-376),GW-DEP,2025,160,12,No screening found,0,1
+Piston Sprocketti (HK-172),GW-DEP,2022,55,12,No screening found,0,1
+Piston Sprocketti (TD-42),GW-DEP,2022,124,12,Screening found,1,1
+Piston Sprocketti (TD-42),GW-DEP,2023,2,12,No screening found,0,1
+Piston Sprocketti (TD-42),GW-DEP,2024,122,12,Screening found,1,1
+Piston Sprocketti (TD-42),GW-DEP,2025,71,12,No screening found,0,1
+Pixel Ampleforth (G3-836),GW-DEP,2023,36,12,No screening found,0,1
+Quartz Ampleforth (DR-23),GW-DEP,2022,111,12,No screening found,0,1
+Quartz Brassington (BK-747),GW-DEP,2025,154,12,No screening found,0,1
+Quartz Rotorford (VA-242),GW-DEP,2024,170,11,No screening found,0,1
+Quartz Rotorford (VA-242),GW-DEP,2025,36,12,Screening found,1,1
+Quartz Steelman (KN-893),GW-DEP,2022,139,12,Screening found,1,1
+Quartz Steelman (KN-893),GW-DEP,2023,112,12,No screening found,0,1
+Quartz Steelman (KN-893),GW-DEP,2024,144,12,Screening found,1,1
+Quartz Steelman (KN-893),GW-DEP,2025,103,12,No screening found,0,1
+Ratchet Cogburn (NP-915),GW-DEP,2022,202,12,Chart not received,0,1
+Ratchet Cogburn (NP-915),GW-DEP,2023,198,12,Screening found,1,1
+Ratchet Cogburn (NP-915),GW-DEP,2024,115,10,No screening found,0,1
+Ratchet Cogburn (NP-915),GW-DEP,2025,107,11,No screening found,0,1
+Ratchet Hydraulix (B5-454),GW-DEP,2024,185,12,Screening found,1,1
+Ratchet Hydraulix (B5-454),GW-DEP,2025,108,12,Screening found,1,1
+Ratchet Hydraulix (M6-569),GW-DEP,2022,199,12,Screening found,1,1
+Ratchet Hydraulix (M6-569),GW-DEP,2023,204,12,No screening found,0,1
+Ratchet Hydraulix (M6-569),GW-DEP,2024,174,12,No screening found,0,1
+Ratchet Hydraulix (M6-569),GW-DEP,2025,179,12,No screening found,0,1
+Relay Gaskell (B9-922),GW-DEP,2025,29,11,No screening found,0,1
+Relay Magnusson (E8-779),GW-DEP,2025,10,12,No screening found,0,1
+Relay Sprocketti (JG-302),GW-DEP,2023,205,12,No screening found,0,1
+Relay Sprocketti (JG-302),GW-DEP,2024,83,12,Screening found,1,1
+Relay Sprocketti (JG-302),GW-DEP,2025,44,12,No screening found,0,1
+Rivet Copperfield (NG-239),GW-DEP,2024,18,12,Screening found,1,1
+Rivet Copperfield (NG-239),GW-DEP,2025,60,12,No screening found,0,1
+Rivet Sprocketti (C0-217),GW-DEP,2023,114,10,Screening found,1,1
+Rivet Sprocketti (C0-217),GW-DEP,2024,47,12,No screening found,0,1
+Rivet Sprocketti (C0-217),GW-DEP,2025,3,12,Screening found,1,1
+Rivet Steelman (B8-772),GW-DEP,2024,195,12,No screening found,0,1
+Servo Capacitor (ZT-434),GW-DEP,2022,205,12,No screening found,0,1
+Servo Capacitor (ZT-434),GW-DEP,2023,86,12,Screening found,1,1
+Servo Capacitor (ZT-434),GW-DEP,2024,59,12,No screening found,0,1
+Servo Cogburn (H0-163),GW-DEP,2022,59,12,No screening found,0,1
+Servo Cogburn (H0-163),GW-DEP,2023,89,12,Screening found,1,1
+Servo Cogburn (H0-163),GW-DEP,2024,49,12,No screening found,0,1
+Servo Cogburn (H0-163),GW-DEP,2025,162,12,No screening found,0,1
+Servo Widgeworth (RG-582),GW-DEP,2024,17,12,Screening found,1,1
+Servo Widgeworth (RG-582),GW-DEP,2025,49,12,Screening found,1,1
+Sparky Capacitor (J9-3),GW-DEP,2022,194,12,Screening found,1,1
+Sparky Capacitor (J9-3),GW-DEP,2023,158,12,No screening found,0,1
+Sparky Capacitor (J9-3),GW-DEP,2024,206,12,No screening found,0,1
+Sparky Capacitor (J9-3),GW-DEP,2025,115,12,Screening found,1,1
+Sparky Magnusson (MX-699),GW-DEP,2024,60,12,No screening found,0,1
+Sparky Magnusson (MX-699),GW-DEP,2025,153,12,No screening found,0,1
+Sprocket Boltwood (A6-317),GW-DEP,2022,207,12,No screening found,0,1
+Sprocket Boltwood (A6-317),GW-DEP,2024,75,12,Screening found,1,1
+Sprocket Boltwood (A6-317),GW-DEP,2025,70,12,No screening found,0,1
+Tinker Brassington (ZZ-889),GW-DEP,2022,115,12,No screening found,0,1
+Tinker Brassington (ZZ-889),GW-DEP,2023,193,12,No screening found,0,1
+Tinker Brassington (ZZ-889),GW-DEP,2024,169,12,No screening found,0,1
+Tinker Brassington (ZZ-889),GW-DEP,2025,81,12,No screening found,0,1
+Tinker Capacitor (XN-779),GW-DEP,2022,159,11,Screening found,1,1
+Tinker Magnusson (NH-450),GW-DEP,2022,90,12,No screening found,0,1
+Tinker Magnusson (NH-450),GW-DEP,2023,82,12,No screening found,0,1
+Tinker Magnusson (NH-450),GW-DEP,2024,134,12,No screening found,0,1
+Tinker Springfield-Coil (GB-823),GW-DEP,2022,176,12,Screening found,1,1
+Tinker Springfield-Coil (GB-823),GW-DEP,2023,117,12,No screening found,0,1
+Tinker Springfield-Coil (GB-823),GW-DEP,2024,180,12,No screening found,0,1
+Tinker Springfield-Coil (GB-823),GW-DEP,2025,43,12,Chart not received,0,1
+Tinker Tinsley (PX-520),GW-DEP,2022,25,12,No screening found,0,1
+Tinker Tinsley (PX-520),GW-DEP,2023,29,12,No screening found,0,1
+Tinker Tinsley (PX-520),GW-DEP,2024,51,12,No screening found,0,1
+Tinker Tinsley (PX-520),GW-DEP,2025,20,12,Screening found,1,1
+Tungsten Boltwood (X2-717),GW-DEP,2022,144,12,No screening found,0,1
+Tungsten Boltwood (X2-717),GW-DEP,2023,40,12,Screening found,1,1
+Tungsten Boltwood (X2-717),GW-DEP,2024,199,12,No screening found,0,1
+Tungsten Boltwood (X2-717),GW-DEP,2025,9,12,Screening found,1,1
+Tungsten Voltaire (KN-391),GW-DEP,2022,161,12,No screening found,0,1
+Tungsten Voltaire (KN-391),GW-DEP,2023,69,12,No screening found,0,1
+Tungsten Voltaire (KN-391),GW-DEP,2024,73,12,Chart not received,0,1
+Tungsten Voltaire (KN-391),GW-DEP,2025,39,12,No screening found,0,1
+Unit Bellweather (K3-27),GW-DEP,2025,97,12,No screening found,0,1
+Unit Voltaire (B7-641),GW-DEP,2022,137,12,Screening found,1,1
+Unit Voltaire (B7-641),GW-DEP,2023,188,12,No screening found,0,1
+Unit Voltaire (B7-641),GW-DEP,2024,197,12,Screening found,1,1
+Unit Voltaire (B7-641),GW-DEP,2025,12,12,Screening found,1,1
+Vector Lockridge (A2-748),GW-DEP,2022,50,12,No screening found,0,1
+Vector Lockridge (A2-748),GW-DEP,2023,31,12,No screening found,0,1
+Volt Pistonberg (TJ-95),GW-DEP,2023,121,12,No screening found,0,1
+Volt Pistonberg (TJ-95),GW-DEP,2024,69,12,Screening found,1,1
+Volt Pistonberg (TJ-95),GW-DEP,2025,169,12,No screening found,0,1
+Volt Transistor (JD-408),GW-DEP,2024,140,12,Screening found,1,1
+Volt Transistor (JD-408),GW-DEP,2025,136,12,No screening found,0,1
+Whirr Coilworth (K8-988),GW-DEP,2022,76,12,Screening found,1,1
+Whirr Coilworth (K8-988),GW-DEP,2023,103,12,No screening found,0,1
+Whirr Coilworth (K8-988),GW-DEP,2024,81,12,No screening found,0,1
+Whirr Gyrowitz (ZC-690),GW-DEP,2024,24,12,Screening found,1,1
+Whirr Gyrowitz (ZC-690),GW-DEP,2025,134,12,Screening found,1,1
+Whirr O'Gearity (NV-847),GW-DEP,2022,23,12,No screening found,0,1
+Whirr O'Gearity (NV-847),GW-DEP,2023,85,12,No screening found,0,1
+Whirr O'Gearity (NV-847),GW-DEP,2024,6,12,No screening found,0,1
+Whirr O'Gearity (NV-847),GW-DEP,2025,96,12,No screening found,0,1
+Whirr Widgeworth (RE-720),GW-DEP,2022,82,12,Screening found,1,1
+Widget Diodé (B4-390),GW-DEP,2022,93,12,No screening found,0,1
+Widget Diodé (B4-390),GW-DEP,2023,182,12,No screening found,0,1
+Widget Diodé (B4-390),GW-DEP,2024,181,12,No screening found,0,1
+Widget Diodé (B4-390),GW-DEP,2025,15,12,No screening found,0,1
+Widget Gearhart (GZ-335),GW-DEP,2022,200,12,No screening found,0,1
+Widget Sprocketti (VT-726),GW-DEP,2022,130,12,Screening found,1,1
+Widget Sprocketti (VT-726),GW-DEP,2023,203,12,No screening found,0,1
+Widget Sprocketti (VT-726),GW-DEP,2024,133,12,No screening found,0,1
+Widget Sprocketti (VT-726),GW-DEP,2025,21,12,Screening found,1,1
+Widget Voltaire (G7-467),GW-DEP,2022,7,12,No screening found,0,1
+Widget Voltaire (G7-467),GW-DEP,2023,131,12,No screening found,0,1
+Widget Voltaire (G7-467),GW-DEP,2024,55,12,Screening found,1,1
+Widget Voltaire (G7-467),GW-DEP,2025,130,12,No screening found,0,1
+Xenon Ferrous (P0-988),GW-DEP,2022,75,12,No screening found,0,1
+Xenon Ferrous (P0-988),GW-DEP,2023,141,12,Screening found,1,1
+Xenon Ferrous (P0-988),GW-DEP,2024,33,12,No screening found,0,1
+Xenon Ferrous (P0-988),GW-DEP,2025,37,12,No screening found,0,1
+Xenon Gearhart (R5-559),GW-DEP,2022,163,12,No screening found,0,1
+Xenon Gearhart (R5-559),GW-DEP,2023,51,12,No screening found,0,1
+Xenon Gearhart (R5-559),GW-DEP,2024,68,12,No screening found,0,1
+Xenon Gearhart (R5-559),GW-DEP,2025,101,12,No screening found,0,1
+Xenon Platewright (NJ-760),GW-DEP,2022,20,12,No screening found,0,1
+Xenon Platewright (NJ-760),GW-DEP,2023,185,12,No screening found,0,1
+Xenon Platewright (NJ-760),GW-DEP,2024,98,12,Screening found,1,1
+Xenon Platewright (NJ-760),GW-DEP,2025,88,12,No screening found,0,1
+Xenon Sparkman (JZ-905),GW-DEP,2022,179,12,Screening found,1,1
+Xenon Sparkman (JZ-905),GW-DEP,2023,183,12,Screening found,1,1
+Xenon Sparkman (JZ-905),GW-DEP,2024,105,12,Screening found,1,1
+Xenon Sparkman (JZ-905),GW-DEP,2025,151,12,No screening found,0,1
+Xenon Sparkman (MX-542),GW-DEP,2023,165,12,No screening found,0,1
+Xenon Sparkman (MX-542),GW-DEP,2024,57,12,Screening found,1,1
+Xenon Voltaire (CJ-771),GW-DEP,2023,111,12,No screening found,0,1
+Xenon Voltaire (CJ-771),GW-DEP,2024,179,12,Screening found,1,1
+Xenon Voltaire (CJ-771),GW-DEP,2025,152,12,Screening found,1,1
+Yotta Magnusson (VE-461),GW-DEP,2023,39,12,No screening found,0,1
+Yotta Magnusson (VE-461),GW-DEP,2024,182,12,Chart not received,0,1
+Yotta Magnusson (VE-461),GW-DEP,2025,85,12,Screening found,1,1
+Yotta Springfield-Coil (P3-104),GW-DEP,2022,64,12,Screening found,1,1
+Yotta Springfield-Coil (P3-104),GW-DEP,2023,177,12,Screening found,1,1
+Yotta Springfield-Coil (P3-104),GW-DEP,2024,153,12,Screening found,1,1
+Yotta Springfield-Coil (P3-104),GW-DEP,2025,159,11,No screening found,0,1
+Zephyr Anodyne (Z2-443),GW-DEP,2025,157,11,Chart not received,0,1
+Zinc Brassington (A4-460),GW-DEP,2023,176,12,No screening found,0,1
+Zinc Brassington (A4-460),GW-DEP,2024,201,12,Screening found,1,1
+Zinc Brassington (A4-460),GW-DEP,2025,192,12,No screening found,0,1
+Zinc Brassington (C0-962),GW-DEP,2022,135,12,No screening found,0,1
+Zinc Brassington (C0-962),GW-DEP,2023,170,12,No screening found,0,1
+Zinc Brassington (C0-962),GW-DEP,2024,87,12,No screening found,0,1
+Zinc Brassington (C0-962),GW-DEP,2025,190,12,Screening found,1,1
+Zinc Nickelby (NT-439),GW-DEP,2022,21,12,No screening found,0,1
+Zinc Torquemada (PA-96),GW-DEP,2022,27,12,No screening found,0,1
+Zinc Torquemada (PA-96),GW-DEP,2023,156,12,No screening found,0,1
+Zinc Torquemada (PA-96),GW-DEP,2024,50,12,No screening found,0,1
+Zinc Torquemada (PA-96),GW-DEP,2025,93,12,Screening found,1,1
+Zinc Ångström (M2-211),GW-DEP,2023,28,12,No screening found,0,1
+Zinc Ångström (M2-211),GW-DEP,2024,155,12,Screening found,1,1
+Zinc Ångström (M2-211),GW-DEP,2025,30,12,No screening found,0,1

@@ -1,7 +1,7 @@
 step,for_each,about,sql
-ids,,"who is who: each robot's member id, Medicaid id and the label Studio shows","CREATE TABLE ids AS SELECT m.member_id, lpad(m.medicaid_id, 12, '0') AS mid,
+ids,,"who is who (only the robots Studio keeps in gw-member): each robot's member id, Medicaid id and the label Studio shows","CREATE TABLE ids AS SELECT m.member_id, lpad(m.medicaid_id, 12, '0') AS mid,
   coalesce(l.member, m.first_name || ' ' || m.last_name || ' (' || m.model || ')') AS member
-FROM members m LEFT JOIN lite_member l ON l.member_id = m.member_id"
+FROM members m JOIN lite_member l ON l.member_id = m.member_id"
 ev,,"the trail: one row per thing that happened to a robot's data, oldest first","CREATE TABLE ev (mid VARCHAR, learned VARCHAR, day VARCHAR, stage VARCHAR, kind VARCHAR, what VARCHAR, feed VARCHAR,
   file VARCHAR, line INTEGER, before VARCHAR, after VARCHAR, status VARCHAR, ref VARCHAR)"
 roster,,"the state roster: the first line that named each robot, then only the lines that changed something","INSERT INTO ev SELECT lpad(medicaid_id, 12, '0'), _drop, coalesce(nullif(death_date, ''), eligibility_start), 'stage',
@@ -106,3 +106,7 @@ v_suspects,,one row per robot: how much happened to its data and why it might de
     CASE WHEN count(*) FILTER (WHERE e.stage = 'risk') > 0 THEN 'risk score disagrees with CMS' END,
     CASE WHEN count(*) FILTER (WHERE e.stage = 'admit') >= 5 THEN 'changed after the fact' END) AS why
 FROM ids i JOIN ev e ON e.mid = i.mid GROUP BY ALL ORDER BY look_closer DESC"
+v_holds_suite,,"every line the gate held or noted, in the suite's holds shape so Studio's info card and notes show them on the Gearwell tables they would have fed","CREATE VIEW v_holds_suite AS SELECT CASE WHEN e.feed IN ('MCD_ROSTER', 'CCLF8', 'CCLF9', 'CLIN_ROSTER', 'FAC_ROSTER') THEN 'gw-member' ELSE 'gw-claims' END AS dataset,
+  e.feed AS ""table"", e.file || ':' || e.line AS key, '' AS field, e.feed || ' line ' || e.line AS source_field, i.member AS value, e.ref AS code,
+  e.what AS reason
+FROM ev e JOIN ids i ON i.mid = e.mid WHERE e.stage = 'gate' ORDER BY 1, 7, 6"

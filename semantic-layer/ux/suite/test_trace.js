@@ -9,7 +9,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=gw-member&trace=GW006210'); await settle(3500);
   const rows = await p.evaluate(() => { const R = SUITE.R, k = R.tracesrc[0], tr = SUITE.D[k.trail] || [], st = new Set(R['trace-stages'] ? R['trace-stages'].map(s => s.stage) : (R.trace || []).map(s => s.stage));
     return { trail: tr.length, sus: (SUITE.D[k.suspects] || []).length, stages: st.size, stray: tr.filter(r => !st.has(r.stage)).length, src: k.source, takes: (R.tracetakes || []).length }; });
-  ok(rows.trail > 10000 && rows.sus === 400, 'T-01a the Gearwell road loads from rows (' + rows.trail + ' events, ' + rows.sus + ' robots summarised)');
+  ok(rows.trail > 5000 && rows.sus >= 150, 'T-01a the Gearwell road loads from rows (' + rows.trail + ' events, ' + rows.sus + ' robots summarised)');
   ok(rows.stages >= 8 && rows.stray === 0, 'T-01b every event sits in one of the ' + rows.stages + ' stages the rows name (' + rows.stray + ' stray)');
   ok(rows.takes === 2, 'T-01c two takes of the trace, both rows (tape and board)');
 

@@ -15,9 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install duckdb numpy
+      - run: pip install duckdb numpy pytest
       - run: python modules/timelines/test_timelines.py
       - run: python modules/timelines/test_codex_plans.py
+      - run: python -m pytest -q modules/timelines/test_codex_plans.py
       - run: python modules/timelines/test_nyc_311.py
       - run: python modules/timelines/why-hard/whyhard.py check
       - run: python modules/timelines/why-hard/test_whyhard.py

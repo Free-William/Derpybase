@@ -30,7 +30,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIN = os.path.dirname(HERE)
 MODS = os.path.dirname(KIN)
 sys.path[:0] = [KIN, os.path.join(MODS, "derpish"), os.path.join(MODS, "cloud-trials", "conditions")]
-import kin  # noqa: E402
+HELPERS = {"kin": (KIN, "kin.py"), "derpish": (MODS, "derpish", "derpish.py"),
+           "conditions": (MODS, "cloud-trials", "conditions", "conditions.py"),
+           "pairing": (MODS, "cloud-trials", "conditions", "pairing.py")}
+_loaded = {}
+DEPS = {"conditions": ("derpish",), "pairing": ("conditions", "derpish")}
+
+
+def helper(name):
+    """A sibling module from its own file (CW-P2-13): never whatever else answers to the bare name first."""
+    if name not in _loaded:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hearth_" + name, os.path.join(*HELPERS[name]))
+        m = importlib.util.module_from_spec(spec)
+        sys.modules["hearth_" + name] = m
+        for dep in DEPS.get(name, ()):
+            helper(dep)                     # first, so this one's own `import DEP` finds ours
+        spec.loader.exec_module(m)
+        _loaded[name] = m
+    sys.modules[name] = _loaded[name]       # the bare name is ours too, for the siblings' own imports
+    return _loaded[name]
+
+
+kin = helper("kin")
 
 MID = "ember-pocket"
 SLICES = os.path.join(MODS, "derpish", "views", "slices")
@@ -175,9 +197,9 @@ SITUATION_ASK = {
 
 
 def high_examples():
-    import derpish as dl
+    dl = helper("derpish")
     import unsure
-    import conditions as C
+    C = helper("conditions")
     T = dl.Language()
     lines = C.example_lines()
     out = {"train": [], "test": []}
@@ -193,9 +215,14 @@ def high_examples():
         a = ["*%s*" % x if x and not re.match(r'^[\d."]', x) else x for x in args.split("|")]
         core = "1. *%s* is %s." % (name, dl.fill(said, a))
         n += 1
-        s = "train"   # vocabulary: a High word never seen can't be said (round 1: 0 of 10); use is tested by pathways
-        out[s].append(ex("Say this High Derpish line the core way: " + lines[w], core, "high to core"))
-        out[s].append(ex("Say this the High Derpish way: " + core, lines[w], "core to high"))
+        # Every third High word (by a hash of the word, so a new word never moves an old one across) is held out one
+        # way: reading its High line back to the core. Saying it (core to High) still trains, because a High word
+        # never seen can't be said (round 1: 0 of 10); so the held check is whether a word learned one way reads the
+        # other way. Use in context is tested by the pathways. (audit3 CW-P1-4: the README promised a hold-out that
+        # the code had dropped.)
+        held = int(hashlib.sha256(w.encode()).hexdigest(), 16) % 3 == 0
+        out["test" if held else "train"].append(ex("Say this High Derpish line the core way: " + lines[w], core, "high to core"))
+        out["train"].append(ex("Say this the High Derpish way: " + core, lines[w], "core to high"))
     return out
 
 
@@ -231,7 +258,7 @@ def refreshed(lines):
 
 def step_examples():
     import unsure
-    import derpish as dl
+    dl = helper("derpish")
     T = dl.Language()
     tasks = {t["task"]: t for t in kin.rows(os.path.join(COND, "rows", "tasks.csv"))}
     out, seen = {"train": [], "test": []}, set()
@@ -334,7 +361,8 @@ def build(out_dir):
         with open(paths[name], "w", encoding="utf-8") as f:
             f.writelines(json.dumps(e) + "\n" for e in rows_)
     receipt = {"words": words_pin(), "member": MID, "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
-               "train": len(train), "held": len(held),
+               "train": len(train), "held": len(held), "train_chars": sum(len(m["content"]) for e in train for m in e["messages"]),
+               "high_words": (len(parts["high"]["train"]) + len(parts["high"]["test"])) // 2,
                "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
     with open(os.path.join(out_dir, "receipt.json"), "w") as f:
         json.dump(receipt, f, indent=1)
@@ -344,7 +372,7 @@ def build(out_dir):
 def check(held_path, answers_path):
     """Scores a model's answers to held.jsonl (one {"answer"} line per held line, in order): exact match for slice and
     High pairs (kin.same), and for plans whether Pip reads the picked steps whole."""
-    import pairing as P
+    P = helper("pairing")
     import unsure
     _, T = P.language()
     held = [json.loads(l) for l in open(held_path, encoding="utf-8")]
@@ -402,13 +430,13 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=400):
         model = PeftModel.from_pretrained(model, adapter)
     model.eval()
     with open(held_path, encoding="utf-8") as f, open(out_path, "w", encoding="utf-8") as out:
-        for line in f:
+        for n, line in enumerate(f):
             e = json.loads(line)
             ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, return_tensors="pt",
                                           enable_thinking=False).to(model.device)
             with torch.no_grad():
                 got = model.generate(ids, max_new_tokens=max_new, do_sample=False)
-            out.write(json.dumps({"answer": tok.decode(got[0][ids.shape[1]:], skip_special_tokens=True).strip()}) + "\n")
+            out.write(json.dumps({"id": str(e.get("id", n)), "answer": tok.decode(got[0][ids.shape[1]:], skip_special_tokens=True).strip()}) + "\n")
             out.flush()
 
 

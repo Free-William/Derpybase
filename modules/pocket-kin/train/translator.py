@@ -22,6 +22,7 @@ differ, words and slots may not); every other answer must match exactly. No pers
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -29,7 +30,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import hearth as H  # noqa: E402
+# This kit supplies its own system prompt and member selection. Keep them
+# local even when the High bench and Hearth run in the same interpreter.
+_spec = importlib.util.spec_from_file_location("translator_hearth", os.path.join(HERE, "hearth.py"))
+H = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(H)
 
 kin = H.kin
 SYSTEM = ("You translate between English and Derpish. Derpish is a small, exact language of numbered step lines and "

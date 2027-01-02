@@ -9,6 +9,13 @@
 Only the adapter is trained (rank 16 on the attention projections); the base stays frozen, and the loss is taken on
 the completion only. Writes OUT_DIR/adapter (peft), OUT_DIR/train_log.csv (step, loss, seconds) and
 OUT_DIR/run.json (base model, its revision, seed, steps, data digest), so the run is a row like any other.
+
+Two example shapes train: chat ({"messages": [...]}, what pocket kin's kin.py sft and hearth.py build; loss on the last
+turn) and pairs ({"prompt", "completion"}, the savant's make_sft.py). Both go through the base model's own chat template
+with thinking off when it has one (run.json "template"; eval_lora.py reads it, so train and eval agree). At --max-len
+an example whose prompt leaves no room for a target token is not trained on, and one whose completion is cut is
+counted: run.json records both (zero_label, truncated_completions) and the supervised tokens. A run where no example
+has a target refuses to start, and a loss that isn't finite stops the run with its step (audit3 CX-03, CW-P1-4).
 Works on CPU (slow: expect a few hours for 600 steps at 0.5B) or a CUDA GPU (minutes).
 """
 import argparse
@@ -19,8 +26,6 @@ import os
 import random
 import time
 
-import torch
-
 
 def load_pairs(path):
     return [json.loads(l) for l in open(path, encoding="utf-8")]
@@ -28,6 +33,7 @@ def load_pairs(path):
 
 def smoke_model(pairs, out_dir):
     """A 2-layer Llama with a byte-level BPE tokenizer trained on the pairs themselves: no network needed."""
+    import torch
     from tokenizers import Tokenizer, models, pre_tokenizers, trainers, decoders
     from transformers import LlamaConfig, LlamaForCausalLM, PreTrainedTokenizerFast
     tok = Tokenizer(models.BPE(unk_token="<unk>"))
@@ -50,18 +56,48 @@ def smoke_model(pairs, out_dir):
 
 
 def encode(tok, p, max_len):
-    if "messages" in p:   # chat examples (pocket kin): the model's own chat template, loss on the last turn only
-        if getattr(tok, "chat_template", None):
-            prompt = tok.apply_chat_template(p["messages"][:-1], add_generation_prompt=True, tokenize=False,
-                                             enable_thinking=False)
-        else:   # the offline smoke tokenizer has no template
-            prompt = "".join("%s: %s\n" % (m["role"], m["content"]) for m in p["messages"][:-1]) + "assistant: "
-        p = {"prompt": prompt, "completion": p["messages"][-1]["content"]}
-    a = tok(p["prompt"], add_special_tokens=False)["input_ids"]
-    b = tok(p["completion"], add_special_tokens=False)["input_ids"] + [tok.eos_token_id]
+    """(ids, labels) for one example, prompt masked. The model's own chat template wraps the prompt when it has one,
+    with thinking off; the offline smoke tokenizer has none, so a plain role: text form stands in."""
+    msgs = p["messages"][:-1] if "messages" in p else [{"role": "user", "content": p["prompt"]}]
+    completion = p["messages"][-1]["content"] if "messages" in p else p["completion"]
+    if getattr(tok, "chat_template", None):
+        prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False, enable_thinking=False)
+    elif "messages" in p:
+        prompt = "".join("%s: %s\n" % (m["role"], m["content"]) for m in msgs) + "assistant: "
+    else:
+        prompt = p["prompt"]
+    a = tok(prompt, add_special_tokens=False)["input_ids"]
+    b = tok(completion, add_special_tokens=False)["input_ids"] + [tok.eos_token_id]
     ids = (a + b)[:max_len]
     labels = ([-100] * len(a) + b)[:max_len]
     return ids, labels
+
+
+def encode_all(tok, pairs, max_len):
+    """Every example encoded, and what the length limit did to them. An example with no target token left would add
+    nothing but a nan to the loss, so it is left out and counted. A completion cut short (its end or EOS lost) is left
+    out and counted too (audit 3 round 2, Codex BEAST): trained on, it teaches the model to stop mid-answer, or never
+    to stop. No example that fits at all: refuse to start."""
+    data, zero, cut = [], 0, 0
+    for p in pairs:
+        ids, labels = encode(tok, p, None)
+        if max_len <= labels.count(-100) or len(labels) < 2:
+            zero += 1
+            continue
+        if len(ids) > max_len:
+            cut += 1
+            continue
+        data.append((ids, labels))
+    stats = {"max_len": max_len, "examples": len(pairs), "used": len(data), "zero_label": zero,
+             "truncated_completions": cut, "supervised_tokens": sum(len(l) - 1 - l[1:].count(-100) for _, l in data),
+             "template": bool(getattr(tok, "chat_template", None))}
+    if not data:
+        raise SystemExit("no target token survives --max-len %d whole (with its EOS) in any of the %d examples: "
+                         "nothing to train on" % (max_len, len(pairs)))
+    if zero or cut:
+        print("at --max-len %d: %d of %d examples left out: %d with no target token left, %d cut short"
+              % (max_len, zero + cut, len(pairs), zero, cut))
+    return data, stats
 
 
 def main(argv=None):
@@ -79,6 +115,7 @@ def main(argv=None):
     ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
     ap.add_argument("--targets", default="attention", choices=["attention", "all-linear"])
     x = ap.parse_args(argv)
+    import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
     random.seed(x.seed)
@@ -102,7 +139,7 @@ def main(argv=None):
     targets = ["q_proj", "k_proj", "v_proj", "o_proj"] if x.targets == "attention" else "all-linear"
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=targets,
                                              task_type="CAUSAL_LM"))
-    data = [encode(tok, p, x.max_len) for p in pairs]
+    data, stats = encode_all(tok, pairs, x.max_len)
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=x.lr)
     log, t0 = [], time.time()
     model.train()
@@ -119,6 +156,8 @@ def main(argv=None):
         logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
         loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
                                                  ignore_index=-100)
+        if not torch.isfinite(loss):
+            raise SystemExit("loss is %s at step %d: stopping rather than training on it" % (loss.item(), step))
         loss.backward()
         opt.step()
         opt.zero_grad()
@@ -135,7 +174,7 @@ def main(argv=None):
     rev = getattr(getattr(model, "config", None), "_commit_hash", None)
     json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "lr": x.lr,
                "seed": x.seed, "device": dev, "bits": x.bits, "dtype": x.dtype, "targets": x.targets, "train_sha256": digest, "pairs": len(pairs),
-               "seconds": round(time.time() - t0, 1)}, open(os.path.join(x.out, "run.json"), "w"), indent=1)
+               "seconds": round(time.time() - t0, 1), **stats}, open(os.path.join(x.out, "run.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

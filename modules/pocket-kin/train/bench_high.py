@@ -21,6 +21,11 @@ A model that keeps getting worse while others improve is swapped out (Will 2026-
     python bench_high.py build --out bench                       # prompts.jsonl, card.md, receipt.json
     python bench_high.py run --prompts bench/prompts.jsonl --model qwen3.5:4b --out bench/answers/qwen3.5_4b.jsonl
     python bench_high.py check --prompts bench/prompts.jsonl --answers bench/answers/qwen3.5_4b.jsonl
+
+Thinking is off unless --think says otherwise, on both backends (Ollama's think; llama.cpp's chat_template_kwargs), the
+same policy as kin.chat and hearth.py answer. Each answer row keeps finish (length: cut off at 1,200 tokens), the token
+count, the thinking and the context it ran with; check reports "cut off" apart from wrong answers and never scores
+text inside a <think> block, closed or not (audit3 CX-04, CW-P1-3).
 """
 import argparse
 import hashlib
@@ -35,6 +40,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import translator as TR  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "savant", "fallback"))
+from think import strip_think  # noqa: E402,F401  (B.strip_think stays the name tests and check() use)
 
 H = TR.H
 kin = H.kin
@@ -108,19 +115,52 @@ def _post(opener, url, body, timeout=900):
     return json.loads(opener.open(req, timeout=timeout).read())
 
 
-def run(prompts, model, out_path, url="http://localhost:11434", think=None, ctx=16384, max_new=1200, api="ollama"):
+# The thinking policy when --think isn't given: off. A pathway is a short structured answer, and thinking spends the
+# same max_new budget, so a thinking model could end empty with done_reason length (audit3 CW-P1-3). --think on|low|
+# medium|high measures thinking on purpose; every answer row records which.
+THINK_DEFAULT = "off"
+
+
+def _llamacpp_ctx(opener, url):
+    """llama-server's context, from /props (set when it starts, -c; it can't be set per request)."""
+    try:
+        with opener.open(url + "/props", timeout=30) as r:
+            p = json.loads(r.read())
+    except Exception as e:   # noqa: BLE001  any failure means the setting can't be confirmed
+        raise SystemExit("llama-server's /props didn't answer (%s), so its context can't be confirmed" % e)
+    n = (p.get("default_generation_settings") or {}).get("n_ctx") or p.get("n_ctx")
+    if not n:
+        raise SystemExit("llama-server's /props names no n_ctx, so its context can't be confirmed")
+    return int(n)
+
+
+def run(prompts, model, out_path, url="http://localhost:11434", think=False, ctx=16384, max_new=1200, api="ollama"):
     """One model, temperature 0, resumable (ids already answered stay). api "ollama" is Ollama's chat API (the model is
     unloaded at the end); "llamacpp" is llama.cpp's llama-server (OpenAI-style chat; start it with the backend under
-    test: Vulkan, ROCm/HIP or CUDA). Each answer keeps its reading and writing speed, so speed runs are the same runs."""
+    test: Vulkan, ROCm/HIP or CUDA). Each answer keeps its reading and writing speed, so speed runs are the same runs,
+    and why it ended (finish: stop, or length when max_new cut it off), its token count, and the thinking and context
+    it ran with. llama.cpp takes thinking on or off (chat_template_kwargs) and its context is the server's own: a level
+    of thinking, or a --ctx the server isn't running, is refused before the first answer rather than dropped (CX-04)."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    if api == "llamacpp":
+        if think not in (None, True, False):
+            raise SystemExit("llama-server takes thinking on or off, not %r" % think)
+        have = _llamacpp_ctx(opener, url)
+        if ctx and have != ctx:
+            raise SystemExit("llama-server runs a %d-token context, not the %d asked for: restart it with -c %d, or pass "
+                             "--ctx %d" % (have, ctx, ctx, have))
+        ctx = have
     done = set()
     if os.path.exists(out_path):
-        done = {json.loads(l)["id"] for l in open(out_path, encoding="utf-8")}
-    system = open(os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md"), encoding="utf-8").read()
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with open(out_path, encoding="utf-8") as previous:
+            done = {json.loads(line)["id"] for line in previous}
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md"), encoding="utf-8") as card_file:
+        system = card_file.read()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     msgs = lambda r: [{"role": "system", "content": system}, {"role": "user", "content": r["user"]}]
-    with open(out_path, "a", encoding="utf-8") as f:
-        for line in open(prompts, encoding="utf-8"):
+    with open(out_path, "a", encoding="utf-8") as f, open(prompts, encoding="utf-8") as source:
+        for line in source:
             r = json.loads(line)
             if r["id"] in done:
                 continue
@@ -131,19 +171,24 @@ def run(prompts, model, out_path, url="http://localhost:11434", think=None, ctx=
                 if think is not None:
                     body["think"] = think
                 got = _post(opener, url + "/api/chat", body)
-                answer = got["message"]["content"]
+                answer, finish = got["message"]["content"], got.get("done_reason") or ""
                 ns = lambda k: (got.get(k) or 0) / 1e9
                 read = (got.get("prompt_eval_count") or 0) / ns("prompt_eval_duration") if ns("prompt_eval_duration") else None
                 write = (got.get("eval_count") or 0) / ns("eval_duration") if ns("eval_duration") else None
                 n = got.get("eval_count")
             else:
-                got = _post(opener, url + "/v1/chat/completions",
-                            {"model": model, "messages": msgs(r), "temperature": 0, "max_tokens": max_new})
-                answer = got["choices"][0]["message"]["content"]
+                body = {"model": model, "messages": msgs(r), "temperature": 0, "max_tokens": max_new}
+                if think is not None:
+                    body["chat_template_kwargs"] = {"enable_thinking": think}
+                got = _post(opener, url + "/v1/chat/completions", body)
+                ch = got["choices"][0]
+                answer, finish = ch["message"]["content"] or "", ch.get("finish_reason") or ""
                 tm = got.get("timings", {})
-                read, write, n = tm.get("prompt_per_second"), tm.get("predicted_per_second"), tm.get("predicted_n")
+                read, write = tm.get("prompt_per_second"), tm.get("predicted_per_second")
+                n = tm.get("predicted_n") or (got.get("usage") or {}).get("completion_tokens")
             f.write(json.dumps({"id": r["id"], "answer": answer, "seconds": round(time.time() - t, 2), "eval_count": n,
-                                "read_tps": read and round(read, 1), "write_tps": write and round(write, 1)}) + "\n")
+                                "read_tps": read and round(read, 1), "write_tps": write and round(write, 1),
+                                "finish": finish, "think": think, "ctx": ctx, "max_new": max_new}) + "\n")
             f.flush()
     if api == "ollama":
         _post(opener, url + "/api/generate", {"model": model, "keep_alive": 0}, 120)
@@ -237,18 +282,23 @@ def score(answer, gold):
 
 
 def check(prompts, answers):
-    ps = {json.loads(l)["id"]: json.loads(l) for l in open(prompts, encoding="utf-8")}
+    with open(prompts, encoding="utf-8") as source:
+        ps = {p["id"]: p for p in map(json.loads, source)}
+    cuts = 0
     by = {}
     secs = []
-    for line in open(answers, encoding="utf-8"):
-        a = json.loads(line)
+    with open(answers, encoding="utf-8") as source:
+        rows = list(map(json.loads, source))
+    for a in rows:
+        cuts += a.get("finish") == "length"
         p = ps[a["id"]]
         secs.append(a.get("seconds") or 0)
-        for k, ok in score(re.sub(r"<think>.*?</think>", "", a["answer"], flags=re.S), p["gold"]).items():
+        for k, ok in score(strip_think(a["answer"]), p["gold"]).items():
             for kind in ("all", p["kind"]):
                 n, r = by.get((kind, k), (0, 0))
                 by[(kind, k)] = (n + 1, r + int(ok))
     out = {"%s | %s" % (kind, k.replace("pathway ", "")): {"of": n, "right": r} for (kind, k), (n, r) in sorted(by.items())}
+    out["cut off"] = {"of": len(secs), "cut": cuts}
     out["seconds per answer"] = round(sum(secs) / max(1, len(secs)), 2)
     return out
 
@@ -263,7 +313,7 @@ if __name__ == "__main__":
     r.add_argument("--model", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--url", default="http://localhost:11434")
-    r.add_argument("--think", choices=("off", "on", "low", "medium", "high"))
+    r.add_argument("--think", choices=("off", "on", "low", "medium", "high"), default=THINK_DEFAULT)
     r.add_argument("--ctx", type=int, default=16384)
     r.add_argument("--api", choices=("ollama", "llamacpp"), default="ollama")
     rc = sub.add_parser("receipt")

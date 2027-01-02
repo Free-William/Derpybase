@@ -1,0 +1,5 @@
+key,value
+suite,python -m unittest test_teach_back.py
+timeout,180
+skips_ok,0
+links,yes

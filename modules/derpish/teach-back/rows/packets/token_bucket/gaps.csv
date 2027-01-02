@@ -1,0 +1,5 @@
+gap_id,category,high_construct,core_attempt,why_unlowerable,witness_case_id,severity
+GAP-TB-01,strict_type_guard,strict integer bounds rejecting bool/float/text,number check,"Core Derpish lacks strict cross-language integer predicate excluding booleans and floats.",TB-C02,high
+GAP-TB-02,stateful_monotonic_clock,persistent last_ts_ms monotonic guard and state commit,is before + with,"Core Derpish has no persistent cross-call clock state enforcing monotonicity and conditional commit.",TB-C05,high
+GAP-TB-03,fixed_point_floor_div,integer floor division (elapsed*rate)//1000 capped at capacity,divided by + earlier of,"Core Derpish tiers.csv explicitly logs rounding down as a core gap (share out); naive division yields float drift across JS/Python/SQL.",TB-C06,high
+GAP-TB-04,selective_hold_side_effect,HOLD:RATE_LIMITED mutates audit_log and conditionally commits refill,held when,"Core Derpish treats Held as a pure value wrapper without parameterized partial state mutation on hold vs full rollback on earlier holds.",TB-C08,high

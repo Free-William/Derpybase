@@ -406,6 +406,7 @@
   function played(track, pitch, vel) {
     const now = AC ? AC.currentTime : 0; st.capture.push({ track, pitch, vel, t: now }); st.capture = st.capture.filter(c => now - c.t < 60);
     if (!(st.rec && st.playing && !st.scene && countLeft <= 0 && st.stepAt)) return;
+    if (R.tracks.some(t => t.arm === '1') && (R.tracks.find(t => t.track === track) || {}).arm !== '1') return;   // record-arm: armed tracks only
     const per = spb(), k = st.stepAt.step + Math.round((now - st.stepAt.t) / stepSec()), bar = Math.floor(k / per), step = ((k % per) + per) % per;
     let clip = R.clips.find(c => c.track === track && +c.bar <= bar && +c.bar + +c.bars > bar);
     const ops = []; if (!clip) { const pat = 'rec_' + track + '_' + bar; clip = { clip: 'r' + Date.now().toString(36), track, pattern: pat, bar: String(bar), bars: '1' }; ops.push({ op: 'add', table: 'clips', row: clip }); }
@@ -542,7 +543,7 @@
     number(el, row, k) { const d = document.createElement('div'); d.className = 'num ' + k.kind; el.appendChild(d);
       return (v) => { if (d.isContentEditable) return; d.textContent = k.kind === 'clock' ? clockText(v) : k.kind === 'tap' ? 'TAP' : (typeof v === 'number' ? String(+v.toFixed(1)) : String(v)); }; },
     plot(el, row, k) {
-      const big = row.size === 'l', [w, h] = (k.kind === 'highway' || k.kind === 'stage') ? [560, 210] : k.kind === 'goniometer' ? [80, 80] : k.kind === 'eq_curve' ? [130, 36] : k.kind === 'adsr' ? [150, 70] : [big ? 300 : 150, 70];
+      const big = row.size === 'l', [w, h] = (k.kind === 'highway' || k.kind === 'stage') ? [560, 210] : k.kind === 'goniometer' ? [80, 80] : k.kind === 'eq_curve' ? [130, 36] : k.kind === 'filter_curve' ? [150, 60] : k.kind === 'adsr' ? [150, 70] : [big ? 300 : 150, 70];
       const [c, g] = canvas(el, w, h); let lastGram = 0; const parts = [], prevLow = { v: 0 };
       return (data) => { const acc = css('--acc') || '#38e1c4';
         if (k.kind === 'highway') return highway(g, w, h);
@@ -556,6 +557,8 @@
         if (k.kind === 'goniometer' && data) { g.fillStyle = acc; const [L, Rr] = data; for (let i = 0; i < L.length; i += 2) { const l = (L[i] - 128) / 128, r = (Rr[i] - 128) / 128; g.fillRect(w / 2 + (l - r) * w * .35, h / 2 - (l + r) * h * .35, 1.5, 1.5); } }
         if (k.kind === 'waveform') { if (data) { g.fillStyle = acc; for (let x = 0; x < w; x++) { const v = data[Math.floor(x / w * data.length)] || 0; g.fillRect(x, h / 2 - v * h / 2, 1, Math.max(1, v * h)); } }
           else { g.fillStyle = '#8a90b8'; g.font = '11px system-ui'; g.fillText('rendering the rows…', 8, h / 2); }
+          const trs = tracks(), lh = Math.max(2, Math.min(5, (h * .3) / Math.max(1, trs.length)));   // minimap: each track's clips as a thin strip along the top
+          trs.forEach((t, i) => { g.fillStyle = t.color || acc; for (const c of R.clips.filter(c => c.track === t.track && c.mute !== '1')) g.fillRect(+c.bar / S.song.bars * w + .5, 1 + i * (lh + 1), +c.bars / S.song.bars * w - 1, lh); });
           for (const m of R.markers || []) { g.fillStyle = 'rgba(255,209,102,.7)'; g.fillRect(+m.bar / S.song.bars * w, 0, 1, h); }
           g.fillStyle = '#fff'; g.fillRect(st.pos / S.song.bars * w, 0, 2, h); return; }
         if (k.kind === 'adsr' && data) { const [a, d, s, r] = data.map(Number), tot = a + d + 1 + r, X = t => t / tot * (w - 6) + 3, Y = v => 4 + (h - 8) * (1 - v);
@@ -566,6 +569,13 @@
           const y = h / 2 - v * (h * .4) * Math.min(1, depth / 1000 + .1); x ? g.lineTo(x, y) : g.moveTo(x, y); } }
         if (k.kind === 'eq_curve' && data) { const [lo, mi, hi] = data.map(Number); for (let x = 0; x < w; x++) { const f = x / w;
           const db = lo / (1 + Math.exp((f - .2) * 25)) + mi * Math.exp(-Math.pow((f - .5) * 6, 2)) + hi / (1 + Math.exp(-(f - .8) * 25)); const y = h / 2 - db / 12 * h * .45; x ? g.lineTo(x, y) : g.moveTo(x, y); } }
+        if (k.kind === 'filter_curve' && data) { const [fc, q] = data.map(Number), sr = 44100, w0 = 2 * Math.PI * Math.min(fc, sr / 2.2) / sr, al = Math.sin(w0) / (2 * Math.max(.1, q || .707));   // the synth's lowpass, as Web Audio draws it (RBJ)
+          const b0 = (1 - Math.cos(w0)) / 2, b1 = 1 - Math.cos(w0), a0 = 1 + al, a1 = -2 * Math.cos(w0), a2 = 1 - al, Y = db => h * .35 - db / 24 * h * .6;
+          g.fillStyle = css('--line') || 'rgba(255,255,255,.12)'; for (const f of [100, 1000, 10000]) g.fillRect(Math.log(f / 20) / Math.log(1000) * w, 0, 1, h);
+          for (let x = 0; x < w; x++) { const f = 20 * Math.pow(1000, x / w), om = 2 * Math.PI * f / sr, c1 = Math.cos(om), c2 = Math.cos(2 * om), s1 = Math.sin(om), s2 = Math.sin(2 * om);
+            const nr = b0 + b1 * c1 + b0 * c2, ni = -(b1 * s1 + b0 * s2), dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2), db = 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
+            const y = Math.max(1, Math.min(h - 1, Y(db))); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+          g.stroke(); const fx = Math.log(fc / 20) / Math.log(1000) * w; g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, Math.max(4, Math.min(h - 4, Y(20 * Math.log10(Math.max(.1, q || .707))))), 4, 0, 7); g.fill(); return; }
         g.stroke(); };
     },
     grid(el, row, k) { const d = document.createElement('div'); d.className = 'grid ' + k.kind; el.appendChild(d); return () => GRID[k.kind] && GRID[k.kind](d, el.dataset.track); },
@@ -628,7 +638,7 @@
         if (t.folder && !folders[t.folder]) { folders[t.folder] = 1; d.insertAdjacentHTML('beforeend', `<div class="folder" data-folder="${esc(t.folder)}">${st['fold_' + t.folder] ? '&#9656;' : '&#9662;'} ${esc(t.folder)}</div>`); }
         if (t.folder && st['fold_' + t.folder]) continue;
         const lane = document.createElement('div'); lane.className = 'lane' + (t.track === st.focus ? ' focus' : ''); lane.dataset.track = t.track;
-        lane.innerHTML = `<b style="color:${esc(t.color)}">${esc(t.name)}<button class="swingt${t.swing === '0' ? ' off' : ''}" data-swing="${esc(t.track)}" title="Swing for this track: ${t.swing === '0' ? 'off, it plays straight' : 'on'} (tracks.csv swing)">&#8776;</button></b>`;
+        lane.innerHTML = `<b style="color:${esc(t.color)}">${esc(t.name)}<button class="armt${t.arm === '1' ? ' on' : ''}" data-arm="${esc(t.track)}" title="Record-arm: ${t.arm === '1' ? 'armed, played notes record here' : 'off'} (tracks.csv arm)">&#9679;</button><button class="swingt${t.swing === '0' ? ' off' : ''}" data-swing="${esc(t.track)}" title="Swing for this track: ${t.swing === '0' ? 'off, it plays straight' : 'on'} (tracks.csv swing)">&#8776;</button></b>`;
         for (const c of R.clips.filter(c => c.track === t.track)) { const e = document.createElement('div'); e.className = 'clip' + (st.sel === c ? ' sel' : '') + (c.mute === '1' ? ' muted' : ''); e.dataset.clip = c.clip;
           e.style.cssText = `left:${+c.bar * W}%;width:${+c.bars * W}%;background:${t.color}33;border-color:${t.color}`; e.textContent = c.pattern;
           const ns = notesOf(c.pattern); if (ns.length) { const pm = Math.min(...ns.map(n => n.pitch)), px = Math.max(...ns.map(n => n.pitch)), per = spb();
@@ -662,7 +672,18 @@
     launcher(d) { const trs = tracks(); d.innerHTML = `<div class="lrow head" style="--n:${trs.length}"><b></b>${trs.map(t => `<span style="color:${esc(t.color)}">${esc(t.name)}</span>`).join('')}</div>`;
       for (const s of R.scenes) d.insertAdjacentHTML('beforeend', `<div class="lrow${st.scene === s.scene ? ' on' : ''}" style="--n:${trs.length}"><button class="scene" data-scene="${esc(s.scene)}">&#9654; ${esc(s.name)}</button>${trs.map(t => `<span class="cell${s[t.track] ? ' full' : ''}" style="--c:${esc(t.color)}">${esc(s[t.track] || '')}</span>`).join('')}</div>`);
       d.insertAdjacentHTML('beforeend', `<div class="cap">${st.rec ? 'Recording: every bar the launcher plays is written into the arrangement' : 'Turn Record on to write what you launch into the arrangement'}</div>`); },
-    routing(d) { const outs = ['out', 'reverb', 'delay', 'duck']; d.innerHTML = `<div class="rrow head"><b></b>${outs.map(o => `<span>${o}</span>`).join('')}</div>` +
+    routing(d) { const outs = ['out', 'reverb', 'delay', 'duck'], trs = tracks(), buses = [...new Set(['master', ...Object.keys(S.strips).filter(k2 => !R.tracks.some(t => t.track === k2) && k2 !== 'master')])];
+      const W = 560, H = 40 + trs.length * 30, bx = b => b === 'master' ? 500 : 330, by = (b, i) => b === 'master' ? H / 2 : 30 + i * 40, tY = i => 22 + i * 30;
+      const busY = Object.fromEntries(buses.filter(b => b !== 'master').map((b, i) => [b, by(b, i)]).concat([['master', H / 2]]));
+      let svg = `<svg class="graph" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+      trs.forEach((t, i) => { const to = busY[t.bus] != null ? t.bus : 'master', v = S.strips[t.track] || {}, y2 = busY[to];
+        svg += `<path d="M120 ${tY(i)} C 220 ${tY(i)}, 230 ${y2}, ${bx(to) - 40} ${y2}" stroke="${esc(t.color)}" stroke-width="${1 + 3 * Math.min(1, +v.gain || 0)}" fill="none" opacity="${v.mute ? .2 : .85}" class="wire"/>`;
+        if (+v.rev > 0) svg += `<path d="M120 ${tY(i)} C 160 ${tY(i) + 12}, 200 ${H - 8}, 250 ${H - 8}" stroke="${esc(t.color)}" stroke-dasharray="3 3" stroke-width="1" fill="none" opacity=".5"/>`; });
+      for (const b of buses) if (b !== 'master') svg += `<path d="M${bx(b) + 40} ${busY[b]} C 440 ${busY[b]}, 430 ${H / 2}, 460 ${H / 2}" stroke="var(--dim)" stroke-width="2" fill="none"/>`;
+      trs.forEach((t, i) => { svg += `<g class="node src" data-src="${esc(t.track)}"><rect x="10" y="${tY(i) - 11}" width="110" height="22" rx="6" fill="var(--well)" stroke="${esc(t.color)}"/><text x="18" y="${tY(i) + 4}" fill="${esc(t.color)}" font-size="11">${esc(t.name)}</text></g>`; });
+      for (const b of buses) svg += `<g class="node dst" data-dst="${esc(b)}"><rect x="${bx(b) - 40}" y="${busY[b] - 12}" width="80" height="24" rx="12" fill="var(--btn)" stroke="var(--acc)"/><text x="${bx(b)}" y="${busY[b] + 4}" text-anchor="middle" fill="var(--ink)" font-size="11">${esc(b === 'master' ? 'Master' : b + ' bus')}</text></g>`;
+      svg += `<text x="250" y="${H - 2}" fill="var(--dim)" font-size="9">dashed: reverb send</text></svg>`;
+      d.innerHTML = `<div class="cap">Signal flow: drag a track onto a bus or Master to re-route it (tracks.csv bus). Buses only feed Master, so no route can loop back.</div>` + svg + `<div class="rrow head"><b></b>${outs.map(o => `<span>${o}</span>`).join('')}</div>` +
       tracks().map(t => { const v = S.strips[t.track] || {}; return `<div class="rrow"><b style="color:${esc(t.color)}">${esc(t.name)} &rarr; ${esc(t.bus)}</b>${[v.gain, v.rev, v.dly, v.duck].map((a, i) => `<span class="dot" style="--a:${Math.min(1, +a || 0)}" title="${esc(t.name)} ${outs[i]}: ${(+a || 0).toFixed(2)}"></span>`).join('')}</div>`; }).join(''); },
     chain(d, track) { const ins = (R.inserts || []).filter(r => r.strip === track).sort((a, b) => +a.slot - +b.slot);
       d.innerHTML = ins.map(r => `<span class="fxchip${+r.on ? ' on' : ''}" data-slot="${esc(r.slot)}" tabindex="0" title="${esc(r.unit)} ${esc(r.amount)}: press to bypass, arrows to move">${esc(r.unit)}</span>`).join('') || '<span class="fxchip empty">no inserts</span>'; },
@@ -700,6 +721,7 @@
   }
   function openFile(f) {
     if (/\.midi?$/i.test(f.name)) return f.arrayBuffer().then(b => say('Read ' + midiIn(new Uint8Array(b)) + ' rows from ' + f.name));
+    if (/\.zip$/i.test(f.name)) return f.arrayBuffer().then(b => say('Opened ' + openBundle(b) + ' CSV tables from ' + f.name)).catch(e => say(e.message));
     if (/\.json$/i.test(f.name)) return f.text().then(t => { restore(JSON.parse(t)); say('Opened ' + f.name); }).catch(e => say(e.message));
     return loadSample(f).then(() => say('Loaded ' + f.name + ' into the sampler')).catch(e => say('Could not read ' + f.name + ': ' + e.message));
   }
@@ -829,6 +851,52 @@
     d = document.createElement('div'); d.id = 'sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Keyboard shortcuts');
     d.innerHTML = '<b>Keys (shortcuts.csv)</b>' + (R.shortcuts || []).map(r => `<div><kbd>${esc(r.key)}</kbd><span>${esc(r.does)}</span></div>`).join('') + '<small>Press ? or click to close</small>';
     d.addEventListener('click', () => d.remove()); document.body.appendChild(d); }
+
+  // ---------- A/B mix snapshots: two slots of the whole row set, each diffed against now, row by row
+  const AB = { A: null, B: null, back: null };
+  function rowKey(t, r, i) { return r.key || r.track || r.strip || r.clip || (r.param != null ? r.param + '@' + r.bar : '') || (t === 'notes' ? `${r.pattern}:${r.step}:${r.pitch}` : '') || String(i); }
+  function diffRows(a, b) {   // every cell that differs between two snapshots: table, row, column, then and now
+    const out = []; for (const t of TABLES) { const ma = new Map((a[t] || []).map((r, i) => [rowKey(t, r, i), r])), mb = new Map((b[t] || []).map((r, i) => [rowKey(t, r, i), r]));
+      for (const [k2, ra] of ma) { const rb = mb.get(k2); if (!rb) { out.push([t, k2, '(row)', 'present', 'gone']); continue; }
+        for (const c of new Set([...Object.keys(ra), ...Object.keys(rb)])) if (String(ra[c] ?? '') !== String(rb[c] ?? '')) out.push([t, k2, c, ra[c] ?? '', rb[c] ?? '']); }
+      for (const k2 of mb.keys()) if (!ma.has(k2)) out.push([t, k2, '(row)', 'none', 'added']); }
+    return out; }
+  function abSlot(name, keep) {   // empty slot or Shift: store now; full slot: recall it (the state you left is kept as Back)
+    const now = JSON.parse(JSON.stringify(snapshot()));
+    if (!AB[name] || keep) { AB[name] = now; say('Mix ' + name + ' stored'); return changed('ab'); }
+    AB.back = now; const d = diffRows(now, AB[name]).length; restore(JSON.parse(JSON.stringify(AB[name]))); say('Mix ' + name + ': ' + d + ' cells differ from where you were (Back returns)'); changed('ab'); }
+  function abBack() { if (!AB.back) return say('Nothing to go back to'); const b = AB.back; AB.back = null; restore(b); say('Back to where you were'); }
+  function abDiff() { let d = document.getElementById('abdiff'); if (d) return d.remove(); const now = snapshot(), rows = [];
+    for (const n of ['A', 'B']) if (AB[n]) for (const x of diffRows(AB[n], now)) rows.push([n, ...x]);
+    d = document.createElement('div'); d.id = 'abdiff'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Row diff');
+    d.innerHTML = `<b>Rows that differ from each stored mix (${rows.length})</b><table><tr><th>mix</th><th>table</th><th>row</th><th>column</th><th>then</th><th>now</th></tr>${rows.slice(0, 200).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table><small>${rows.length > 200 ? 'first 200 shown · ' : ''}click to close</small>`;
+    d.addEventListener('click', () => d.remove()); document.body.appendChild(d); }
+
+  // ---------- CSV bundle: every table as its own CSV file inside one .zip (stored, no compression), and back
+  const csvCell = v => { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function toCsv(rows) { const cols = [...new Set(rows.flatMap(r => Object.keys(r)))]; return [cols.join(','), ...rows.map(r => cols.map(c => csvCell(r[c])).join(','))].join('\n') + '\n'; }
+  function fromCsv(text) { const rows = [], cell = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) { const ch = text[i]; if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch; }
+    if (cur || row.length) { row.push(cur); rows.push(row); } const [h, ...body] = rows.filter(r => r.length > 1 || r[0] !== ''); void cell;
+    return body.map(r => Object.fromEntries(h.map((c, i) => [c, r[i] ?? '']))); }
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = ~0; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; }; })();
+  function zip(files) {   // [[name, Uint8Array]] -> a stored (uncompressed) zip
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    const le = (n, b) => { const a = []; for (let i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; };
+    for (const [name, data] of files) { const nm = enc.encode(name), crc = CRC(data);
+      const head = [...le(0x04034b50, 4), ...le(20, 2), 0, 0, 0, 0, 0, 0, 0x21, 0, ...le(crc, 4), ...le(data.length, 4), ...le(data.length, 4), ...le(nm.length, 2), 0, 0];
+      parts.push(new Uint8Array(head), nm, data); cen.push([...le(0x02014b50, 4), ...le(20, 2), ...le(20, 2), 0, 0, 0, 0, 0, 0, 0x21, 0, ...le(crc, 4), ...le(data.length, 4), ...le(data.length, 4), ...le(nm.length, 2), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...le(off, 4), ...nm]);
+      off += head.length + nm.length + data.length; }
+    const c = new Uint8Array(cen.flat()); return new Blob([...parts, c, new Uint8Array([...le(0x06054b50, 4), 0, 0, 0, 0, ...le(files.length, 2), ...le(files.length, 2), ...le(c.length, 4), ...le(off, 4), 0, 0])], { type: 'application/zip' }); }
+  function unzip(buf) {   // stored entries only (what csvBundle writes); a compressed entry is refused with its name
+    const d = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder(), out = {}; let i = 0;
+    while (i + 30 <= u8.length && d.getUint32(i, true) === 0x04034b50) { const method = d.getUint16(i + 8, true), size = d.getUint32(i + 18, true), nl = d.getUint16(i + 26, true), xl = d.getUint16(i + 28, true), name = dec.decode(u8.subarray(i + 30, i + 30 + nl));
+      if (method !== 0) throw new Error(name + ' is compressed; save the bundle from Groovy or zip with no compression'); out[name] = dec.decode(u8.subarray(i + 30 + nl + xl, i + 30 + nl + xl + size)); i += 30 + nl + xl + size; }
+    return out; }
+  function csvBundle() { const snap = snapshot(), enc = new TextEncoder(); return zip(TABLES.map(t => [t + '.csv', enc.encode(toCsv(snap[t] || []))])); }
+  function openBundle(buf) { const files = unzip(buf), o = { format: 'groovy-rows/1' }; for (const t of TABLES) if (files[t + '.csv'] != null) o[t] = fromCsv(files[t + '.csv']);
+    restore(o); return Object.keys(files).length; }
   function split(c) { const at = Math.floor(st.pos); if (at <= +c.bar || at >= +c.bar + +c.bars) return;
     const right = { ...c, clip: c.clip + 'b', bar: String(at), bars: String(+c.bar + +c.bars - at) };
     edit({ op: 'group', ops: [{ op: 'row', row: c, from: { bars: c.bars }, to: { bars: String(at - +c.bar) } }, { op: 'add', table: 'clips', row: right }], what: 'clips' }); }
@@ -840,7 +908,7 @@
     'act.rec': () => { st.rec = !st.rec; changed('r'); }, 'act.learn': () => { st.learn = !st.learn; say(st.learn ? 'Turn a dial here, then move a knob on your controller' : 'Learn off'); changed('learn'); },
     'act.undo': undo, 'act.redo': redo,
     'act.save': () => download(new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' }), fileName('.groovy.json')),
-    'act.open': () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.mid,.midi,audio/*'; i.onchange = () => i.files[0] && openFile(i.files[0]); i.click(); },
+    'act.open': () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.zip,.mid,.midi,audio/*'; i.onchange = () => i.files[0] && openFile(i.files[0]); i.click(); },
     'act.wav': async () => { say('Rendering the rows…'); const b = await render(); download(wav(b), fileName('.wav')); say('WAV ready: ' + b.duration.toFixed(1) + ' s' + (b.trimmed ? ', turned down ' + (-b.trimmed).toFixed(1) + ' dB to stay under full scale' : '')); },
     'act.stems': async () => { for (const t of tracks()) { say('Rendering ' + t.name + '…'); download(wav(await render({ solo: t.track })), fileName('-' + t.track + '.wav')); } say('Stems ready: one WAV per track'); },
     'act.midiout': () => download(new Blob([midiOut()], { type: 'audio/midi' }), fileName('.mid')),
@@ -848,6 +916,8 @@
     'act.capture': () => { const n = capture(); say(n ? 'Captured ' + n + ' notes into a new clip' : 'Play something first: the last minute you play is kept'); },
     'act.master': () => { say('Measuring loudness…'); masterIt().then(r => say(`Was ${r.before} LUFS; master level set to ${r.gain} to aim for ${r.target} LUFS`)); },
     'act.patloop': patLoop, 'act.sheet': sheet,
+    'act.abA': e => abSlot('A', e && e.shiftKey), 'act.abB': e => abSlot('B', e && e.shiftKey), 'act.abback': abBack, 'act.abdiff': abDiff,
+    'act.csvout': () => { download(csvBundle(), fileName('-rows.zip')); say('Saved every table as its own CSV file, in one zip'); },
     'act.mic': () => micSample().then(say).catch(e => say('Microphone: ' + e.message)),
   };
   function wire(w) {
@@ -873,7 +943,7 @@
     if (k.kind === 'chord_pad') return el.addEventListener('pointerdown', e => { const c = e.target.dataset.chord; if (!c) return; ensure();
       const tr = R.tracks.find(t => t.track === st.focus), to = tr && tr.kind !== 'drums' ? st.focus : (tracks().find(t => t.kind === 'synth') || {}).track; if (!to) return;
       for (const p of c.split(' ').map(Number)) { voice(AC, engine.nodes, S, to, p, AC.currentTime, .8, 85); played(to, p, 85); } });
-    if (['adsr', 'eq_curve', 'lfo_shape', 'waveform'].includes(k.kind)) return wirePlot(w);
+    if (['adsr', 'eq_curve', 'lfo_shape', 'waveform', 'filter_curve'].includes(k.kind)) return wirePlot(w);
     if (k.family === 'grid') return wireGrid(w);
     if (k.kind === 'toggle' || k.kind === 'button') return el.addEventListener('click', () => set(b, get(b, w.track) ? 0 : 1, w.track));
     if (k.kind === 'number') { const edit1 = () => { const d = el.querySelector('.num'); if (!d.isContentEditable) return; d.contentEditable = 'false'; set(b, +d.textContent.trim(), w.track); refresh(); };
@@ -906,6 +976,8 @@
     if (k.kind === 'waveform') return el.addEventListener('click', e => { const c = cv(); seek((e.clientX - c.left) / c.width * S.song.bars); });
     if (k.kind === 'lfo_shape') return el.addEventListener('click', () => cycle('inst.lfo_shape'));
     el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const c = cv(), x = (e.clientX - c.left) / c.width;
+      if (k.kind === 'filter_curve') { const mv = ev => { set(parts[0], from01(parts[0], (ev.clientX - c.left) / c.width), w.track); set(parts[1], from01(parts[1], 1 - (ev.clientY - c.top) / c.height), w.track); }; mv(e);   // across = cutoff, up = resonance
+        const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); return; }
       if (k.kind === 'eq_curve') { const b = parts[x < .35 ? 0 : x < .65 ? 1 : 2]; const mv = ev => set(b, from01(b, 1 - (ev.clientY - c.top) / c.height), w.track); mv(e);
         const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); return; }
       // ADSR: grab the nearest point. Attack and release move in time, decay in time and level, sustain in level
@@ -920,6 +992,7 @@
     el.addEventListener('click', e => {
       const sc = e.target.closest('.scene'); if (sc) { st.scene = st.scene === sc.dataset.scene ? null : sc.dataset.scene; if (st.scene && !st.playing) start(); changed('scene'); return; }
       if (e.target.closest('.addtrack')) return addTrack();
+      const am = e.target.closest('[data-arm]'); if (am) { const t = R.tracks.find(x => x.track === am.dataset.arm); return edit({ op: 'row', row: t, from: { arm: t.arm || '0' }, to: { arm: t.arm === '1' ? '0' : '1' }, what: 'tracks' }); }
       const sw = e.target.closest('[data-swing]'); if (sw) { const t = R.tracks.find(x => x.track === sw.dataset.swing); return edit({ op: 'row', row: t, from: { swing: t.swing || '1' }, to: { swing: t.swing === '0' ? '1' : '0' }, what: 'tracks' }); }
       const po = e.target.closest('[data-patop]'); if (po) return patOp(po.dataset.patop, po.dataset.arg, grid().dataset.pattern);
       if (e.target.closest('[data-bake]')) return bakeArp();
@@ -954,6 +1027,12 @@
       edit({ op: 'group', ops: [{ op: 'row', row: list[i], from: { slot: list[i].slot }, to: { slot: list[j].slot } }, { op: 'row', row: list[j], from: { slot: list[j].slot }, to: { slot: list[i].slot } }], what: 'inserts' }); rebuild(); });
     el.addEventListener('pointerdown', e => {   // drags that edit rows: paint steps, move and resize notes, draw stalks and lanes, move automation points
       if (e.button !== 0 || e.altKey) return;
+      const src = e.target.closest('.node.src');
+      if (src) { e.preventDefault(); const t = R.tracks.find(x => x.track === src.dataset.src); src.classList.add('lift');
+        const up = ev => { removeEventListener('pointerup', up); src.classList.remove('lift'); const hit = document.elementFromPoint(ev.clientX, ev.clientY), dst = hit && hit.closest && hit.closest('.node.dst');
+          if (!dst || !t || (t.bus || 'master') === dst.dataset.dst) return; if (dst.dataset.dst !== 'master' && R.tracks.some(x => x.track === dst.dataset.dst)) return say('A track cannot feed another track');
+          edit({ op: 'row', row: t, from: { bus: t.bus }, to: { bus: dst.dataset.dst }, what: 'tracks' }); rebuild(); say(t.name + ' now goes to ' + (dst.dataset.dst === 'master' ? 'Master' : 'the ' + dst.dataset.dst + ' bus')); };
+        addEventListener('pointerup', up); return; }
       const step = e.target.closest('.step');
       if (step) { const pat = grid().dataset.pattern; if (!pat) return; e.preventDefault(); const p0 = +step.dataset.pitch, s0 = +step.dataset.step, on = !notesOf(pat).some(n => n.step === s0 && n.pitch === p0);
         st.drumRow = p0; const ops = [];
@@ -1024,7 +1103,7 @@
   listeners.push((what) => { const rack = $('#a-rack'); if (rack) { const t = R.tracks.find(t => t.track === st.focus); rack.dataset.title = 'Instrument: ' + (t ? t.name + ' (' + ((S.inst[t.track] || {}).engine || 'drums') + ')' : ''); }
     if (['undo', 'redo', 'preset', 'macro.m1', 'macro.m2', 'macro.m3', 'tracks', 'inserts'].includes(what) || /^(inst|strip|song|fx|master)\./.test(what)) peaksSoon(); });
 
-  window.DAW = { rows: R, S, st, esc, patOp, bakeArp, patLoop, sheet, euclid, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
+  window.DAW = { rows: R, S, st, esc, abSlot, abBack, diffRows, csvBundle, openBundle, toCsv, fromCsv, patOp, bakeArp, patLoop, sheet, euclid, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
     undo, redo, edit, snapshot, restore, midiOut, midiIn, capture, masterIt, seek, tab, say, spb, chords, notesOf, peaks: null,
     hear() { ensure(); if (!tapDest) { tapDest = AC.createMediaStreamDestination(); engine.nodes.out.connect(tapDest); }   // record what you hear (WebM/Opus)
       const rec = new MediaRecorder(tapDest.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); rec.start(250);

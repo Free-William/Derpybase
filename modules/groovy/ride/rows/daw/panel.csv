@@ -99,3 +99,9 @@ e_credits,editor,credits,Credits,song.credits,s4-01,l
 t_human,top,knob,Humanize,song.humanize,s5-01,s
 t_pat,top,toggle,Pattern loop,act.patloop,s5-01,s
 t_keys,top,button,?,act.sheet,s5-01,s
+r_filt,rack,filter_curve,Filter,inst.cutoff|inst.res,s5-01,m
+t_abA,top,button,Mix A,act.abA,s5-01,s
+t_abB,top,button,Mix B,act.abB,s5-01,s
+t_abback,top,button,Back,act.abback,s5-01,s
+t_abdiff,top,button,Diff,act.abdiff,s5-01,s
+t_csv,top,button,CSV zip,act.csvout,s5-01,s

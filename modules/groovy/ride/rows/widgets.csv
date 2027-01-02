@@ -48,3 +48,4 @@ sketch,grid,Sketch pad,draw a line,array,0,0,no,no,neither,s3-01,"Draw-to-music 
 highway,plot,Note highway,none,stream,0,0,no,no,neither,s3-01,"Rhythm-game lanes: the focused track's notes fall toward a hit line",
 stage,plot,Stage,none,stream,0,0,no,no,neither,s3-01,"Visualiser stage: rings per band and sparks on the kick",
 credits,grid,Credits,read,array,0,0,no,no,neither,s4-01,"Makers who said AI may use their work, with consent receipts, presence checks and pop-up facts",
+filter_curve,plot,Filter curve,"drag: across for cutoff, up for resonance",array,0,0,no,no,both,s5-01,"The synth filter's real response, drawn from the same numbers Web Audio uses",

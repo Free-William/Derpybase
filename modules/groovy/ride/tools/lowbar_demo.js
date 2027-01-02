@@ -16,6 +16,14 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   await p.evaluate(() => { DAW.focus('keys'); DAW.seek(0.2); DAW.tab('e_roll'); }); await w(700);
   const nb = await box('.prow i[data-i]'); await p.mouse.move(nb.x + 3, nb.y + 3); await p.mouse.down(); await p.mouse.move(nb.x + 120, nb.y - 20, { steps: 20 }); await p.mouse.up(); await w(600);
   const rw = await box('.prow.inkey:not(.black)'); await p.keyboard.down('Shift'); await p.mouse.click(rw.x + rw.width * .85, rw.y + 3); await p.keyboard.up('Shift'); await w(900);
-  await p.keyboard.press('?'); await w(1500);
+  await p.keyboard.press('?'); await w(1500); await p.keyboard.press('?'); await w(300);
+  await p.evaluate(() => { DAW.focus('bass'); document.querySelector('[data-id="r_filt"] canvas').scrollIntoView({ block: 'center' }); }); await w(500);
+  const fc = await box('[data-id="r_filt"] canvas'); await p.mouse.move(fc.x + 20, fc.y + 50); await p.mouse.down();
+  for (let i = 0; i <= 30; i++) { await p.mouse.move(fc.x + 20 + i * 4, fc.y + 50 - i * 1.3); await w(25); } await p.mouse.up(); await w(500);
+  await p.click('[data-id="t_abA"]'); await w(300); await p.evaluate(() => { DAW.set('strip.rev', 0.8, 'keys'); DAW.set('inst.cutoff', 5000, 'lead'); }); await w(300);
+  await p.click('[data-id="t_abdiff"]'); await w(1800); await p.mouse.click(640, 200); await w(300);
+  await p.evaluate(() => DAW.tab('e_route')); await w(600);
+  const s1 = await box('.node.src[data-src="lead"] rect'), d1 = await box('.node.dst[data-dst="master"] rect');
+  await p.mouse.move(s1.x + 20, s1.y + 10); await p.mouse.down(); await p.mouse.move(d1.x + 30, d1.y + 12, { steps: 25 }); await p.mouse.up(); await w(1500);
   await ctx.close(); await b.close(); const v = fs.readdirSync(dir).find(f => f.endsWith('.webm')); fs.copyFileSync(path.join(dir, v), out + '.webm'); console.log(out + '.webm');
 })();

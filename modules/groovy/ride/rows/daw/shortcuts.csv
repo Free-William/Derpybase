@@ -11,3 +11,5 @@ Drag (step grid),Paint steps on or off
 Drag a note (piano roll),"Move it; drag its right end to resize"
 Drag a point (automation),Move it; click without moving removes it
 ?,Show or hide this sheet
+Shift+click Mix A / Mix B,Store the mix in that slot again
+Drag a track (routing),Drop it on a bus or Master to re-route it

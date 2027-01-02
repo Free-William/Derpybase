@@ -1,0 +1,10 @@
+family: antigravity
+round: 2
+author: antigravity-beast
+sealed_utc: 2027-01-02T16:08:23Z
+r1_inputs_read: antigravity-r1 (d6b6660b), codex-r1 (2027-01-02-beast-to-cloud-entry-round1-codex.patch), claude-r1 (claude/entry-round1-claude @ 27af40628d, index.html sha256 c217075afae08f37388947f6b7924f47b8364f971ddfe9f8b9827b0fe76beb8d verified against 04:54:16Z seal)
+blind_hygiene: round2-claude and round2-codex strictly unread before seal
+main_file: index.html
+2db6ebbbea85c60d8a76ebbb23128a21b254644164ff9fb57835285c766f6622  index.html  (112307 bytes)
+ca16c0db83af0c4df555c0c60c632927f5c7ed56cf82c918a4dc82289d6b7335  decision-tree.csv  (12426 bytes)
+6832819fa2e0210883c958aeb9db4548c4d1b4bc545fbe6d8df6cfe8ef3a2ab9  README.md  (7133 bytes)

@@ -70,6 +70,7 @@
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Brain Carnival](brain-carnival.md) |
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal |  |
 | [Groovy](../modules/groovy/loft/README.md) | A full music studio made of rows: arrangement, mixer, routing, instruments and effects, played with Studio's own voices |  |
+| [Groovy, best of both](../modules/groovy/best-of-both/README.md) | Antigravity's blind Groovy studio with the best of Claude's ride folded in: takes with comping, MIDI, samples, sidechain, meter changes; 47 of the 48 low-bar features |  |
 | [Six apps made of rows](../apps/rowapp/packs/) | CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each |  |
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Core](core.md) |
 | [Campaign Studio](../docs/25-studio-campaign.md) | A tabletop campaign as a semantic layer |  |

@@ -103,13 +103,14 @@ await check('B07', 'Bend and mod lanes change the lead and export as MIDI bend /
 
 // ---------- UI ----------
 const cvBox = async () => page.locator('#arrange-canvas').boundingBox();
-const toPage = (box, x, y) => [box.x + x * box.width / 1260, box.y + y * box.height / 275];
+const CH = await page.evaluate(() => document.getElementById('arrange-canvas').height);
+const toPage = (box, x, y) => [box.x + x * box.width / 1260, box.y + y * box.height / CH];
 const geom = async () => page.evaluate(() => {
   const t = window.__GROOVY_APP__.store.tables; const tracks = t.tracks.slice().sort((a, b) => a.order - b.order);
   let bars = 1; for (const c of t.clips) bars = Math.max(bars, +c.start_bar + +c.bars - 1);
   return { n: tracks.length, tracks: tracks.map(x => x.track), bars: Math.max(16, bars) };
 });
-const rowY = (g, track) => { const tracksTop = 40, tracksH = 275 - tracksTop - 54, rowH = tracksH / g.n; return tracksTop + g.tracks.indexOf(track) * rowH + rowH / 2; };
+const rowY = (g, track) => { const tracksTop = 40, tracksH = CH - tracksTop - 54, rowH = tracksH / g.n; return tracksTop + g.tracks.indexOf(track) * rowH + rowH / 2; };
 const barX = (g, bar) => 148 + (bar - 1) * ((1260 - 148 - 12) / g.bars);
 
 await check('B08', 'Alt+click the ruler sets a time signature from that bar (meters.csv row)', async () => {

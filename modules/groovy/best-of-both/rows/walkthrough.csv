@@ -1,12 +1,12 @@
 step,hold_sec,view,action,arg,caption
-w01,4,arrange,seek,1,"Window seat: the default song, a slow lo-fi tune in F (Antigravity's studio, Claude's song)"
+w01,4,rack,seek,1,"Window seat: the default song, a slow lo-fi tune in F (Antigravity's studio, Claude's song)"
 w02,5,rack,play,1,Drums come in soft: kick on 1 and the 'and' of 2; the keys pad walks Fmaj7 Am7 Dm7 Bbmaj7
 w03,5,mixer,set,"inserts|ins08|{""key"": ""kick"", ""depth"": 0.6, ""release"": 0.2}|params_json","Kick duck: every kick dips the music bus, then it breathes back (from the ride)"
 w04,4,mixer,undo,,Back to a gentler duck
 w05,5,synth,track,chops,Vowel chops: a sampler cutting one sound into 8 slices; drop your own file on the card to swap it
 w06,5,pianoroll,track,lead,"Lead line with its bend and mod lanes underneath: the lanes are rows in cc.csv, drawn or recorded from a MIDI keyboard"
-w07,5,arrange,seek,13,"Voice takes, bars 13 to 16: two takes per stretch; the bright one plays"
-w08,5,arrange,comp,tk02,"Comp take B in for bars 13 and 14: one click, one row change, take A goes quiet"
-w09,4,arrange,marquee,c33 c34 c35 c36,Marquee-select four clips; drag one and they all move
+w07,5,,seek,13,"Voice takes, bars 13 to 16: two takes per stretch; the bright one plays"
+w08,5,,comp,tk02,"Comp take B in for bars 13 and 14: one click, one row change, take A goes quiet"
+w09,4,,marquee,c04 c05 c06,Marquee-select the three drum clips from bar 9; drag one and they all move
 w10,5,makers,stop,,"Makers: people who said in their own words that AI may use their work, each with a receipt"
 w11,4,rows,view,rows,Every step above was a row edit you can undo or replay from empty

@@ -68,6 +68,24 @@ def tiger():
     return m.group(1)
 
 
+def _overlaps(a, b):
+    """True when two (x, y, w, h) boxes share positive area (touching edges are fine)."""
+    return max(a[0], b[0]) < min(a[0] + a[2], b[0] + b[2]) and max(a[1], b[1]) < min(a[1] + a[3], b[1] + b[3])
+
+
+def _scenery_looks(spec):
+    """Expand a scenery row's pipe-separated look list (e.g. 'paper|castle') without losing empty tokens."""
+    return (spec or "").split("|")
+
+
+SHAPE_OVERRIDES = ("shape", "floor", "props", "where")
+
+
+def shape_rows():
+    """shapes.csv with override fields normalized once for both check() and data()."""
+    return [{**o, **{k: (o.get(k) or "").strip() for k in SHAPE_OVERRIDES}} for o in rows("shapes.csv")]
+
+
 def check(pages=None):
     """Problems as sentences. pages: names the site ships (first path segment), when known."""
     parts, demos, _ = entry.load()
@@ -88,10 +106,12 @@ def check(pages=None):
     for k in ("room", "part"):
         for v in sorted({r[k] for r in rooms if [x[k] for x in rooms].count(r[k]) > 1}):
             bad.append("two rooms share %s %r; each room and each part appears once" % (k, v))
+    base_boxes = {}
     for r in rooms:
         if not SHAPES.match(r["shape"]):
             continue
         x, y, w, h = box(r["shape"])
+        base_boxes[r["room"]] = (x, y, w, h)
         if w <= 0 or h <= 0:
             bad.append("room %s has no area (%s)" % (r["room"], r["shape"]))
         if not re.fullmatch(r"\d+", r["floor"] or "") or not y + h - 12 <= int(r["floor"]) <= y + h:
@@ -104,13 +124,26 @@ def check(pages=None):
     if not any(r["place"] == "ground" and SHAPES.match(r["shape"]) and box(r["shape"])[0] <= LADDER[0] and box(r["shape"])[0] + box(r["shape"])[2] >= LADDER[1]
                for r in rooms):
         bad.append("no ground-floor room spans x %d..%d, where the ladder to the attic stands" % LADDER)
+    for i, a in enumerate(rooms):
+        if a["room"] not in base_boxes:
+            continue
+        for b in rooms[i + 1:]:
+            if b["room"] in base_boxes and _overlaps(base_boxes[a["room"]], base_boxes[b["room"]]):
+                bad.append("rooms %s and %s overlap (%s vs %s)" % (a["room"], b["room"], a["shape"], b["shape"]))
     for r in rooms:   # the workshop is made from the other four parts, so it stands apart with room for their feed
         if r["place"] == "garage" and SHAPES.match(r["shape"]) and box(r["shape"])[0] < SHELL_RIGHT + 24:
             bad.append("the workshop must stand apart: start it at x %d or more (the house ends at %d)" % (SHELL_RIGHT + 24, SHELL_RIGHT))
+    seen_href = set()
     for g in rows("garage.csv"):
-        href = g["href"]
+        label, href, line = (g.get("label") or "").strip(), (g.get("href") or "").strip(), (g.get("line") or "").strip()
+        if not label or not href or not line:
+            bad.append("garage shelf row %r has a blank label, href or line" % (label or href or "(empty)"))
+            continue
+        if href in seen_href:
+            bad.append("garage shelf item %r uses duplicate href %r" % (label, href))
+        seen_href.add(href)
         if href.startswith("//") or (re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href) and not href.startswith("https://")):
-            bad.append("garage shelf item %r links %r; use a path on this site or an https:// address" % (g["label"], href))
+            bad.append("garage shelf item %r links %r; use a path on this site or an https:// address" % (label, href))
     for p in pids - {r["part"] for r in rooms}:
         bad.append("part %s has no room in the house" % p)
     for place in ("attic", "garage"):
@@ -118,41 +151,72 @@ def check(pages=None):
             bad.append("the house needs exactly one %s" % place)
     if pages is not None:
         for g in rows("garage.csv"):
-            if not g["href"].startswith("https://") and g["href"].split("#")[0].split("?")[0].split("/")[0] not in pages:
-                bad.append("garage shelf item %r opens %s, which the site does not ship" % (g["label"], g["href"]))
+            href = (g.get("href") or "").strip()
+            if href and not href.startswith("https://") and href.split("#")[0].split("?")[0].split("/")[0] not in pages:
+                bad.append("garage shelf item %r opens %s, which the site does not ship" % (g["label"], href))
     # two heavily varied ways to explain a room (UX rule: every demo twice): a card beside, or a zoom into the room
     if [t["take"] for t in rows("takes.csv")] != ["card", "zoom"]:
         bad.append("takes.csv must hold the two takes, card then zoom (the first is the default)")
     bad += ["takes.csv %s: a short name (for phones) of at most 8 characters" % t["take"] for t in rows("takes.csv") if not 0 < len(t.get("short") or "") <= 8]
-    if {l["look"] for l in rows("looks.csv")} != {"paper", "night", "pixel", "castle"}:
+    look_rows = rows("looks.csv")
+    if len(look_rows) != len({l["look"] for l in look_rows}):
+        bad.append("looks.csv has a duplicate look row")
+    if {l["look"] for l in look_rows} != {"paper", "night", "pixel", "castle"}:
         bad.append("looks.csv must hold the four looks: paper, night, pixel and castle")
-    bad += ["looks.csv %s: a short name (for phones) of at most 8 characters" % l["look"] for l in rows("looks.csv") if not 0 < len(l.get("short") or "") <= 8]
-    bad += ["looks.csv %s: a tribute needs an https link to where its story is told" % l["look"] for l in rows("looks.csv")
+    bad += ["looks.csv %s: a short name (for phones) of at most 8 characters" % l["look"] for l in look_rows if not 0 < len(l.get("short") or "") <= 8]
+    bad += ["looks.csv %s: a tribute needs an https link to where its story is told" % l["look"] for l in look_rows
             if (l.get("tribute") or "").strip() and not (l.get("tribute_href") or "").startswith("https://")]
-    looks, kinds = {l["look"] for l in rows("looks.csv")}, scenery_drawn()
+    looks, kinds = {l["look"] for l in look_rows}, scenery_drawn()
     for r in rows("scenery.csv"):
-        if r["look"] not in looks or r["layer"] not in ("back", "front") or r["kind"] not in kinds:
+        rlooks = _scenery_looks(r["look"])
+        if not rlooks or any(lk not in looks for lk in rlooks) or len(rlooks) != len(set(rlooks)) or r["layer"] not in ("back", "front") or r["kind"] not in kinds:
             bad.append("scenery row %s/%s/%s: needs a look from looks.csv, layer back or front, and a kind house.html draws (%s)"
                        % (r["look"], r["layer"], r["kind"], ", ".join(sorted(kinds))))
         elif not all(re.fullmatch(r"-?\d+(\.\d+)?", r[k] or "") for k in ("x", "y", "s")):
             bad.append("scenery row %s/%s: x, y and s must be numbers" % (r["look"], r["kind"]))
     by_room = {r["room"]: r for r in rooms}
-    for o in rows("shapes.csv"):   # a look may redraw a room (the castle's wizard's tower); the same rules hold
+    seen_shape = set()
+    by_look_shapes = {lk: {} for lk in looks}
+    for o in shape_rows():   # a look may redraw or rename a room (the castle's wizard's tower); blank fields inherit from rooms.csv
         r = by_room.get(o["room"])
         if o["look"] not in looks or not r:
             bad.append("shapes.csv %s/%s: needs a look from looks.csv and a room from rooms.csv" % (o["look"], o["room"]))
             continue
-        if not SHAPES.match(o["shape"]):
-            bad.append("shapes.csv %s/%s: shape %r; use 'rect x y w h' or 'poly x,y x,y ...'" % (o["look"], o["room"], o["shape"]))
+        key = (o["look"], o["room"])
+        if key in seen_shape:
+            bad.append("shapes.csv %s/%s: duplicate look/room override" % key)
             continue
-        x, y, w, h = box(o["shape"])
-        if not re.fullmatch(r"\d+", o["floor"] or "") or not y + h - 12 <= int(o["floor"]) <= y + h:
-            bad.append("shapes.csv %s/%s: floor %r must be within 12 of the room's bottom edge %d" % (o["look"], o["room"], o["floor"], y + h))
-        for k in (o["props"] or "").split():
+        seen_shape.add(key)
+        eff_shape = o["shape"] or r["shape"]
+        eff_floor = o["floor"] or r["floor"]
+        eff_props = o["props"] or r["props"]
+        if not SHAPES.match(eff_shape):
+            bad.append("shapes.csv %s/%s: shape %r; use 'rect x y w h' or 'poly x,y x,y ...'" % (o["look"], o["room"], eff_shape))
+            continue
+        x, y, w, h = box(eff_shape)
+        if w <= 0 or h <= 0:
+            bad.append("shapes.csv %s/%s has no area (%s)" % (o["look"], o["room"], eff_shape))
+        if not re.fullmatch(r"\d+", eff_floor or "") or not y + h - 12 <= int(eff_floor) <= y + h:
+            bad.append("shapes.csv %s/%s: floor %r must be within 12 of the room's bottom edge %d" % (o["look"], o["room"], eff_floor, y + h))
+        for k in (eff_props or "").split():
             if k not in known:
                 bad.append("shapes.csv %s/%s names prop %r; house.html draws only %s" % (o["look"], o["room"], k, ", ".join(sorted(known))))
         if r["place"] == "garage" and x < SHELL_RIGHT + 24:
             bad.append("shapes.csv %s: the workshop must stand apart (x %d or more)" % (o["look"], SHELL_RIGHT + 24))
+        by_look_shapes[o["look"]][o["room"]] = (x, y, w, h)
+    for lk, ov in by_look_shapes.items():
+        if not ov:
+            continue
+        eff = {r["room"]: ov.get(r["room"], base_boxes.get(r["room"])) for r in rooms if r["room"] in ov or r["room"] in base_boxes}
+        if not any(r["place"] == "ground" and r["room"] in eff and eff[r["room"]][0] <= LADDER[0] and eff[r["room"]][0] + eff[r["room"]][2] >= LADDER[1]
+                   for r in rooms):
+            bad.append("shapes.csv %s: no ground-floor room spans x %d..%d, where the ladder to the attic stands" % (lk, LADDER[0], LADDER[1]))
+        for i, a in enumerate(rooms):
+            if a["room"] not in eff:
+                continue
+            for b in rooms[i + 1:]:
+                if b["room"] in eff and _overlaps(eff[a["room"]], eff[b["room"]]):
+                    bad.append("shapes.csv %s: rooms %s and %s overlap" % (lk, a["room"], b["room"]))
     sp = rows("sprite.csv")
     if not sp or any(not r["pixels"] for r in sp) or len({len(r["pixels"]) for r in sp}) != 1 or any(set(r["pixels"]) - set(PALETTE) for r in sp):
         bad.append("sprite.csv rows must be equal widths of the letters %s" % "".join(PALETTE))
@@ -167,7 +231,8 @@ def data():
         rooms.append({**r, "name": p["name"], "aside": p["aside"], "line": p["line"], "inside": p["inside"], "stand": p["stand"],
                       "more": p["more"], "colour": p["colour"], "look": p.get("look", ""),
                       "demos": [{"title": d["title"], "src": d["src"], "about": d["about"]} for d in demos if d["where"] == r["part"]]})
-    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "scenery": rows("scenery.csv"), "shapes": rows("shapes.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
+    scenery = [dict(r, look=lk) for r in rows("scenery.csv") for lk in _scenery_looks(r["look"])]
+    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "scenery": scenery, "shapes": shape_rows(), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
             "hero": [{"title": d["title"], "src": d["src"]} for d in demos if d["where"] == "hero"]}
 
 

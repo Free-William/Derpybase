@@ -1,0 +1,39 @@
+id,ask,needs,role
+q01,How do I reset my router password?,none,generic user
+q02,What is the weather forecast for tomorrow?,none,commuter
+q03,I need to order a new tire for my car.,none,car owner
+q04,Can you tell me the history of Rome?,none,historian
+q05,How do I file a tax return?,none,accountant
+q06,What is the best way to water houseplants?,none,gardener
+q07,Please explain quantum entanglement simply.,none,student
+q08,Where can I find the nearest gas station?,none,traveller
+q09,"I need to reconcile the monthly ledger entries with our latest parcel return logs.","ledger,parcel-returns","accountant reviewing discrepancies"
+q10,"Can you pull up the solar energy reports and cross-reference them with the rain tank intake data for Q3?","solar,rain-tank","environmental engineer preparing compliance report"
+q11,"I'm looking for all electronic music tracks that need production, paired with our studio suite booking confirmations.","electronic-music,studio-suite","music producer coordinating session schedules"
+q12,"Please generate a summary of food safety inspections and link them to the specific kitchen staff on duty.","food-safety-inspector,kitchen","health inspector drafting incident report"
+q13,"We need to match willows population health data with our healthcare developer API endpoints for integration testing.","willows,healthcare-developer","data scientist building interoperability dashboard"
+q14,How do I book a studio suite for recording?,bi,sound engineer
+q15,Where can I find information about solar energy tariffs?,solar,renewable advocate
+q16,I need to track parcel returns for my online store,parcel-returns,logistics manager
+q17,Show me the status of my project management tasks,pm-status,project lead
+q18,How do I handle order disputes with customers,order-disputes,customer service rep
+q19,I want to see library circulation reports for this month,library-circulation,librarian
+q20,Help me manage food safety inspections at my restaurant,food-safety-inspector,chef owner
+q21,Where can I find the health status of patients in my clinic,healthcare-developer,nurse manager
+q22,I need to review receipts for tax purposes,receipt-replay,accountant
+q23,Show me the scope of work required for this kitchen renovation,kitchen,internal architect
+q24,How do I test breaks in our software deployment pipeline,tester-breaks,qa lead
+q25,I want to find information about tabletop gaming rules,tabletop,gamer
+q26,Help me judge upcoming events in my community,judged-events,event coordinator
+q27,Where can I see the electronic music lineup for next week,electronic-music,dj manager
+q28,I need to track service hours for my support team,service-hours,ops manager
+q29,Show me how to build a rain tank system,rain-tank,gardener
+q30,Help me manage bike storage at the station,bike-station,cycle courier
+q31,I want to see bike desk specifications,bike-desk,office planner
+q32,Where can I find information about willows for landscaping,willows,gardener
+q33,Show me how to book a table online,booking,reservations agent
+q34,I need to review food safety guidelines,food-safety,safety officer
+q35,Help me manage healthcare development projects,healthcare-developer,research lead
+q36,Where can I find information about ironsworn game mechanics,ironsworn,tabletop player
+q37,I want to see population health data reports,population-health,epidemiologist
+q38,Show me how to edit video footage for a tutorial,video-editing,editor

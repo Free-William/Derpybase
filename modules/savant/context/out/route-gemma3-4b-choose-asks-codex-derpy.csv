@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+cd01,bi,none,ledger order-disputes,ledger order-disputes,"ledger, order-disputes",meaning-router choose gemma3:4b,proposed
+cd02,studio-suite,none,studio-suite tester-breaks,studio-suite tester-breaks,"studio-suite, tester-breaks",meaning-router choose gemma3:4b,proposed
+cd03,food-safety,food-safety,bi food-safety tester-breaks,food-safety,"bi, food-safety, tester-breaks",meaning-router choose gemma3:4b,proposed
+cd04,kitchen,kitchen,food-safety kitchen,kitchen,"kitchen, food-safety",meaning-router choose gemma3:4b,proposed
+cd05,healthcare,none,healthcare population-health,healthcare population-health,"healthcare, healthcare-developer, population-health",meaning-router choose gemma3:4b,proposed
+cd06,population-health,none,bi judged-events population-health,bi judged-events population-health,"bi, population-health, judged-events",meaning-router choose gemma3:4b,proposed
+cd07,electronic-music,electronic-music,electronic-music,electronic-music,"electronic-music, music-production",meaning-router choose gemma3:4b,proposed
+cd08,ironsworn,ironsworn,ironsworn,ironsworn,"ironsworn, character-sheet",meaning-router choose gemma3:4b,proposed
+cd09,tabletop,ironsworn,ironsworn ticketing,ironsworn,"ironsworn, ticketing",meaning-router choose gemma3:4b,proposed
+cd10,judged-events,none,ironsworn judged-events kitchen,ironsworn judged-events kitchen,"judged-events, kitchen, ironsworn",meaning-router choose gemma3:4b,proposed
+cd11,ledger,none,ledger order-disputes,ledger order-disputes,"ledger, order-disputes",meaning-router choose gemma3:4b,proposed
+cd12,library-circulation,none,booking library-circulation,booking library-circulation,"booking, library-circulation",meaning-router choose gemma3:4b,proposed
+cd13,order-disputes,none,order-disputes receipt-replay,order-disputes receipt-replay,"order-disputes, receipt-replay",meaning-router choose gemma3:4b,proposed
+cd14,parcel-returns,none,parcel-returns tester-breaks,parcel-returns tester-breaks,"parcel-returns, tester-breaks",meaning-router choose gemma3:4b,proposed
+cd15,rain-tank,none,kitchen rain-tank,kitchen rain-tank,"rain-tank, kitchen",meaning-router choose gemma3:4b,proposed
+cd16,solar,none,receipt-replay solar,receipt-replay solar,"solar, receipt-replay",meaning-router choose gemma3:4b,proposed
+cd17,booking,none,booking pm-status,booking pm-status,"booking, pm-status",meaning-router choose gemma3:4b,proposed
+cd18,bike-station,none,bike-station booking,bike-station booking,"bike-station, booking",meaning-router choose gemma3:4b,proposed
+cd19,bike-desk,bike-desk,bike-desk ticketing,bike-desk,"bike-desk, ticketing",meaning-router choose gemma3:4b,proposed
+cd20,ticketing,none,receipt-replay ticketing,receipt-replay ticketing,"receipt-replay, ticketing",meaning-router choose gemma3:4b,proposed
+cd21,service-hours,none,pm-status service-hours,pm-status service-hours,"pm-status, service-hours",meaning-router choose gemma3:4b,proposed
+cd22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope",meaning-router choose gemma3:4b,proposed
+cd23,receipt-scope,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-scope, receipt-replay",meaning-router choose gemma3:4b,proposed
+cd24,reviewer-receipts,none,receipt-replay reviewer-receipts,receipt-replay reviewer-receipts,"reviewer-receipts, receipt-replay",meaning-router choose gemma3:4b,proposed
+cd25,electronic-music,electronic-music,electronic-music,electronic-music,"electronic-music, beats-desk",meaning-router choose gemma3:4b,proposed
+cd26,bi ledger,bi,bi booking ledger,bi,"ledger, booking, bi",meaning-router choose gemma3:4b,proposed
+cd27,rain-tank solar,rain-tank,rain-tank solar,rain-tank,"solar, rain-tank",meaning-router choose gemma3:4b,proposed
+cd28,food-safety kitchen,kitchen,food-safety kitchen tester-breaks,kitchen,"kitchen, food-safety, tester-breaks",meaning-router choose gemma3:4b,proposed
+cd29,ironsworn tabletop,ironsworn,ironsworn studio-suite tabletop,ironsworn,"ironsworn, tabletop, studio-suite",meaning-router choose gemma3:4b,proposed
+cd30,healthcare population-health,none,healthcare library-circulation population-health,healthcare library-circulation population-health,"healthcare, population-health, library-circulation",meaning-router choose gemma3:4b,proposed
+cd31,none,none,none,none,none,meaning-router choose gemma3:4b,proposed
+cd32,none,none,booking kitchen,booking kitchen,"booking, kitchen",meaning-router choose gemma3:4b,proposed
+cd33,none,none,tabletop tester-breaks willows,tabletop tester-breaks willows,"tabletop, willows, tester-breaks",meaning-router choose gemma3:4b,proposed
+cd34,none,none,tabletop willows,tabletop willows,"tabletop, willows",meaning-router choose gemma3:4b,proposed
+cd35,none,none,electronic-music,electronic-music,"electronic-music, music-production",meaning-router choose gemma3:4b,proposed
+cd36,none,none,tester-breaks ticketing,tester-breaks ticketing,"tester-breaks, ticketing",meaning-router choose gemma3:4b,proposed
+cd37,none,none,studio-suite tester-breaks,studio-suite tester-breaks,"tester-breaks, studio-suite",meaning-router choose gemma3:4b,proposed
+cd38,none,none,booking healthcare ticketing,booking healthcare ticketing,"booking, healthcare, ticketing",meaning-router choose gemma3:4b,proposed

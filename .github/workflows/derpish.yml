@@ -82,7 +82,11 @@ jobs:
           modules/derpish/test_b35_probes.py
           modules/derpish/test_b35_bike_desk.py
           modules/derpish/test_b35_cascade.py
+          modules/derpish/test_b35_booking_grid.py
+          modules/derpish/test_b35_booking_context.py
+          modules/derpish/test_b35_hold_reasons.py
           modules/derpish/test_b35_checkout.py
+          modules/derpish/test_b35_clinician_room.py
           modules/derpish/test_b35_crossfade_chain.py
           modules/derpish/test_b35_compile_match.py
           modules/derpish/test_b35_cover_crash.py
@@ -103,6 +107,7 @@ jobs:
           modules/derpish/test_b35_room_buffers.py
           modules/derpish/test_b35_room_exchange.py
           modules/derpish/test_b35_round_sql.py
+          modules/derpish/test_b35_setlist.py
           modules/derpish/test_b35_sql_approval_gate.py
           modules/derpish/test_b35_tabletop_dice.py
           modules/derpish/test_c55_sqlite_s2.py

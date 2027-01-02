@@ -1,0 +1,30 @@
+program,scope,step,name,word,args
+book prepared room,calendar/booking,1,earliest,plus,now|notice
+book prepared room,calendar/booking,2,limit,plus,now|horizon
+book prepared room,calendar/booking,3,eligible,keep,posted|inside window
+buffers valid,calendar/booking,1,pre,whole number field,"unit|""setup"""
+buffers valid,calendar/booking,2,post,whole number field,"unit|""cleanup"""
+buffers valid,calendar/booking,3,left ok,more than,pre|-1
+buffers valid,calendar/booking,4,right ok,more than,post|-1
+buffers valid,calendar/booking,5,answer,both,left ok|right ok
+trim room,calendar/booking,1,left,free start,span
+trim room,calendar/booking,2,right,free end,span
+trim room,calendar/booking,3,begin,plus,left|lead
+trim room,calendar/booking,4,limit,minus,right|delay
+trim room,calendar/booking,5,later,with,"span|""start""|begin"
+trim room,calendar/booking,6,answer,with,"later|""end""|limit"
+prepare room,calendar/booking,1,lead,whole number field,"unit|""setup"""
+prepare room,calendar/booking,2,delay,whole number field,"unit|""cleanup"""
+prepare room,calendar/booking,3,raw,field,"unit|""diary"""
+prepare room,calendar/booking,4,merged,merge free intervals,raw
+prepare room,calendar/booking,5,shortened,each,merged|trim room
+prepare room,calendar/booking,6,usable,keep,shortened|positive free span
+prepare room,calendar/booking,7,answer,with,"unit|""diary""|usable"
+book prepared room,calendar/booking,4,valid,every where,units|buffers valid
+book prepared room,calendar/booking,5,bad,not,valid
+book prepared room,calendar/booking,6,ready,each,units|prepare room
+book prepared room,calendar/booking,7,offer,book posted start,first|second|ready|duration|eligible
+book prepared room,calendar/booking,8,answer,held when,"bad|offer|""check setup and cleanup minutes"""
+inside window,calendar/booking,1,enough,at least,minute|earliest
+inside window,calendar/booking,2,soon,less than,minute|limit
+inside window,calendar/booking,3,answer,both,enough|soon

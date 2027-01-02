@@ -1,0 +1,20 @@
+id,step,signals,expect,why
+K1,cut,ci_red=0;ci_pending=0;changes_since_stable=12;open_candidate=0,go,Green master with new work and no candidate open
+K2,cut,ci_red=2;ci_pending=0;changes_since_stable=12;open_candidate=0,hold:C1,Never freeze a red tree
+K3,cut,ci_red=0;ci_pending=0;changes_since_stable=0;open_candidate=0,hold:C3,Nothing new since the last stable
+K4,cut,ci_red=0;ci_pending=3;changes_since_stable=5;open_candidate=1,hold:C2+C4,Pending CI and a candidate already open
+K5,promote,ci_red=0;ci_pending=0;soak_hours=50;blockers_open=0;family_review=1;notes_ready=1;human_go=1;suite_missing=0,go,Every gate passes
+K6,promote,ci_red=0;ci_pending=0;soak_hours=20;blockers_open=0;family_review=1;notes_ready=1;human_go=1;suite_missing=0,hold:P3,Soak too short
+K7,promote,ci_red=0;ci_pending=0;soak_hours=72;blockers_open=1;family_review=0;notes_ready=1;human_go=1;suite_missing=0,hold:P4+P5,A blocker open and no second family yet
+K8,promote,ci_red=0;ci_pending=0;soak_hours=72;blockers_open=0;family_review=1;notes_ready=1;human_go=0;suite_missing=0,hold:P7,Waiting only on our human's go
+K9,promote,ci_red=0;ci_pending=0;soak_hours=72;blockers_open=0;family_review=1;notes_ready=1;human_go=0;human_go_required=0;suite_missing=0,go,Policy flipped to gates alone
+K10,hotfix,ci_red=0;fix_on_master=0;soak_hours=8;human_go=1;suite_missing=0,hold:H2,Fix only on the release branch
+K11,hotfix,ci_red=0;fix_on_master=1;soak_hours=8;human_go=1;suite_missing=0,go,Fix on master first then backported
+K12,drop,candidate_age_days=12,go,Stuck candidate gets dropped
+K13,drop,candidate_age_days=3,hold:D1,Young candidate keeps soaking
+K14,promote,ci_red=1;ci_pending=1;soak_hours=1;blockers_open=2;family_review=0;notes_ready=0;human_go=0,hold:P1+P2+P8+P3+P4+P5+P6+P7,Nothing ready
+K15,promote,ci_red=0;ci_pending=0;soak_hours=72;blockers_open=0;family_review=1;notes_ready=1;human_go=1;suite_missing=4,hold:P8,Four suites never ran on the candidate (path filters skipped them on master)
+K16,promote,soak_hours=72;blockers_open=0;family_review=1;notes_ready=1;human_go=1,hold:P1+P2+P8,No token so CI is unknown; unknown never passes
+K17,hotfix,ci_red=1;fix_on_master=1;soak_hours=8;human_go=1;suite_missing=0,hold:H1,The fix is red on the release branch
+K18,hotfix,ci_red=0;fix_on_master=1;soak_hours=2;human_go=1;suite_missing=0,hold:H3,Hotfix soak too short
+K19,hotfix,ci_red=0;fix_on_master=1;soak_hours=8;human_go=0;suite_missing=2,hold:H5+H4,Suites missing and no go yet

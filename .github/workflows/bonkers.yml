@@ -1,5 +1,6 @@
 name: bonkers (a century of robot care)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/bonkers/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**", ".github/workflows/bonkers.yml"]
   push:

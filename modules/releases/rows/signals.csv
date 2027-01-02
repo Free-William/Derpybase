@@ -1,0 +1,13 @@
+id,means,source,why
+ci_red,failed checks on the commit,GitHub check runs for the commit (release.py gather),A red check is a known problem; shipping it breaks the claim-only-what-passes rule (P69)
+ci_pending,checks still running on the commit,GitHub check runs for the commit (release.py gather),Half-finished CI is not a pass
+suite_missing,checks in rows/suite.csv that never ran on the commit,GitHub Actions runs for the commit (release.py gather),Path filters mean master runs only some suites; a release runs every one
+changes_since_stable,merges on master since the last stable tag,git log from the last stable tag (release.py gather),No point freezing a copy that matches the last release
+open_candidate,candidates cut and not yet promoted or dropped,releases.csv,One frozen target at a time keeps the stress runs pointed at one thing
+soak_hours,hours since the candidate (or hotfix) was cut,releases.csv cut_at,Background stress runs need time on the frozen copy before anyone trusts it
+candidate_age_days,days since the candidate was cut,releases.csv cut_at,A candidate that can't go green gets dropped and cut fresh instead of patched forever
+blockers_open,open backports.csv rows that block this release,backports.csv,A release-class finding on the candidate must be fixed or explicitly deferred first
+fix_on_master,the hotfix is merged on master first (1) or not (0),backports.csv master_pr,Fixing only the release branch would let edge keep the bug and the next release bring it back
+family_review,a model family other than the cutter's signed the release notes and diff (1) or not (0),releases.csv reviewed_by,Independence policy: a second family catches what the author's family misses
+notes_ready,release notes written from rows (1) or not (0),releases/notes/VERSION.md exists,Notes are generated from the process log and merge titles so nobody writes them from memory
+human_go,our human said go for this release (1) or not (0),releases.csv go_by,A public release speaks for the project; that voice is our human's

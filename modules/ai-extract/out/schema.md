@@ -38,7 +38,7 @@ ALL DATA IS SYNTHETIC. Values live in DuckDB views; write SQL over them.
 
 ## gw_trail (member VARCHAR, member_id VARCHAR, learned VARCHAR, day DATE, stage VARCHAR, kind VARCHAR, what VARCHAR, feed VARCHAR, file VARCHAR, line BIGINT, before VARCHAR, after VARCHAR, status VARCHAR, ref VARCHAR, events BIGINT)
   Ada Alloyson (GM-971) | GW007218 | 2025-05 | 2025-05-01 | stage | arrived | First seen on the state roster (834): rate cell EBD-DIS-COMM, eligible from 2025-05-01 | MCD_ROSTER | GWIC_834_FULL_202505.csv | 241 |  |  | kept |  | 1
-  Ada Alloyson (GM-971) | GW007218 | 2025-06 | 2025-05-01 | conform | claim arrived | Claim D|3Q71MA0AH20|2025-05-01|2025-05-01|1789895855|E1130 arrived (service 2025-05-01, paid 49.95); later versions change it | CCLF7 |  |  |  | 49.95 | kept | D|3Q71MA0AH20|2025-05-01|2025-05-01|1789895855|E1130 | 1
+  Ada Alloyson (GM-971) | GW007218 | 2025-06 | 2025-05-01 | conform | claim arrived | Claim D|3Q71MA0AH20|2025-05-01|2025-05-01|1789895855|E1130 arrived (service 2025-05-01, paid 49.95); later versions change it | CCLF6 | P.R0001.ACO.ZC6Y25.D250708.T2310222 | 51 |  | 49.95 | kept | D|3Q71MA0AH20|2025-05-01|2025-05-01|1789895855|E1130 | 1
   Ada Alloyson (GM-971) | GW007218 | 2025-09 |  | admit | believed then | Until 2025-09-08 the store said paid was 49.95. The 2025-09 drop changed it to 38.42, and the old value stays readable as of any earlier day |  |  |  | 49.95 | 38.42 | superseded | claim:D|3Q71MA0AH20|2025-05-01|2025-05-01|1789895855|E1130 | 1
 
 ## gw_suspects (member VARCHAR, member_id VARCHAR, reality_flags BIGINT, gate_holds BIGINT, changed_after_the_fact BIGINT, cancels_and_replacements BIGINT, planted_tests BIGINT, merged_ids BIGINT, risk_disagreements BIGINT, events BIGINT, look_closer BIGINT, why VARCHAR)

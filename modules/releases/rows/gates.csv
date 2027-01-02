@@ -1,0 +1,19 @@
+id,step,need,who_checks,why
+C1,cut,ci_red <= 0,CI,Never freeze a red tree: the frozen copy starts with every check passing
+C2,cut,ci_pending <= 0,CI,Wait for CI to finish on the commit being frozen
+C3,cut,changes_since_stable >= 1,release.py,Nothing new since the last stable means nothing to release
+C4,cut,open_candidate <= 0,release.py,One candidate at a time keeps the stress runs on one target
+P1,promote,ci_red <= 0,CI,Every check on the candidate's head is green
+P2,promote,ci_pending <= 0,CI,No check on the candidate is still running
+P8,promote,suite_missing <= 0,release workflow,Every check suite in suite.csv ran on the candidate itself
+P3,promote,soak_hours >= soak_hours_min,release.py,The stress runs had their time on the frozen copy
+P4,promote,blockers_open <= 0,agents,Every release-class finding is fixed or deferred with a reason
+P5,promote,family_review >= 1,another model family,A second family read the diff since the last stable and the notes
+P6,promote,notes_ready >= 1,release.py,Notes exist and came from rows
+P7,promote,human_go >= human_go_required,our human,A public release is our human's voice unless the policy row says otherwise
+H1,hotfix,ci_red <= 0,CI,The fix is green on the release branch
+H5,hotfix,suite_missing <= 0,release workflow,Every check suite ran on the hotfix commit itself
+H2,hotfix,fix_on_master >= 1,agents,The fix landed on master first so edge doesn't keep the bug
+H3,hotfix,soak_hours >= hotfix_soak_hours_min,release.py,Even a hotfix gets one stress pass
+H4,hotfix,human_go >= human_go_required,our human,Same voice rule as a stable release
+D1,drop,candidate_age_days >= max_candidate_days,release.py,A candidate stuck this long is dropped and a fresh one cut from master

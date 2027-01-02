@@ -16,3 +16,4 @@ boxes,coordinate,"Work on a PC or box (BEAST, Derpy box, someone's computer)",be
 idle,any,"Idle time, sweeps, budget windows",idle|sweep*|budget*|tokens|window|limit*|weekly,,,
 remember,any,Saving memory and notes for later sessions,memory|remember*|note for later|save for later,,,
 derpish,build,"Derpish words, lowerings and back ends",derpish|lowering*|core word*|back end*,modules/derpish/*,,
+release,coordinate,"Releases: cutting, soaking, backporting, hotfixing or promoting a stable version",release*|stable|candidate*|hotfix*|backport*|cherry-pick*|ship*|rc|freeze*|tag|tags,modules/releases/*|.github/workflows/release.yml,,

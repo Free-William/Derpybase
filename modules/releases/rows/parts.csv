@@ -1,0 +1,6 @@
+id,file,read,why
+kernel,kernel/README.md,What changed in (v\d+\.\d+\.\d+),The kernel keeps its own version; the release pins which one it carries
+process_log,modules/process-log/PROCESS.md,Latest: \*\*#(\d+)\*\*,Agents on a release read the rules that were current when it was cut
+duckdb,kernel/duck_store.py,"duckdb\.__version__ != ""([\d.]+)""",The host engine version the release was tested against
+essentials,DERPYBASE-ESSENTIALS.md,sha256,The one-file bundle a chat-only reader gets; its digest ties it to this release
+all_in_one,DERPYBASE-ALL-IN-ONE.md,sha256,Same for the larger bundle

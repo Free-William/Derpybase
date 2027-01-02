@@ -1,5 +1,6 @@
 name: "gate (Core: Gearwell drops through the gate, drawn from rows)"
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/gate/**", "data/examples/gearwell/pipeline/checks.csv", "data/examples/gearwell/pipeline/stages.csv", "data/examples/gearwell/pipeline/witness.csv", ".github/workflows/gate.yml"]
   push:

@@ -1,10 +1,10 @@
 file,old,new,why
 accounts.py,"if a.get(""acct.status"") != ""active"":\n                out[""refused""] = ""the account","if a.get(""acct.status"") == ""closed"":\n                out[""refused""] = ""the account",suspended signs in
-accounts.py,if not methods:,if not methods and not pending:,proposed sign-in counts
+accounts.py,"methods = [(e, d) for e, d in sorted(snap.approved.items()) if e.startswith(""signin:"")","methods = [(e, d) for e, d in sorted({**snap.proposed, **snap.approved}.items()) if e.startswith(""signin:"")",proposed sign-in counts
 accounts.py,"> 1:\n                out[""refused""] = ""that identity","> 9:\n                out[""refused""] = ""that identity",doubled identity
 accounts.py,if by in proposers:,if False:,four eyes off
 accounts.py,"if not snap.can(by, a[""capability""], a[""object""])[""allowed""]:",if False:,approver capability off
-accounts.py,"if (approved[-1], new) not in allowed:",if False:,any lifecycle move
+accounts.py,"    if (approved[-1], new) not in allowed:\n        return [""lifecycle.csv has no move from %s to %s"" % (approved[-1], new)]\n    need = next(r[""capability""] for r in read_csv(""lifecycle.csv"") if (r[""from_status""], r[""to_status""]) == (approved[-1], new))","    need = ""set_accounts""",any lifecycle move
 accounts.py,"raise k.Refusal([""no approvers row covers","return k.approve(conn, entity, by, decision_id, at)\n        raise k.Refusal([""no approvers row covers",unknown prefix approved
 accounts.py,"_require(_rights_on(conn, at), asker, (""audit_rights"", ""set_rights""), ""rights"")",pass,what-if open to all
 accounts.py,"e.get(""to"") in leave","e.get(""to"") in ()",what-if ignores leave
@@ -52,3 +52,14 @@ accounts.py,"moved = sorted({v or """" for v, a in rows if a == ""proposed"" and
 accounts.py,"return """".join(_words(x))",return str(x).strip().casefold(),"C112 review C3: identifiers fold width, format characters and spacing"
 accounts.py,others_raw |= {x for x in labels_raw if x and len(_words(x)) > 1},others_raw |= {x for x in labels_raw if x},C112 review C3: a one-word name does not mask the subject's values
 accounts.py,"    if not _words(v or """"):\n        problems.append(""%s cannot use a blank acct.subject"" % entity)","    if not v:\n        problems.append(""%s cannot use a blank acct.subject"" % entity)",C112 review: a blank subject the gate dropped is refused
+accounts.py,"    if _inv(""four_eyes"", ""alias_equivalence"") == ""yes"" and rt.proposers_match_actor(conn, by, proposers, at):",    if False:,C104-F01: accounts.approve blocks aliased proposer self-approval
+accounts.py,"    if _inv(""ownership"", ""single_proposed_principal"") == ""yes"" and len(proposed_principals) > 1:",    if False:,C104-F04: acct cannot propose multiple distinct principals across spans
+accounts.py,"    if _inv(""ownership"", ""single_proposed_account"") == ""yes"" and len(proposed_owners) > 1:",    if False:,C104-F04: signin/link cannot propose multiple distinct accounts across spans
+accounts.py,"    if _inv(""signin"", ""validate_every_row"") == ""yes"":",    if False:,C104-F05: every dated signin row validated at approve time
+accounts.py,"    if _inv(""lifecycle"", ""order_by_word_pos"") == ""yes"":",    if False:,C104-F03: lifecycle orders approved status rows by kernel write position
+accounts.py,"    if _inv(""lifecycle"", ""closed_is_terminal"") == ""yes"" and ""closed"" in approved and approved[-1] != ""closed"":",    if False:,C104-F03: closed status stays terminal in lifecycle checks
+accounts.py,"    if _inv(""live_read"", ""dual_day_intersection"") == ""yes"" and on != today:",    if False:,C104-F08: read_signed_in intersects today and on= rights
+accounts.py,"    if _inv(""role_admin"", ""collision_free_edge_id"") == ""yes"":",    if False:,C104-F12: add_member disambiguates colliding edge IDs
+accounts.py,"    if _inv(""dsar_gather"", ""hold_disputed_unvetted"") == ""yes"":",    if False:,C104-F06: gather_records excludes disputed/foreign-source unvetted entities
+accounts.py,"    if _inv(""dsar_mask"", ""mask_other_account_ids"") == ""yes"":",    if False:,C104-F12: mask_others masks other people's acct: IDs
+accounts.py,"        if _inv(""dsar_forget"", ""require_approved_closed"") == ""yes"":",        if False:,C104-F07: close_account refuses when pending closed was superseded

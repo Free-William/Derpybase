@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   rights:
-    runs-on: ubuntu-latest
+    timeout-minutes: 75   # the deliberate breaks run both test files each: 40 min on a shared runner since C112 (master hit the old 40-min cap 01-02)
     timeout-minutes: 40   # 85 deliberate breaks, each running both test files: about 11 minutes on a laptop
     steps:
       - uses: actions/checkout@v4

@@ -3,7 +3,7 @@ score.py,"if spec is None or spec.loader is None:","if False:",score: non-.py So
 score.py,"    if data[""errors""]:","    if False:",score: fuzz errors silently hidden again
 score.py,"        return ""0/? (timeout after %.1fs)"" % timeout","        return ""0/? (did not load)""",score: hidden test timeout mislabelled as did not load
 score.py,"        return ""0/%d (timeout after %.1fs)"" % (total_n, timeout)","        return ""0/%d (did not load)"" % total_n",score: fuzz worker timeout mislabelled as did not load
-score.py,"    seed_tuple = tuple(int(x.strip()) for x in a.seeds.split("","") if x.strip()) if a.seeds else (a.seed,)","    seed_tuple = (a.seed,)",score: --seeds CLI flag ignored
+score.py,"    seed_tuple = a.seeds if a.seeds is not None else (a.seed,)","    seed_tuple = (a.seed,)",score: --seeds CLI flag ignored
 ref/t1.py,"re.fullmatch(r'\d+(\.\d+)?',t,re.ASCII)","re.fullmatch(r'\d+(\.\d+)?',t)",ref/t1: non-ASCII bare digits accepted
 ref/t1.py,"re.finditer(r'\s*(\d+(?:\.\d+)?)([dhmsDHMS])\s*',t,re.ASCII)","re.finditer(r'\s*(\d+(?:\.\d+)?)([dhmsDHMS])\s*',t)",ref/t1: non-ASCII unit digits accepted
 ref/t3.py,"')*))?',re.ASCII)","')*))?')",ref/t3: non-ASCII version digits accepted
@@ -14,3 +14,4 @@ sieve.py,"        action = ""rollback"" if (prev_passed is not None and (cand[""
 sieve.py,"    if metamorphic:","    if False:",sieve: Tier-2 metamorphic checks silently skipped
 sieve.py,"                if y1 != y2:","                if False:",sieve: Task 4 idempotence check disabled
 sieve.py,"    if not rows:","    if False:",sieve: empty rule slice accepted without evidence
+score.py,"    if not seed_list or any(type(s) is not int for s in seed_list):","    if any(type(s) is not int for s in seed_list):",score: empty seed iterator yields a zero-case score

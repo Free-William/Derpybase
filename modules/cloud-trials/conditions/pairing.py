@@ -95,6 +95,12 @@ def _json(text):
         return None
 
 
+def prompt_record(text):
+    """The whole prompt and its sha256 (transcripts used to keep only its last 400 characters: audit 3, Codex 12)."""
+    import hashlib
+    return {"prompt": text, "prompt_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+
+
 def pip_said(lines, cid):
     packs = C.task_packs() if C.CONDITIONS[cid]["packs"] == "on" else []
     said = C.pip(lines, packs)
@@ -107,6 +113,7 @@ def one_task(talk, cid, t, pr, prefix="/no_think\n"):
     c = C.CONDITIONS[cid]
     base = prefix + C.packet(cid, [t], small=True)
     msgs, log, derpish = [], [], ""
+    plan_finish = []   # each step call's finish reason, kept apart from the answer's (audit 3, Codex 12)
     if c["derpish"] != "none":
         high = c["derpish"] in ("high", "pip")
         if pr["steps"] == "picked":
@@ -120,7 +127,8 @@ def one_task(talk, cid, t, pr, prefix="/no_think\n"):
         msgs = [{"role": "user", "content": ask}]
         tries = int(pr["pip_tries"]) if c["derpish"] == "pip" else 1
         for k in range(tries):
-            raw, _ = talk(msgs, schema, "steps", 600)
+            raw, fin = talk(msgs, schema, "steps", 600)
+            plan_finish.append(fin)
             if schema:
                 j = _json(raw) or {}
                 try:
@@ -130,8 +138,8 @@ def one_task(talk, cid, t, pr, prefix="/no_think\n"):
                     log.append({"leg": "render", "error": repr(e)})
             else:
                 lines = [l for l in C.strip_think(raw).splitlines() if re.match(r"^\s*\d+\.", l)]
-            leg = {"cid": cid, "task": t["task"], "leg": "steps %d" % (k + 1), "prompt": msgs[-1]["content"][-400:],
-                   "reply": raw, "lines": lines}
+            leg = {"cid": cid, "task": t["task"], "leg": "steps %d" % (k + 1), **prompt_record(msgs[-1]["content"]),
+                   "reply": raw, "lines": lines, "finish": fin}
             if c["derpish"] != "pip":
                 log.append(leg)
                 derpish = "\n".join(lines)
@@ -158,7 +166,10 @@ def one_task(talk, cid, t, pr, prefix="/no_think\n"):
     if c["derpish"] != "none" and not j.get("derpish"):
         j["derpish"] = derpish
     j.update(json_ok=ok, finish=finish, seconds=round(time.time() - t0, 1), pairing=pr["pairing"])
-    log.append({"cid": cid, "task": t["task"], "leg": "answer", "prompt": msgs[-1]["content"][-400:], "reply": raw})
+    if plan_finish:
+        j["plan_finish"] = plan_finish
+    log.append({"cid": cid, "task": t["task"], "leg": "answer", **prompt_record(msgs[-1]["content"]), "reply": raw,
+                "finish": finish})
     return j, log
 
 

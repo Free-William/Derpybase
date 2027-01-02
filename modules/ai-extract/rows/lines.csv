@@ -1,0 +1,10 @@
+section,form,template
+S2,full,{id} = SQL view {view} | grain: {grain} | key: {key} | {about}
+S3,full,{id} | {kind} | unit {unit} | adds up by {agg} | {about} | from {source_field}
+S3,compact,{id} | {kind} | {unit} | {agg} | {about}
+S4,full,{id} [{about}] {rule} (why: {why})
+S5,full,{id}: {left} -> {right} on {keys} ({cardinality}) | {about}
+S6,full,flag:{id} "{label}": {sql} | {about}
+S7,full,{ref}: {n} lines held out of every number | reason: {what} | rule R08
+S8,full,{line}
+S9,full,{id} values: {values}

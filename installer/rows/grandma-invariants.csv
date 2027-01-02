@@ -1,0 +1,19 @@
+id,category,key,value,enforced_in,why
+GI01,agent_env,DERPY_AGENT,required,derpy.py|install.ps1|install.sh,Canonical FOR-AGENTS.md agent marker must be recognized in derpy.py and both installers
+GI02,agent_env,CLAUDECODE,required,derpy.py|install.ps1|install.sh,Claude Code agent shell marker
+GI03,agent_env,CODEX_SANDBOX,required,derpy.py|install.ps1|install.sh,Codex sandbox marker
+GI04,agent_env,CODEX_SANDBOX_NETWORK_DISABLED,required,derpy.py|install.ps1|install.sh,Codex offline sandbox marker
+GI05,agent_env,GEMINI_CLI,required,derpy.py|install.ps1|install.sh,Gemini CLI agent shell marker
+GI06,agent_env,ANTIGRAVITY_AGENT,required,derpy.py|install.ps1|install.sh,Antigravity agent shell marker
+GI07,agent_env,CURSOR_AGENT,required,derpy.py|install.ps1|install.sh,Cursor agent shell marker
+GI08,owner_only_parity,agents|has:--install,any-agent,owner-only.csv|derpy.py,Installing host agent apps is always the person's call
+GI09,owner_only_parity,agents|seq:--wake off,any-agent,owner-only.csv|derpy.py,Changing timer wakes is always the person's call
+GI10,owner_only_parity,update|has:--refresh,any-agent,owner-only.csv|derpy.py,Host reinstall refresh is always the person's call
+GI11,parity,install_steps,6,install.ps1|install.sh,Both installers run and document the exact same 6 visible steps
+GI12,parity,quick_max_prompts,2,install.ps1|install.sh,Quick Grandma Gate mode asks at most 2 questions with safe defaults
+GI13,parity,fresh_mid_install_prompts,0,install.sh,Fresh interactive install asks all setup questions upfront before Step 1
+GI14,safety,write_agent_files_safe,write_in_work,derpy.py,Workspace agent files must use connect.write_in_work to refuse planted symlinks/junctions
+GI15,safety,ps1_work_recheck,required,install.ps1,Work path loaded from config.json must pass the AG-P1-13a metacharacter guard
+GI16,safety,sh_reinstall_preserves,postgres|work,install.sh,Shell reinstall preserves saved postgres extra and custom work folder
+GI17,uninstall,unschedule_on_uninstall,required,derpy.py,derpy uninstall removes the 5-minute OS scheduled task and preserves REG_EXPAND_SZ User PATH
+GI18,connect,in_place_link_and_clean_name,required,connect.py,derpy connect expands tilde strips quotes joins existing link folder in place and rejects punctuation-only box names

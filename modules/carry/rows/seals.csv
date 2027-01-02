@@ -1,0 +1,10 @@
+trial,seal
+t1,forms.sha256
+t1,key.sha256
+t2,forms.sha256
+t2,key.sha256
+t3,forms.sha256
+t3,key.sha256
+t4,sealed.sha256
+t5,sealed.sha256
+t6,sealed.sha256

@@ -79,3 +79,31 @@ interpret.py,"if home != interpreter(d) and h[""state""] == ""native-seen"":","i
 interpret.py,"return one(d, ""footer"").format","return """" or one(d, ""label"").format","return one(d, ""footer"").format"
 voices.py,"if not ladder and I.interpreter(d) in sp and I.allowed(d, j[""duty""]):",if False:,"if not ladder and I.interpreter(d) in sp and I.allowed(d, j[""duty""]):"
 voices.py,"{re.escape(h[""home_name""]) for h in d.get(""homes"", [])}",set(),"{re.escape(h[""home_name""]) for h in d.get(""homes"", [])}"
+voices.py,"if got.get(""done_reason"") == ""length"":",if False:,audit3 CW-P2-6: a reply cut off at num_predict is posted
+voices.py,"if sum(len(m.get(""content"") or """") for m in msgs) / 4 > ctx - cap:",if False:,audit3 CW-P2-6: a prompt too long for num_ctx is sent and cut from the front
+voices.py,"if _tag(m[""name""]) != _tag(model):","if m[""name""] != model:",audit3 AG-P2-1: an untagged model is unloaded before it answers
+voices.py,"text = re.split(r""(?i)<think>"", re.split(r""(?i)</think>"", text)[-1])[0].strip()",text = text.strip(),audit3 CW-P2-6: unclosed thinking reaches the link
+voices.py,"        body[""think""] = think",        pass,audit3 AG-P2-1: the rung's thinking setting is never sent
+interpret.py,"if not isinstance(home, str) or not HOME_ID_RE.fullmatch(home):",if False:,C11-M01: require_home rejects unsafe home id
+interpret.py,"    h = home_row(d, home)\n    if not h:","    h = home_row(d, home)\n    if False:",C11-M02: require_home rejects unknown home
+interpret.py,"    aliases = [h[""home_name""], h[""home""]]","    aliases = [h[""home_name""]]",C11-M03: unvoiced_aliases includes home id
+interpret.py,"    if len(full) <= limit or not foot:",    if True:,C11-M04: fit_bus preserves footer under bus limit
+interpret.py,"    if direct_cloud_hearth:\n        who =",    if False:\n        who =,C11-M05: one-cloud Hearth direct framing
+interpret.py,"if packet_rule(d, ""self-detail"", ""description"") == ""description"":",if False:,C11-M06: self-detail emits self descriptions
+interpret.py,"if packet_rule(d, ""craft-detail"", ""check_and_refuse"") == ""check_and_refuse"":",if False:,C11-M07: craft-detail emits check and known_bad
+interpret.py,"    if mode == ""contrastive"":",    if False:,C11-M08: contrastive mode emits sibling fences
+interpret.py,"    for bad, good in _MOJIBAKE:","    for bad, good in ():",C11-M09: normalize_text repairs mojibake apostrophes
+interpret.py,"(?:es|s)?",s?,C11-M10: blind_reply scrubs -es plurals
+interpret.py,"    t = re.sub(r""(?i)\bthe\s+\[name\]"", ""[name]"", t)",    pass,C11-M11: blind_reply removes The [name] fingerprint
+interpret.py,"if r[""state""] == ""interpreted-seen"" and r[""profile""] == ""one-cloud"" and r[""route""] != ""cloud"":",if False:,C11-M12: C15 rejects route=hearth on one-cloud
+interpret.py,"    if len(home_names) != len(set(home_names)):",    if False:,C11-M13: C15 rejects duplicate home_name
+interpret.py,"            if score >= limit:",            if False:,C11-M14: echo_pairs flags bar-echo collisions
+interpret.py,"    collapsed = total >= 2 and len(distinct_preds) <= 1",    collapsed = False,C11-M15: score_trial flags mode collapse
+../../cloud-trials/homes.py,"    for m in kin.R(""members""):\n        t = kin.unskinned(m[""member""], t)","    for m in [{""member"": mid_of(home)}]:\n        t = kin.unskinned(m[""member""], t)",C11-M16: homes.blind unskins all homes in talk mode
+interpret.py,"    if missing:\n        probs.append(""missing homes in key: %s"" % "", "".join(missing))","    if False:\n        probs.append(""missing homes in key: %s"" % "", "".join(missing))",C11-M17: validate_trial_key rejects repeated two-home or incomplete key
+interpret.py,"    elif len({counts[h] for h in homes}) != 1:",    elif False:,C11-M18: validate_trial_key rejects unbalanced home counts
+interpret.py,"        elif lid in seen_ids:",        elif False:,C11-M19: validate_trial_key rejects duplicate item ids
+interpret.py,"    v_need = vmin * per_home if key_valid else vmin",    v_need = vmin,C11-M20: score_trial scales voice bar for balanced multi-prompt keys
+interpret.py,"            score = (len(sets[a] & sets[b]) / len(union)) if union else 1.0","            score = (len(sets[a] & sets[b]) / len(union)) if union else 0.0",C11-M21: echo_pairs flags vacuous empty reply pairs as 1.0 echo
+interpret.py,"        if len(toks) < min_tok:",        if False:,C11-M22: echo_problems rejects insufficient-token or stub replies
+interpret.py,"        out[""bar_echo_pass""] = key_valid and len(ep) == 0 and len(eprobs) == 0","        out[""bar_echo_pass""] = key_valid and len(ep) == 0",C11-M23: score_trial gates bar_echo_pass on echo_problems

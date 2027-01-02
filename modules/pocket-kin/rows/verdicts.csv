@@ -1,0 +1,7 @@
+says,verdict,why
+not in the rows,not recorded,"What the member is told to say (T_HANDOFF, Derpish words only, check K1). Read first, so 'no' never swallows it"
+yes,confirm,What the member is told to say: the row holds what Hearth said
+no,correct,What the member is told to say: a row says otherwise
+not recorded,not recorded,The exchange's own name for the verdict (exchange.csv); still read so older replies score the same
+confirm,confirm,The exchange's own name for the verdict; still read so older replies score the same
+correct,correct,The exchange's own name for the verdict; still read so older replies score the same

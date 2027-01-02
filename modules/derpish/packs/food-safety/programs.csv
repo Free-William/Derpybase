@@ -2,3 +2,12 @@ program,scope,takes,gives,says,about,source,approval,origin,approved_by
 cold enough,business/food pantry/food safety,box,answer,whether {1} is cold enough,Kept at or below the warmest the pantry allows.,invented for the test,approved,reconstructed,merged to master
 safe to give,business/food pantry/food safety,box,answer,whether {1} is safe to give,"Cold enough, and with enough days left to be eaten.",invented for the test,approved,reconstructed,merged to master
 check box,business/food pantry/food safety,box,answer,the review check of {1},Flag an incomplete box with its missing field for review when warmth or days left is absent.,B35 pack gaps,approved,reconstructed,merged to master
+sample start,business/food pantry/food safety,it,answer,the sample start of {1},sample start,B35 synthetic,proposed,reconstructed,
+sample end,business/food pantry/food safety,it,answer,the sample end of {1},sample end,B35 synthetic,proposed,reconstructed,
+positive span,business/food pantry/food safety,it,answer,the positive span of {1},positive span,B35 synthetic,proposed,reconstructed,
+sample minutes,business/food pantry/food safety,it,answer,the sample minutes of {1},sample minutes,B35 synthetic,proposed,reconstructed,
+cold sample,business/food pantry/food safety,it,answer,the cold sample of {1},cold sample,B35 synthetic,proposed,reconstructed,
+stretch key,business/food pantry/food safety,it,answer,the stretch key of {1},Count cold samples through this position in the enclosing durations.,B35 synthetic,proposed,reconstructed,
+sample value,business/food pantry/food safety,it,answer,the sample value of {1},sample value,B35 synthetic,proposed,reconstructed,
+stretch length,business/food pantry/food safety,it,answer,the stretch length of {1},stretch length,B35 synthetic,proposed,reconstructed,
+warm stretch,business/food pantry/food safety,samples|lo|hi,answer,the warm stretch in {1} from {2} to {3},"Longest continuous warm minutes over [lo,hi). Require independent integer bounds and complete coverage. Synthetic threshold only.",B35 synthetic,proposed,reconstructed,

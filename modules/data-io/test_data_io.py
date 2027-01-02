@@ -1200,6 +1200,16 @@ class BringIn(Base):
         self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))
         self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "field")
 
+    def test_levels_come_from_levels_csv(self):
+        mpath, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        alt = os.path.join(self.tmp, "levels.csv")
+        with open(os.path.join(HERE, "levels.csv"), encoding="utf-8") as f:
+            text = f.read()
+        write(alt, text.replace("\nvirtual,0,", "\nunread,0,"))
+        with self.assertRaises(ioc.IORefused):
+            bring_in.column_levels(mpath, self.store_path, levels_path=alt)
+        self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["paid_amt"], "loaded")
+
     def test_the_levels_are_rows_in_order(self):
         self.assertEqual([r["level"] for r in bring_in.read_levels()], ["virtual", "loaded", "field"])
 
@@ -2490,6 +2500,34 @@ class SendOutHoldsCutoff(unittest.TestCase):   # C97-03 (Antigravity): holds rea
 
 
 class SendOut(Base):
+    def test_wide_export_keeps_the_approved_value_beside_a_waiting_proposal(self):
+        self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        conn = ioc.open_store(self.store_path)
+        try:
+            k.stage(conn, "ai-guess", [{"source_row": "x1", "entity": "fills:RX1", "attr": "paid_amt", "value": "999.99",
+                                        "source": "an AI", "origin": "inferred"}])
+            k.admit(conn, "ai-guess", "2026-12-02T00:00:00Z")
+            self.assertEqual(sorted(r[0] for r in conn.execute(
+                "SELECT approval FROM current WHERE entity = 'fills:RX1' AND attr = 'paid_amt'")), ["approved", "proposed"])
+            t = [t for t in send_out.wide_tables(conn) if t.name == "fills"][0]
+            with self.assertRaisesRegex(ioc.IORefused, "proposal waiting"):
+                send_out.select(conn, approved_only=True)
+            original = send_out._rows(conn, None)
+            with mock.patch.object(send_out, "_rows", return_value=list(reversed(original))):
+                swapped = next(t for t in send_out.wide_tables(conn) if t.name == "fills")
+            self.assertEqual(swapped.rows, t.rows)
+            for row in original:
+                if row["approval"] == "proposed":
+                    row["valid_to"] = "2027-01-01"
+            with mock.patch.object(send_out, "_rows", return_value=original):
+                amended = next(t for t in send_out.wide_tables(conn) if t.name == "fills")
+            self.assertEqual(amended.rows, t.rows)
+        finally:
+            conn.close()
+        rx1 = [r for r in t.rows if r["id"] == "RX1"][0]
+        self.assertEqual(str(rx1["paid_amt"]), "12.50")
+        self.assertIn("paid_amt:proposal waiting", rx1["derpy_status"] or "")
+
     def loaded(self):
         src = self.csv_source()
         mpath, _ = self.bring(src, approvals=[("fills", {}),
@@ -3215,6 +3253,61 @@ class Exactness(Base):
         send_out._write_csv_row(buf, ["a\rb"])
         send_out._write_csv_row(buf, ["", ""])
         self.assertEqual(buf.getvalue(), '""\n\\N\n"a\rb"\n,\n')
+
+    def test_audit3_csv_text_that_starts_a_formula_is_guarded_and_reads_back_exact(self):
+        """AG-P2-3: a text cell starting with = + - @ (or tab, CR, or the guard itself) opens in a spreadsheet as a
+        formula. Plain CSV text cells like that get a leading ' (the starts are rows: csv_formula_guard.csv); the CSVW
+        sidecar marks the file, so readers.read_csv takes the ' off again and the round trip stays exact. Numbers
+        and dates are never touched."""
+        texts = ["=HYPERLINK(\"https://evil.example\",\"x\")", "+1 555 0100", "-x", "@SUM(A1)", "\tlead", "'=already",
+                 "'plain quote", "plain", "", None, "a=b", "-5", "-2+3"]
+        t = send_out.Table("t", [("id", "int64"), ("note", "string"), ("amt", "decimal"), ("d", "date")],
+                           [{"id": i, "note": v, "amt": decimal.Decimal("-5.5"), "d": dt.date(2026, 12, 26)}
+                            for i, v in enumerate(texts)])
+        p = send_out.write_csv([t], os.path.join(self.tmp, "guard"))[0]
+        with open(p, newline="", encoding="utf-8") as f:
+            raw = list(csv.DictReader(f))
+        for r, v in zip(raw, texts):
+            self.assertFalse(r["note"][:1] in ("=", "+", "-", "@", "\t", "\r") and r["note"] != "-5", r["note"])
+            if v and v[0] in "=+-@\t'" and v != "-5":
+                self.assertEqual(r["note"], "'" + v)
+            self.assertEqual(r["amt"], "-5.5")                 # a number is never guarded
+        self.assertEqual(raw[7]["note"], "plain")
+        self.assertEqual(raw[10]["note"], "a=b")
+        self.assertEqual(raw[11]["note"], "-5")                # a signed number opens as that number: left alone
+        back = readers.read_csv(p)
+        self.assertEqual([r["note"] for r in back.rows], [v if v is not None else "" for v in texts])
+        _u, streams, holds = readers.open_typed(p)
+        self.assertEqual(holds, [])
+        self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, streams[0].rows)))
+
+    def test_csvw_delimiter_inference_compares_decoded_headers(self):
+        # Both candidate widths are consistent. Only the logical header identifies the dialect.
+        path = os.path.join(self.tmp, "ambiguous.csv")
+        for guarded, header, value in [(True, "\tcol", "\tdata"), (True, "'\tcol", "'\tdata"),
+                                       (False, "'\tcol", "'\tdata")]:
+            with self.subTest(guarded=guarded, header=header):
+                prefix = "'" if guarded else ""
+                with open(path, "w", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerows([[prefix + header], [prefix + value]])
+                meta = {"tableSchema": {"columns": [{"name": header}]}}
+                if guarded:
+                    meta["derpybase:formulaGuard"] = "apostrophe-v1"
+                with open(path + "-metadata.json", "w", encoding="utf-8") as f:
+                    json.dump(meta, f)
+                self.assertEqual(readers.read_csv(path).rows, [{header: value}])
+
+    def test_csv_guard_headers_and_unmarked_input(self):
+        names = ["=label", "'=label", "name"]
+        values = ["\nline", "  +text", "'plain"]
+        table = send_out.Table("sample", [(k, "string") for k in names], [dict(zip(names, values))])
+        path = send_out.write_csv([table], self.tmp)[0]
+        with open(path, newline="", encoding="utf-8") as f:
+            raw = list(csv.reader(f))
+        self.assertEqual(raw, [["'=label", "''=label", "name"], ["'" + v for v in values]])
+        self.assertEqual(readers.read_csv(path).rows, table.rows)
+        os.remove(path + "-metadata.json")
+        self.assertEqual(readers.read_csv(path).rows, [dict(zip(*raw))])
 
     def test_csv_strict_reader_refuses_malformed_quotes_with_file_and_line(self):
         """Strict CSV parsing retains valid quoted edge cases across LF/CR/CRLF and refuses unclosed

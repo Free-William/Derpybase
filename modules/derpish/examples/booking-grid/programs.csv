@@ -1,0 +1,4 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+minute key,calendar/booking,minute,answer,minute key of {1},Search posted appointment starts,B35,proposed,inferred,
+posted offer,calendar/booking,room,answer,posted offer of {1},Search posted appointment starts,B35,proposed,inferred,
+book posted start,calendar/booking,first|second|rooms|duration|posted,answer,a posted room for {1} and {2} from {3} for {4} at {5},Search posted appointment starts,B35,proposed,inferred,

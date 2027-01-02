@@ -2420,8 +2420,14 @@ at,kind,ref,title
 2026-12-27T10:19:07Z,ask,thread:2rAsEibAsAVG54u2LvAoLG,Automate and refine through row relationships
 2026-12-27T11:14:30Z,pr,old-pr:1310,B35 seats free core (rule 0): arithmetic on a non-number holds as 'not a number: <value>'
 2026-12-27T11:16:33Z,pr,old-pr:1311,B35 Hold nonnumeric arithmetic and mixed comparisons across Python and SQLite
+2026-12-27T11:25:08Z,fork,fork:relate-alias-norms,Which normalizers may say two values are one?
+2026-12-27T11:25:08Z,fork,fork:relate-joined-target,What does a record's code get compared against?
+2026-12-27T11:25:08Z,fork,fork:relate-order-equal,How is an order learned when the two dates are almost always equal?
+2026-12-27T11:25:09Z,fork,fork:relate-inherit-reach,How far may a documented column's meaning travel along links?
 2026-12-27T11:29:44Z,pr,old-pr:1312,"Relate: relationships between metadata and values do the work, as proposed rows"
+2026-12-27T11:34:31Z,fork,fork:relate-decision-grain,Which proposals become one decision a person answers once?
 2026-12-27T12:39:03Z,pr,old-pr:1313,B35 Hold booleans before untyped SQLite row staging
+2026-12-27T12:41:20Z,fork,fork:relate-engine-scale,How do the relationships run on 5 million rows?
 2026-12-27T12:41:52Z,pr,old-pr:1314,"Relate SQL engine: the relationships as SQL rows, run on all 5M Gearwell rows"
 2026-12-27T12:43:44Z,pr,old-pr:1315,B35 Hold invalid ticket sales and identify failed add up lines across engines
 2026-12-27T12:54:03Z,pr,old-pr:1316,B35 ticketing: keep retired ticket IDs as rows so reusing one is Held
@@ -2564,6 +2570,7 @@ at,kind,ref,title
 2026-12-28T12:01:49Z,pr,pr:71,B35: b35-room-buffers on current booking stack
 2026-12-28T12:25:05Z,pr,pr:72,"Studio says ""Saved"" only when the browser kept the workbook (B41)"
 2026-12-28T12:29:34Z,pr,pr:73,Land eight approved Derpish fixes in one run
+2026-12-28T12:34:53Z,fork,fork:b35-inlet-cost,Which inlet rule should be the default?
 2026-12-28T12:54:53Z,pr,pr:74,B35 Hold text inputs as 'not a number: <value>' in plus and all number-input words (rebuild of PR 42 on 98ee0978)
 2026-12-28T13:04:03Z,pr,pr:75,"B35 Record 1,800 fragmented diary preview checks across three engines"
 2026-12-28T13:04:23Z,pr,pr:76,B35 Keep fixed inlet and save today's demand rule with switching costs
@@ -2843,6 +2850,10 @@ at,kind,ref,title
 2026-12-31T21:18:07Z,ask,thread:VDfX8H78fmmfgLoXyB9mdp,Build semantic-layer extracts for AI
 2026-12-31T21:24:09Z,pr,pr:230,C96 Run Timelines for shared row and lookup changes on PRs
 2026-12-31T21:24:10Z,pr,pr:231,C53 is empty lowers on Planes and WGSL (blank lane)
+2026-12-31T21:27:01Z,fork,fork:ai-extract-format,What shape does an AI extract of the semantic layer take?
+2026-12-31T21:27:04Z,fork,fork:ai-extract-scope,"Task-scoped extract per recipe, or the whole layer every time?"
+2026-12-31T21:27:07Z,fork,fork:ai-extract-budget,"When an extract is over budget, what goes first?"
+2026-12-31T21:29:49Z,fork,fork:layer-pack-format,"What file holds the main semantic layer that every extract (AI, Tableau, Power BI) is a projection of?"
 2026-12-31T21:30:53Z,pr,pr:232,AI extracts of the complete semantic layer + Parquet main-layer pack
 2026-12-31T21:39:12Z,ask,thread:VgYnKgdvNaqWdHKNaH8Uwu,Split the semantic layer behind one read boundary
 2026-12-31T21:50:01Z,merge,pr:162,"Refresh an install from master with saved choices, and confirm Home has stopped first"

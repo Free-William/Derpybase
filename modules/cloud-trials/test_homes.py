@@ -16,7 +16,8 @@ class Homes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             self.assertEqual(len(H.write_packets("self", t)), 7)
             self.assertEqual(len(H.write_packets("derpish", t)), 7)
-            text = open(os.path.join(t, "packet-homes-derpish-workshop.md"), encoding="utf-8").read()
+            with open(os.path.join(t, "packet-homes-derpish-workshop.md"), encoding="utf-8") as fh:
+                text = fh.read()
             self.assertIn("Words this home adds to Derpish", text)
             self.assertIn("fresh chat", text)
             with self.assertRaises(SystemExit):

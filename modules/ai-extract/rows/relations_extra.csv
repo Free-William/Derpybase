@@ -1,0 +1,3 @@
+id,left,right,keys,cardinality,about
+gw_trail_member,gw-trail,gw-member,member_id=member_id,many to one,Every trail event belongs to one member (on the plan's id)
+gw_suspects_member,gw-suspects,gw-member,member_id=member_id,one to one,One summary row per member worth a look

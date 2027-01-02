@@ -1,0 +1,26 @@
+# Relate (modules/relate): relationships between metadata and between values, proposed as rows.
+name: relate
+
+on:
+  pull_request:
+    paths: ["modules/relate/**", "kernel/derpybase_mini.py", ".github/workflows/relate.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/relate/**", "kernel/derpybase_mini.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  relate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install duckdb==2.*
+      - name: Tests (one planted problem per relationship; SQL twin equal; proposals stay proposed in the kernel)
+        run: python modules/relate/test_relate.py

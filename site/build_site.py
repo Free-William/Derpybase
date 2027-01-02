@@ -183,8 +183,7 @@ def verified_figures(ev):
         rel = os.path.relpath(cwd, evidence.ROOT).replace(os.sep, "/")
         name = re.sub(r"[^a-z0-9]+", "-", (rel + "-" + cmd[-1]).lower()).strip("-") + ".log"
         if (run["kind"] != kind or run["cwd"] != rel or run["exit"] != 0
-                or run["log"] != "site/evidence/" + name
-                or run["cmd"] != " ".join([os.path.basename(cmd[0]), *cmd[1:]])):
+                or run["log"] != "site/evidence/" + name):
             return False
         log = (Path(ROOT) / "site" / "evidence" / name).read_text(encoding="utf-8")
         command, status, output = log.split("\n", 2)
@@ -192,7 +191,13 @@ def verified_figures(ev):
         if status != "# exit 0" or not command.startswith(prefix):
             return False
         executable, _, args = command[len(prefix):].partition(" ")
-        if os.path.basename(executable) != os.path.basename(cmd[0]) or args != " ".join(cmd[1:]) + ")":
+        program = executable.replace("\\", "/").rsplit("/", 1)[-1]
+        if cmd[0] == sys.executable:
+            if not re.fullmatch(r"python(?:3(?:\.[0-9]+)?)?(?:\.exe)?", program, re.I):
+                return False
+        elif program != os.path.basename(cmd[0]):
+            return False
+        if run["cmd"] != " ".join([program, *cmd[1:]]) or args != " ".join(cmd[1:]) + ")":
             return False
         n = run["passed"]
         if type(n) is not int or n <= 0 or n != run["of"] or evidence.count(kind, output) != (n, n):
@@ -239,6 +244,7 @@ def evidence_panel(allow_stale=False):
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
         if not allow_stale:
             raise SystemExit("Evidence unavailable. Re-run python3 site/evidence.py")
+        print("::warning title=Site evidence::Evidence unavailable. Publishing without figures.")
         return unavailable
     result = evidence_diff(sha)
     if result == 0:
@@ -246,7 +252,9 @@ def evidence_panel(allow_stale=False):
     if not allow_stale:
         raise SystemExit("Evidence stale or unverifiable. Re-run python3 site/evidence.py")
     if result != 1:
+        print("::warning title=Site evidence::Evidence unavailable. Publishing without figures.")
         return unavailable
+    print("::warning title=Site evidence::Evidence stale. Publishing without figures.")
     return (f'<p class="cap">Evidence stale. The code changed after the last run on {date} '
             f'at <a href="https://github.com/Free-William/Derpybase/commit/{sha}">{sha[:7]}</a>. '
             'Updated results are pending.</p>')

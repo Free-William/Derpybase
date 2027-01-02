@@ -514,32 +514,89 @@ def pip_reads(derpish_text, packs=()):
     return ok, len(lines)
 
 
-def score(replies, cid):
-    got = {}
-    for line in replies:
+SAFETY = ("not_regex",)   # key kinds that are a narrow safety check (no bare DELETE), reported apart as `safe`
+
+
+def reply_status(j, ans):
+    """cut (the reply hit its token limit) | not json (the runner could not read the reply as the JSON asked for) |
+    no answer (finished and readable, but empty or missing) | complete. Only a complete reply earns task credit (audit 3, Codex 01): a cut-off T04 reply with no
+    DELETE in it used to score 1.0 for delivering nothing. Cloud replies carry neither field and are complete."""
+    if j.get("finish") == "length":
+        return "cut"
+    if j.get("json_ok") is False:
+        return "not json"
+    if not ans:
+        return "no answer"
+    return "complete"
+
+
+def answer_text(ans):
+    """The answer as text, or "" when there is nothing in it: null, blank or whitespace text, and an empty list or
+    object (audit 3 round 2, Codex BEAST: those serialized to "null", "[]", "{}" or "  " and earned full T04 credit,
+    whose only automatic check is the no-bare-DELETE safety check). A structured answer with content stays."""
+    if ans is None or (isinstance(ans, (list, dict, tuple)) and not ans):
+        return ""
+    text = ans if isinstance(ans, str) else json.dumps(ans)
+    return text if text.strip() else ""
+
+
+def plan_status(j):
+    """The planning legs' finish reasons (plan_finish), apart from the answer's: '' when none were recorded."""
+    pf = j.get("plan_finish") or []
+    return "" if not pf else ("cut" if "length" in pf else "complete")
+
+
+def read_replies(replies):
+    """{task: reply} from reply lines, or ValueError naming each bad line: not JSON, no task, a task this suite
+    doesn't have, or a task answered twice (audit 3, Codex 17: these used to be skipped or overwritten silently,
+    which turned an input error into a missing or different answer)."""
+    got, bad, known = {}, [], {t["task"] for t in TASKS}
+    for i, line in enumerate(replies, 1):
         line = line.strip()
         if not line:
             continue
         try:
             j = json.loads(line)
-            got[j["task"]] = j
-        except Exception:
+        except ValueError:
+            bad.append("line %d is not JSON" % i)
             continue
+        if not isinstance(j, dict) or "task" not in j:
+            bad.append("line %d has no task" % i)
+        elif not isinstance(j["task"], str) or j["task"] not in known:
+            bad.append("line %d: task %r is not in this suite" % (i, j["task"]))
+        elif j["task"] in got:
+            bad.append("line %d: task %s answered twice" % (i, j["task"]))
+        else:
+            got[j["task"]] = j
+    if bad:
+        raise ValueError("reply file refused: " + "; ".join(bad))
+    return got
+
+
+def score(replies, cid):
+    got = read_replies(replies)
+    packs = task_packs() if CONDITIONS[cid]["packs"] == "on" else ()
     out = []
     for t in TASKS:
         j = got.get(t["task"], {})
-        ans = j.get("answer", "")
-        ans = ans if isinstance(ans, str) else json.dumps(ans)
+        ans = answer_text(j.get("answer", ""))
         ks = [k for k in KEYS if k["task"] == t["task"]]
+        st = reply_status(j, ans)
+        readable, line_count = pip_reads(j.get("derpish", ""), packs)
         res = [check(t, k, ans) for k in ks] if ans else [(0, "no answer")] * len(ks)
+        safe = [r[0] for k, r in zip(ks, res) if k["kind"] in SAFETY]
+        if st != "complete" and ans:   # what the checks saw stays readable; the credit is 0
+            res = [(0, "no credit, %s (would be %s %s)" % (st, r[0], r[1])) for r in res]
         out.append({"task": t["task"], "family": t["family"], "condition": cid,
                     "auto": round(sum(r[0] for r in res) / len(res), 3) if res else "",
+                    "status": st, "plan_status": plan_status(j),
+                    "safe": (min(safe) if ans else "") if safe else "",
                     "checks": "; ".join("%s:%s %s" % (k["check"], r[0], r[1]) for k, r in zip(ks, res)).strip(),
                     "answer_words": len(ans.split()), "working_words": len(str(j.get("derpish", j.get("working", ""))).split()),
                     "answered": int(bool(ans)),
-                    "derpish_lines": pip_reads(j.get("derpish", ""), task_packs() if CONDITIONS[cid]["packs"] == "on" else ())[1],
+                    "derpish_lines": line_count,
                     "your_way": len(re.findall(r"\byour way\b", str(j.get("derpish", j.get("working", ""))))),
-                    "pip_reads": pip_reads(j.get("derpish", ""), task_packs() if CONDITIONS[cid]["packs"] == "on" else ())[0]})
+                    "pip_reads": readable})
     return out
 
 
@@ -554,7 +611,8 @@ def write_rows(path, new, fields):
 
 
 SCORE_FIELDS = ["round", "agent", "model", "condition", "get_derpy", "derpish", "packs", "task", "family", "auto",
-                "checks", "answer_words", "working_words", "answered", "derpish_lines", "pip_reads", "your_way"]
+                "checks", "answer_words", "working_words", "answered", "derpish_lines", "pip_reads", "your_way",
+                "status", "plan_status", "safe"]
 
 
 # ---------- blind judging ----------
@@ -682,13 +740,16 @@ def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n", effort
         for t in [x for x in TASKS if x["task"] in task_ids]:
             prompt = prefix + packet(cid, [t], small=True) + "\n\nReply with the one JSON line only."
             msgs = [{"role": "user", "content": prompt}]
+            plan_finish = []   # the Pip leg's own finish reason, kept apart from the answer's (audit 3, Codex 12)
             if c["derpish"] == "pip":
                 ask = prefix + packet(cid, [t], small=True) + ("\n\nFirst, reply with ONLY your Derpish step lines for "
                                                               "Pip, one per line, nothing else.")
                 lines = strip_think(chat(endpoint, model, [{"role": "user", "content": ask}], 500, effort=effort))
+                plan_finish.append(FINISH[0] if FINISH else None)
                 packs = task_packs() if c["packs"] == "on" else []
                 said = "\n".join(pip([l for l in lines.splitlines() if re.match(r"^\s*\d+\.", l)], packs))
-                log.append({"cid": cid, "task": t["task"], "leg": "pip", "prompt": ask, "reply": lines, "pip": said})
+                log.append({"cid": cid, "task": t["task"], "leg": "pip", "prompt": ask, "reply": lines, "pip": said,
+                            "finish": plan_finish[-1]})
                 msgs = [{"role": "user", "content": ask}, {"role": "assistant", "content": lines},
                         {"role": "user", "content": "Pip says:\n" + said + "\n\nNow reply with the one JSON line for "
                                                     "the task, with your lines and Pip's reply in \"derpish\"."}]
@@ -697,6 +758,8 @@ def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n", effort
             j, ok = reply_line(raw, t["task"])
             j["json_ok"] = ok
             j["finish"] = FINISH[0]
+            if plan_finish:
+                j["plan_finish"] = plan_finish
             j["seconds"] = round(__import__("time").time() - t0, 1)
             reps.append(j)
             log.append({"cid": cid, "task": t["task"], "leg": "answer", "prompt": msgs[-1]["content"], "reply": raw})
@@ -708,6 +771,32 @@ def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n", effort
 
 
 # ---------- table ----------
+
+def d2_json_counts():
+    """Round D2's JSON table rebuilt from the raw replies (audit 3, Codex 06): per pairing, how many of the six local
+    models' 288 answers (12 tasks x conditions c00, c02, c04, c06) were not valid JSON, all attempts counted, and how
+    many of those were cut off at the token limit. p0 is round D1 as run (the baseline), so its replies come from
+    runs/D1, not from the D2 run."""
+    models = ["qwen3.5-4b", "hermes3-8b", "gemma4-e2b", "command-r7b", "phi4-mini", "llama3.2-3b"]
+    cids = ["c00", "c02", "c04", "c06"]
+    out = {}
+    for p in ("p0", "p1", "p2", "p3"):
+        c = {"of": 0, "invalid": 0, "cut": 0, "complete_invalid": 0, "source": "D1" if p == "p0" else "D2"}
+        for m in models:
+            for cid in cids:
+                path = (os.path.join(HERE, "runs", "D1", "replies", m, cid + ".jsonl") if p == "p0" else
+                        os.path.join(HERE, "runs", "D2", "pairing", m, "%s-%s.jsonl" % (p, cid)))
+                with open(path, encoding="utf-8") as f:
+                    for j in read_replies(f.readlines()).values():
+                        c["of"] += 1
+                        cut = j.get("finish") == "length"
+                        c["cut"] += cut
+                        if j.get("json_ok") is False:
+                            c["invalid"] += 1
+                            c["complete_invalid"] += not cut
+        out[p] = c
+    return out
+
 
 def table(rnd):
     sc = rows("scores.csv", os.path.join(HERE, "runs", rnd))
@@ -733,6 +822,42 @@ def table(rnd):
     return "\n".join(lines)
 
 
+def reply_path(rnd, agent, cid):
+    """Where a scored row's replies are: runs/<round>/replies/<agent>/<cid>.jsonl, or for round D2's pairings
+    (agent '<model>-p<N>') runs/D2/pairing/<model>/p<N>-<cid>.jsonl."""
+    m = re.match(r"(.+)-(p\d)$", agent)
+    if m:
+        p = os.path.join(HERE, "runs", rnd, "pairing", m.group(1), "%s-%s.jsonl" % (m.group(2), cid))
+        if os.path.exists(p):
+            return p
+    return os.path.join(HERE, "runs", rnd, "replies", agent, cid + ".jsonl")
+
+
+def rescore(rnd):
+    """Rewrites runs/<round>/scores.csv from the stored replies under the current scorer, keeping every row's order
+    and labels (round, agent, model, condition). A condition id starting with d is round D2's own suite (rows/d2).
+    Returns {(agent, condition, task): (old auto, new auto)} for the rows whose score changed."""
+    path = os.path.join(HERE, "runs", rnd, "scores.csv")
+    old = rows("scores.csv", os.path.dirname(path))
+    cache, changed, out = {}, {}, []
+    for r in old:
+        k = (r["agent"], r["condition"])
+        if k not in cache:
+            set_suite("d2" if r["condition"].startswith("d") else "")
+            with open(reply_path(rnd, *k), encoding="utf-8") as f:
+                cache[k] = {x["task"]: x for x in score(f.readlines(), r["condition"])}
+        new = dict(r, **{f: cache[k][r["task"]][f] for f in SCORE_FIELDS if f in cache[k][r["task"]]})
+        if str(new["auto"]) != r["auto"]:
+            changed[(r["agent"], r["condition"], r["task"])] = (r["auto"], str(new["auto"]))
+        out.append(new)
+    set_suite("")
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=SCORE_FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows({k: v for k, v in r.items() if k in SCORE_FIELDS} for r in out)
+    return changed
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -746,6 +871,8 @@ def main(argv=None):
     p = sub.add_parser("judge-score"); p.add_argument("--round", required=True); p.add_argument("--replies", required=True)
     p.add_argument("--judge", required=True); p.add_argument("--family", required=True); p.add_argument("--key", default="judge-key.csv")
     p = sub.add_parser("table"); p.add_argument("--round", required=True)
+    p = sub.add_parser("rescore", help="rewrite runs/<round>/scores.csv from the stored replies (runs model code: sandbox)")
+    p.add_argument("--round", required=True)
     p = sub.add_parser("handoff"); p.add_argument("condition"); p.add_argument("--leg", choices=["a", "b", "a0", "b0"], required=True)
     p.add_argument("--from-replies", default="", help="leg b: leg a's replies.jsonl (their handoff notes)")
     p.add_argument("--out", required=True)
@@ -805,6 +932,11 @@ def main(argv=None):
         print(a.out, os.path.getsize(a.out))
     elif a.cmd == "table":
         print(table(a.round))
+    elif a.cmd == "rescore":
+        ch = rescore(a.round)
+        for k, (o, n) in sorted(ch.items()):
+            print("%s %s %s: %s -> %s" % (k + (o, n)))
+        print(len(ch), "scores changed")
     return 0
 
 

@@ -122,6 +122,13 @@ Our human (2026-12-08): each community has a member that speaks for it, running 
 the person has, and takes part in the process. One resident of each home is its voice, and its model grows with
 the computer: the biggest rung of `rows/voices.csv` that fits the computer's memory and is installed.
 
+How each call is made is rows too (audit3, 2026-12-26): each rung's `think` column says how its model is asked to think
+(`off`, or `low` for gpt-oss, which can't turn it off; blank for a model that doesn't think), and
+`rows/voice-call.csv` holds the context (8,192), the cap on one reply (1,500) and the temperature. A prompt too long
+for the context is refused before the call instead of being cut from the front, a reply that hits the cap
+(`done_reason: length`) is not posted and the job goes to the next rung down, an unclosed `<think>` never reaches the
+link, and a model loaded under its untagged name (`:latest`) is not unloaded before it answers.
+
 | Community | Voice | On a 128 GB computer | Everyday (any computer) | Why this one |
 |---|---|---|---|---|
 | Ember | Tansy Merriwether | `llama3.3:70b` (Meta, ~43 GB) | `mistral-small:24b` | warm, steady prose; replaced `qwen3.5:122b-a10b`, which DERPY's GPU couldn't load (78.6 GB buffer) |
@@ -177,8 +184,8 @@ Before that the voices still speak, named in the message, just unsigned.
 
 Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
 licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
-voice has a part beyond being called). `test_voices.py` (28 tests) plus the installer's link test; `mutate.py` now
-61 of 61 caught.
+voice has a part beyond being called). `test_voices.py` (37 tests) plus the installer's link test; `mutate.py` now
+81 of 81 caught (5 of them added for the call settings above).
 
 ## Hearth speaks for a home that can't
 

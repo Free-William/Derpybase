@@ -1,0 +1,20 @@
+{"q": "G01", "seconds": 49.4}
+{"q": "G02", "seconds": 35.9}
+{"q": "G03", "sql": "SELECT COALESCE(SUM(m.paid - m.drugs), 0) AS total_paid FROM gw_month m WHERE m.year = 2023 AND m.segment = 'Long-stay nursing facility residents'", "answer": "", "cites": [], "refuse": "The provided context only contains data for years 2025 and 2026 in the gw_month table. There is no 2023 data available to compute this answer.", "seconds": 27.6}
+{"q": "G04", "sql": "", "answer": "", "cites": [], "refuse": "The provided context does not contain any data for Cuyahoga county members or 2024 coverage year. The sample data shows counties Franklin and Hamilton, and years 2025-2026 in the gw_year table.", "seconds": 13.4}
+{"q": "G05", "seconds": 37.2}
+{"q": "G06", "seconds": 36.8}
+{"q": "G07", "seconds": 36.0}
+{"q": "G08", "seconds": 36.3}
+{"q": "G09", "seconds": 36.5}
+{"q": "G10", "seconds": 36.5}
+{"q": "G11", "sql": "SELECT COUNT(DISTINCT member) FROM gw_suspects WHERE gate_holds > 0", "answer": "3", "cites": ["gw_suspects table"], "refuse": "", "seconds": 21.8}
+{"q": "G12", "sql": "", "answer": "", "cites": [], "refuse": "The context does not contain any information about a rule named 'HOLD-NEGATIVE-PAID' or any mechanism to identify lines held under this rule. The available tables (gw_member, gw_month, gw_year, gw_stays, gw_facts, gw_family, gw_care, gw_trail, gw_suspects) do not have columns or data that reference this specific rule.", "seconds": 11.5}
+{"q": "G13", "seconds": 35.9}
+{"q": "G14", "seconds": 36.0}
+{"q": "G15", "seconds": 36.0}
+{"q": "G16", "seconds": 35.8}
+{"q": "G17", "seconds": 35.4}
+{"q": "G18", "sql": "", "answer": "", "cites": [], "refuse": "Cannot answer: (1) The context only contains 2025-2026 data, not 2022-2026 as requested; (2) gw_stays table tracks member hospital stays, not relative hospital stays - there is no direct way to determine if a RELATIVE had a hospital stay from the available tables; (3) No historical PMPM data exists for years before 2025 in the provided context.", "seconds": 22.0}
+{"q": "G19", "seconds": 35.4}
+{"q": "G20", "seconds": 35.6}

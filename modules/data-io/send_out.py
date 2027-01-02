@@ -134,12 +134,20 @@ def wide_tables(conn, as_of=None, kinds=None):
     holds = _open_holds(conn, as_of)
     by_kind = defaultdict(lambda: defaultdict(dict))
     attrs = defaultdict(list)
+    # The kernel keys a waiting proposal by start date. An amended end date is still a proposal.
+    def period(row):
+        return row["entity"], row["attr"], row["valid_from"] or ""
+
+    proposals = {period(r) for r in rows if r["approval"] == "proposed"}
+    waiting = {period(r) for r in rows if r["approval"] == "approved" and period(r) in proposals}
     mixed = defaultdict(set)    # (kind, ident) -> attrs holding both a dated and an undated value
     for r in rows:
         if ":" not in r["entity"]:
             continue
         kind, ident = r["entity"].split(":", 1)
         cell = by_kind[kind][ident]
+        if r["approval"] == "proposed" and period(r) in waiting:
+            continue
         prev = cell.get(r["attr"])
         if prev is not None:
             was_dated, is_dated = bool(prev["valid_from"] or prev["valid_to"]), bool(r["valid_from"] or r["valid_to"])
@@ -210,6 +218,8 @@ def wide_tables(conn, as_of=None, kinds=None):
                 rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) if r else None
                 if r and r["approval"] != "approved":
                     flags.append("%s:%s" % (col_of[a], r["approval"]))
+                elif r and period(r) in waiting:
+                    flags.append("%s:proposal waiting" % col_of[a])
             for a in attrs[kind]:
                 if a in mixed.get((kind, ident), ()):
                     flags.append("%s:dated and undated values (this is the dated one; derpy_tall has both)" % col_of[a])
@@ -409,6 +419,19 @@ def _text(v):
 CSVW_TYPE = ioc.type_map("interchange.to.csvw")
 
 
+with open(os.path.join(HERE, "csv_formula_guard.csv"), newline="", encoding="utf-8") as _f:
+    FORMULA_STARTS = tuple({r"\t": "\t", r"\r": "\r", r"\n": "\n"}.get(r["start"], r["start"])
+                           for r in csv.DictReader(_f))
+
+
+def _guard_csv(text):
+    """Quote literal prefixes too, so the CSVW reader can undo exactly one layer."""
+    if text.startswith(FORMULA_STARTS) or text.lstrip().startswith(FORMULA_STARTS):
+        if not re.fullmatch(r"[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?", text):
+            return "'" + text
+    return text
+
+
 def _csv_cell(s):
     """RFC-4180 cell quoting covering both LF and lone CR (stdlib csv.writer with lineterminator='\\n' leaves lone CR unquoted)."""
     if any(ch in s for ch in (",", '"', "\n", "\r")):
@@ -443,6 +466,8 @@ def _csvw_sidecar(t, p):
                                          **({"derpybase:entityId": True} if t.entity_id == c else {})}
                                         for c, it in t.columns],
                             **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
+    if p.lower().endswith(".csv"):
+        meta["derpybase:formulaGuard"] = "apostrophe-v1"
     ioc.write_json(p + "-metadata.json", meta)
 
 
@@ -458,9 +483,9 @@ def write_csv(tables, out, keep_empty_text=False):
                         "(use jsonl:, parquet:, or sqlite:/// when empty text must stay distinct from missing)" % (t.name, c))
         p = os.path.join(out, t.name + ".csv")
         with open(p, "w", newline="", encoding="utf-8") as f:
-            _write_csv_row(f, t.names)
+            _write_csv_row(f, [_guard_csv(c) for c in t.names])
             for r in t.rows:
-                _write_csv_row(f, [_text(r.get(c)) for c in t.names])
+                _write_csv_row(f, [_guard_csv(_text(r.get(c))) for c in t.names])
         _csvw_sidecar(t, p)
         files += [p, p + "-metadata.json"]
     return files

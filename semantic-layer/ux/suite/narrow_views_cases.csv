@@ -1,0 +1,9 @@
+case_id,finding_id,lane,dataset_or_fixture,setup,assertion_fail_on_master,expected_after_fix
+T-S1a,C82-S1,Lane S,ou-students,Select AAA+GGG -> saveFromSelection -> openPick(P4 strip),enc.x==='module' (dim) enc.y==='studied_credits' (measure) and #view .mk === 0,enc.x==='studied_credits' enc.y==='module' and #view .mk > 0 (248)
+T-S1b,C82-S1,Lane S,gw-member,Select risk_tier='4 top 5%' -> saveFromMark -> openPick(P4 strip),enc.x==='member' (dim) and #view shows 'No values for Member' (0 marks),enc.x==='risk_score' enc.y is low-cardinality dim and #view .mk > 0
+T-S2a,C82-S2,Lane S,gw-member,Select risk_tier='1 lower half' (72 rows; 8 non-empty death_year) -> saveFromMark,P1 time_span fires with span=5 including '' x-tick on only 8 deaths,blank '' excluded from times and death_year skipped (< min_keys=11 filled)
+T-S2b,C82-S2,Lane S,gw-member,Select risk_tier='4 top 5%' -> saveFromMark -> openPick(P2 area),P2 enc.color==='member' (400-cardinality ID) and enc.y==='conditions' (mean),color respects colour_auto_max<=12 (or omits/falls back) and y uses count/sum measure
+T-S8b,C82-S8,Lane S,synthetic_c82_probe,geo4 P6 dotmap falls back to bar,"bar enc={x:'geo4',size:'rows',y:'sparse_meas'} stealing sparse_meas for y",fallback clears unused size slot so bar uses y='rows'
+T-fit-bar,C82-S1,Lane S,ou-students and gw-member,Render bar with swapped measure and dimension and colour off,No valid bar shelves,Draw bar marks with valid shelf kinds and colour still off
+T-fit-required,C82-S1,Lane S,ou-students and gw-member,Pass dash for required x and valid y,Whole fit rejected,Refill x and preserve y unless strict matching is requested
+T-line-period,C82-S2,Lane S,gb-attendance,Draw default line in plain desk at 620 by 340,Blank month consumes a series and desk mark reaches only 2.75 to 1,Every plotted point has a month and worst mark reaches at least 3 to 1

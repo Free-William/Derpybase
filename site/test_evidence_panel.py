@@ -88,5 +88,31 @@ class Panel(unittest.TestCase):
         self.hidden("Evidence unavailable")
 
 
+    def test_any_python_name_verifies(self):
+        """audit3 AG-P0-12c: a box that ran the suites as python3.12 or python.exe, checked by a build whose Python
+        is plain python3, must still verify; a different program in that place must not."""
+        import sys
+        suites = [("tests", str(Path(evidence.ROOT) / "kernel"), [sys.executable, "-m", "unittest", "t"])]
+        log = self.root / "site/evidence/kernel-t.log"
+        for name, ok in (("/usr/bin/python3.12", True), ("C:/Python312/python.exe", True), ("/usr/bin/python3", True),
+                         ("/usr/bin/node", False)):
+            log.write_text("$ (cd kernel && %s -m unittest t)\n# exit 0\nRan 3 tests in 0.1s\n\nOK\n" % name)
+            ev = dict(self.ev, figures=evidence.figures(dict(checks=[0, 0], mutations=[0, 0], tests=[3, 3])),
+                      runs=[dict(kind="tests", cwd="kernel", cmd="%s -m unittest t" % name.split("/")[-1], exit=0,
+                                 passed=3, of=3, log="site/evidence/kernel-t.log")])
+            with patch.object(evidence, "SUITES", suites):
+                self.assertEqual(site.verified_figures(ev), ok, name)
+
+    def test_stale_is_announced_in_the_build_log(self):
+        """audit3 AG-P0-12c: --allow-stale keeps a deploy green, so the build log must say the page is stale."""
+        import contextlib
+        import io
+        self.commit("second")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            site.evidence_panel(True)
+        self.assertIn("::warning title=Site evidence::Evidence stale", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,5 @@
+policy,switch_price,histories,wins,ties,losses,switches,comparator,scope
+today,0,18225,197,17939,89,1631,best fixed in hindsight,two days
+hindsight,0,18225,197,18028,0,,best fixed in hindsight,two days
+hindsight,1,18225,2,18223,0,,best fixed in hindsight,two days
+hindsight,2,18225,0,18225,0,,best fixed in hindsight,two days

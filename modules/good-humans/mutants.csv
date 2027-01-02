@@ -1,0 +1,28 @@
+file,old,new,why
+goodhumans.py,if have != want:,if False:,columns unchecked
+goodhumans.py,if None in r or None in r.values():,if False:,extra fields pass
+goodhumans.py,"if r.get(""id"") in seen:",if False:,duplicates pass
+goodhumans.py,"if r[""kind""] not in KINDS:",if False:,unknown kind passes
+goodhumans.py,"if not re.fullmatch(r""\\d{4}-\\d{2}-\\d{2}"", r[""checked""] or """"):",if False:,undated source passes
+goodhumans.py,"if not (r[""limit""] or """").strip():\n            bad.append(""source","if False:\n            bad.append(""source",limitless source passes
+goodhumans.py,"if not (r[""url""] or """").startswith(""https://""):",if False:,http passes
+goodhumans.py,"elif STRENGTH.get(s[""kind""], 0) < STRENGTH[r[""verification""]]:",elif False:,overclaimed anchor passes
+goodhumans.py,"if r[""verification""] not in STRENGTH:",if False:,reference anchor passes
+goodhumans.py,> MAX_PHRASE_WORDS:,> 999:,long quotes pass
+goodhumans.py,> MAX_PHRASE_WORDS:,>= MAX_PHRASE_WORDS:,phrase limit off by one
+goodhumans.py,"if not (r[""paraphrase""] or """").strip():",if False:,no paraphrase passes
+goodhumans.py,"if r[""person""] not in people:",if False:,unknown person passes
+goodhumans.py,"if not ids(r[""anchors""]):",if False:,unsourced lens passes
+goodhumans.py,if a not in anchors:,if False:,unknown anchor passes
+goodhumans.py,"re.compile(r[""pattern""])",pass,bad regex passes
+goodhumans.py,"if r[""status""] not in STATUSES:",if False:,any status passes
+goodhumans.py,"if not (r[""adult_exception""] or """").strip():",if False:,no exception passes
+goodhumans.py,"if r[""exception""] not in kids:",if False:,case unknown exception passes
+goodhumans.py,"m = re.search(g[""pattern""], text)",m = None,guards ignored
+goodhumans.py,if not EXEMPLAR.search(sentence):,if True:,quotes unchecked
+goodhumans.py,"[\\""“]([^\\""”]+)[\\""”]","\\""([^\\""]+)\\""",curly quotes skipped
+goodhumans.py,"if ""[%s]"" % x not in text:",if False:,tags unchecked
+goodhumans.py,"ids(c[""must_cover""]) + [c[""exception""]]","ids(c[""must_cover""])",kindergarten tag skipped
+goodhumans.py,"sorted(d[""lens""], key=lambda r: int(r[""order""]))","reversed(d[""lens""])",card unordered
+goodhumans.py,"restates = [r for r in lens if ids(r[""kindergarten""])]",restates = list(lens),overlap counts all
+goodhumans.py,"""kids_only"": [k for k, v in covered_by.items() if not v],","""kids_only"": [],",overlap misses gaps

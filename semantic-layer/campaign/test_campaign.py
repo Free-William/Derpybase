@@ -190,5 +190,44 @@ class KernelGate(unittest.TestCase):
         self.assertEqual(kb.current(conn, "char:tamsin", "level"), ("3", "approved"))
 
 
+LENS_JS = r"""
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + process.argv[1]);
+  const got = {};
+  for (const v of ['tamsin', 'gm']) {
+    got[v] = await p.evaluate(v => { window.__studio.state.viewer = v; renderCampaign();
+      return [...document.querySelectorAll('#v-campaign .claim')].filter(e => e.textContent.includes('\u{1F392}')).map(e => e.textContent); }, v);
+  }
+  console.log(JSON.stringify({got, errs})); await b.close();
+})();"""
+
+
+class PageLens(unittest.TestCase):
+    """audit3 AG-P1-07b: Tamsin's lens shows her own loot only; the GM sees every item. Known-bad: the old
+    `|| true` in the loot filter showed Mira's and Ada's items to Tamsin. Runs the built page (studio-campaign.html)."""
+
+    def test_tamsins_lens_hides_others_loot(self):
+        import shutil
+        import subprocess
+        import tempfile
+        if not shutil.which("node"):
+            self.skipTest("needs node and Playwright")
+        r = subprocess.run(["node", "-e", LENS_JS, os.path.join(HERE, "studio-campaign.html")], capture_output=True,
+                           text=True, cwd=tempfile.gettempdir(), timeout=120)
+        if "Cannot find module 'playwright'" in r.stderr:
+            self.skipTest("needs Playwright (npm install playwright)")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual(out["errs"], [])
+        held = {l[3] for l in c.LOOT}
+        self.assertEqual(len(out["got"]["gm"]), len(c.LOOT))
+        self.assertEqual(len(out["got"]["tamsin"]), sum(1 for l in c.LOOT if l[3] == "tamsin"))
+        for other in held - {"tamsin"}:
+            self.assertFalse(any("\u00b7 %s \u00b7" % other in t for t in out["got"]["tamsin"]), other)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

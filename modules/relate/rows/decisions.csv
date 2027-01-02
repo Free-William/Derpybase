@@ -1,0 +1,13 @@
+relation,rule_actions,case_actions,rests_on_link,rule_ask,case_ask,why
+same_as,link,not found,,"{feed}.{column} is {other_feed}.{other_column} (normalizer {normalizer}, {support} of values shared)",{cases} values of {feed}.{column} are not in {other_feed}.{other_column},The values not found exist only because the link says where they should be: without the link they mean nothing
+crosswalk,map|map row|transform,hold,feeds,"{feed}.{column} maps to {other_feed}.{other_column} ({rules} rows, {value})",{cases} records where {feed}.{column} and {other_feed}.{other_column} disagree,A held record is held because it breaks this map; rejecting the map releases every one of them
+fill,,fill,feeds,,Fill {cases} blanks in {feed}.{column} from {other_feed}.{other_column},"Every fill uses the same pair of columns and the same link; a person judges the pair once, not each blank"
+joined,,hold,feeds,,Hold {cases} records whose {feed}.{column} rarely comes with {other_feed}.{other_column},The holds share one code-and-property pair; if that pair is fine for one record it is fine for all
+depends,rule,hold|succession,,"In {feed}, {column} decides {other_column} ({support} of groups)",{cases} groups in {feed} where {column} gives more than one {other_column},Conflicts and successions are only conflicts and successions under the rule
+unique,rule,resend|version,,{feed}.{column} names one record ({support} of records),{cases} repeated values of {feed}.{column},A repeat is only a resend or a version if the column names one record
+order,check,hold,,"In {feed}, {value} ({support} of records)",{cases} records in {feed} where {column} and {other_column} are out of order,The check and its exceptions are one fact: approve the check and the exceptions are the gate's holds
+alias,,alias,,,Read {cases} rare spellings in {feed}.{column} as their common value (normalizer {normalizer}),Every alias in a column comes from the same normalizer; trusting it once trusts it for the column
+drift,,hold|column added,,,{cases} drops of {feed}.{column} break from its history,The drops of one column are judged against one history
+echo,,hold|extra values,,,Hold {cases} header rows or rows with values past the header inside {feed},A header row inside a file is the same mistake wherever it appears
+twin,,same entity,,,{cases} pairs of {feed}.{column} keys are one entity each,Every pair was matched on the same identifying columns
+inherit,meaning|see also,,,{feed}.{column} takes the meaning of {other_feed}.{other_column}: {value},,"One meaning per column, from one link"

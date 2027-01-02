@@ -1,0 +1,5 @@
+id,task,tables,sections,protect,budget_bytes,about
+finance,"Money and use: paid, per member month, admissions, stays",gw-member|gw-month|gw-year|gw-stays,S1|S2|S3|S4|S5|S7|S9,S7,12000,Plan finance questions: the star and its two other grains
+cohorts,"Who: members picked by conditions, risk factors or relatives, and what they cost",gw-member|gw-month|gw-year|gw-facts|gw-family|gw-care,S1|S2|S3|S4|S5|S6|S9,S6,12000,Cohort questions through key flags on the member key
+lineage,"Where values came from, what changed and what was held",gw-member|gw-trail|gw-suspects,S1|S2|S3|S4|S5|S7|S8|S9,S7|S8,12000,"Receipts, holds and changes after the fact"
+full,Everything (no task scoping),gw-member|gw-month|gw-year|gw-stays|gw-facts|gw-family|gw-care|gw-trail|gw-suspects,S1|S2|S3|S4|S5|S6|S7|S8|S9,,40000,The whole layer: the arm that tests whether scoping matters

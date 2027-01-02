@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-324 sightings from 9 sources, filed under 52 kinds in 9 booths; 437 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 168, openai 112, google 54, human 24, tool 4.
+324 sightings from 9 sources, filed under 52 kinds in 9 booths; 454 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 168, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -247,6 +247,14 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks fifo-days/rows
 - forks fifo-days/newest
 - forks b35-desk-entry/direct
+- forks relate-alias-norms/all
+- forks relate-joined-target/best-overlap
+- forks relate-order-equal/direction
+- forks relate-inherit-reach/any
+- forks relate-decision-grain/pair-drop
+- forks relate-decision-grain/relation-feed
+- forks relate-decision-grain/relation-action
+- forks relate-engine-scale/python-memory
 - forks c91-retry-days/start
 - forks savant-context/phrase-weight
 - forks savant-context/meaning-word-vectors

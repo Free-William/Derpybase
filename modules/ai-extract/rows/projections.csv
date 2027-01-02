@@ -1,0 +1,28 @@
+target,element,from_kind,from_attr,status,note
+ai,S2 table line,table,view|grain|key|about,built,
+ai,S3 field line,field,kind|unit|agg|about|source_field,built,
+ai,S4 rule line,rule,rule|why|about,built,
+ai,S5 join line,relation,left|right|keys|cardinality|about,built,
+ai,S6 key flag line,flag,label|from|key|where|about,built,
+ai,S7 hold line,hold,n|what,built,
+ai,S8 receipts,receipt,line,built,
+ai,S9 values,value,values,built,
+ai,answer gate pattern,rule,check|must_not|unless,built,
+tableau,column caption,field,label,mapped,Tableau .tds <column caption>
+tableau,column role (dimension/measure),field,kind,mapped,measure -> role=measure; dim/time/label -> dimension
+tableau,default aggregation,field,agg,mapped,sum -> Sum; mean -> Avg
+tableau,description (column comment),field,about|source_field|unit,mapped,Tableau holds one description: about + unit + where it came from
+tableau,relationship,relation,left|right|keys|cardinality,mapped,Tableau relationships take cardinality per side
+tableau,hierarchy (drill path),hierarchy,levels,mapped,
+tableau,set,flag,label|from|key|where,mapped,A key flag is a set on member (conditional set or a computed IN list)
+tableau,rule,rule,rule|why,gap,Tableau has no place for a rule beside a field except its description; the AI extract and the pack keep it
+tableau,hold,hold,n|what,gap,Held lines never reach the extract; only the pack and AI extract say they exist
+power-bi,column (TOM Column),field,label|kind,mapped,
+power-bi,summarizeBy,field,agg,mapped,sum -> sum; mean -> average; dim -> none
+power-bi,description,field,about|source_field|unit,mapped,TOM Column.Description
+power-bi,formatString,field,unit,mapped,USD -> currency
+power-bi,relationship (TOM Relationship),relation,left|right|keys|cardinality,mapped,many to one -> ManyToOne
+power-bi,hierarchy (TOM Hierarchy),hierarchy,levels,mapped,
+power-bi,key flag,flag,label|from|key|where,mapped,A calculated boolean column on member or a calculation group item
+power-bi,rule,rule,rule|why,partial,TOM annotations can carry rule rows (name/value) but nothing enforces them
+power-bi,hold,hold,n|what,gap,Same as Tableau: holds live in the pack

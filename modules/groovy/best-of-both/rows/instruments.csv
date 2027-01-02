@@ -1,0 +1,9 @@
+instrument,name,engine,category,poly,about
+inst_kick,808 Punch Kick,drum_kick,drum,2,Pitch-swept sine with transient click and warm saturation
+inst_snare,Studio Snare,drum_snare,drum,3,Tuned body tone layered with band-passed snare wire noise
+inst_clap,Triple Clap,drum_clap,drum,3,Three micro-staggered filtered noise bursts with room tail
+inst_hat,Crisp Hat,drum_hat,drum,4,High-passed metallic noise; MIDI 46 opens decay for open hat
+inst_perc,Polyrhythm Shaker,drum_shaker,drum,4,Soft-attack band-passed shaker grain for groove momentum
+inst_bass,Analog Sub Bass,synth_sub,bass,2,Saw+Sub oscillator through resonant envelope-modulated low-pass
+inst_chords,Rhodes Electric Pad,synth_poly,chords,8,Warm additive partials + detuned triangle chorus keys
+inst_lead,Glass Bell Lead,synth_poly,lead,6,Bright harmonic bell partials with silky filter envelope and LFO vibrato

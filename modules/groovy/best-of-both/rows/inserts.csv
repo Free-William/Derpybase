@@ -1,0 +1,8 @@
+insert_id,strip,slot,unit,bypass,params_json
+ins01,bass,1,drive,0,"{""amount"": 0.28, ""tone"": 2800}"
+ins02,chords,1,chorus,0,"{""rate"": 0.65, ""depth"": 0.35, ""mix"": 0.32}"
+ins03,bus_drums,1,compressor,0,"{""threshold"": -16, ""ratio"": 3.5, ""attack"": 0.008, ""release"": 0.14}"
+ins04,bus_music,1,filter,0,"{""type"": ""lowpass"", ""cutoff"": 14000, ""res"": 0.8}"
+ins05,fx_delay,1,delay,0,"{""steps"": 3, ""feedback"": 0.42, ""tone"": 2600, ""mix"": 1.0}"
+ins06,fx_reverb,1,reverb,0,"{""seconds"": 2.1, ""damp"": 0.45, ""mix"": 1.0}"
+ins07,master,1,limiter,0,"{""threshold"": -1.5, ""release"": 0.08}"

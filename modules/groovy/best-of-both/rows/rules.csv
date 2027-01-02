@@ -1,0 +1,28 @@
+rule_id,table,column,check,arg,severity,message
+R01,song,param,unique,,error,Duplicate global song parameter
+R02,tracks,track,unique,,error,Duplicate track ID
+R03,tracks,instrument,fk,instruments.instrument,error,Track references unknown instrument
+R04,tracks,strip,fk,strips.strip,error,Track references unknown mixer strip
+R05,patterns,pattern,unique,,error,Duplicate pattern ID
+R06,patterns,steps,range,4..64,error,Pattern step count must be between 4 and 64
+R07,clips,track,fk,tracks.track,error,Clip references unknown track
+R08,clips,pattern,fk,patterns.pattern,error,Clip references unknown pattern
+R09,clips,start_bar,range,1..256,error,Clip start_bar must be 1..256
+R10,clips,bars,range,1..64,error,Clip bar length must be 1..64
+R11,notes,pattern,fk,patterns.pattern,error,Note references unknown pattern
+R12,notes,track,fk,tracks.track,error,Note references unknown track
+R13,notes,midi,range,0..127,error,MIDI pitch must be 0..127
+R14,notes,velocity,range,0..1,error,Note velocity must be 0..1
+R15,notes,chance,range,0..1,error,Note chance must be 0..1
+R16,notes,ratchet,range,1..8,error,Note ratchet count must be 1..8
+R17,strips,strip,unique,,error,Duplicate mixer strip ID
+R18,strips,level,range,0..1.5,error,Strip level must be 0..1.5
+R19,strips,pan,range,-1..1,error,Strip pan must be -1..1
+R20,routes,from_strip,fk,strips.strip,error,Route source strip does not exist
+R21,routes,to_strip,fk,strips.strip,error,Route destination strip does not exist
+R22,routes,amount,range,0..1.5,error,Route gain amount must be 0..1.5
+R23,routes,to_strip,acyclic,from_strip,error,Mixer routing graph must be acyclic (no feedback loops)
+R24,inserts,strip,fk,strips.strip,error,Insert FX references unknown strip
+R25,inserts,unit,fk,units.unit,error,Insert FX references unknown unit
+R26,controls,control_id,unique,,error,Duplicate control ID
+R27,views,view,unique,,error,Duplicate view ID

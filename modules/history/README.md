@@ -48,26 +48,37 @@ that makes a change reversible (one revertable merge per pull request, unmerged 
 options, append-only logs guarded by CI, store rows that supersede instead of overwrite, the kernel's kill-tested
 durability, CI gates) and the build counts each from the rows it names. The friction counts (fork verdicts, written
 reviews and how many pull requests changed after one, challenge pull requests, pull requests closed unmerged) come
-from `prs.csv` and the forks log. On 2026-12-12: 181 merged pull requests and no revert pull requests; 78 reviews on 30
-pull requests, 24 of which changed after review.
+from `prs.csv` and the forks log. As of 2027-01-01: 924 merged pull requests and no revert pull requests; 1,266 reviews
+on 520 pull requests, 253 of which changed after review.
 
 ## Idea to action, with rigor beside the speed
 
 Each ask is traced from the moment it arrived to its first pull request and every merge, with how much was explored
 (pull requests, decision forks from `modules/forks`) and the rigor its pull requests cite. A speed figure never
-appears without that rigor column (check H3), so it never reads as fast slop. On 2026-12-12: 91 of 101 asks reached
-a pull request, median 24 minutes after the ask; 71 merged, median 10.1 hours; 70 asks' pull requests cite tests or
-checks. Rigor that was actually run comes first: GitHub CI check runs on each pull request's final commit (922
-checks across 64 asks, read live from GitHub). What slowed things down sits beside the speed too: 14 merged asks had a
-pull request wait more than a day, 43 of 189 pull requests never merged, and 18 of 67 fork options were saved rather
-than taken.
+appears without that rigor column (check H3), so it never reads as fast slop. As of 2027-01-01: 190 of 208 asks
+reached a pull request, median 18 minutes after the ask; 145 merged, median 6.1 hours; 160 asks' pull requests cite
+tests or checks. Rigor that was actually run comes first: GitHub CI check runs on each pull request's final commit
+(1,655 checks across 81 asks, read live from GitHub). What slowed things down sits beside the speed too: 28 merged asks
+had a pull request wait more than a day, 80 of 380 pull requests never merged, and 78 of 252 fork options were saved
+rather than taken.
 
-## History that writes itself
+## Keeping it current
 
 `views/origins.csv` is rebuilt from rows the team keeps anyway: asks, pull requests and merges, process-log changes,
 decision forks and terrain trees. Each pull request body already names its project thread, which ties it to the ask.
-Nobody writes a retrospective by hand again; refresh with `history.py fetch` (and `asks` for new threads), then
-`build`.
+The process-log and fork rows arrive on their own; asks and pull requests need a refresh, and for three weeks nobody
+ran one, so this module stopped at 12 December while the work went on. Now:
+
+- `history.py asks <csv>` adds new threads, `history.py fetch` refreshes pull requests (incremental: merged and closed
+  ones keep their rows, so only open and new ones are read), then `history.py build`.
+- `history.py fresh` prints the as-of time and fails when the asks and pull requests are more than 8 days older than
+  process-log or fork rows written since. It runs weekly in `.github/workflows/history-fresh.yml`, and a weekly
+  refresh opens a pull request with new rows.
+- Every view says what it is current to ("Asks and pull requests as of ...").
+
+Pull request numbering restarted on 28 December 2026 after a history cleanup. `rows/prs.csv` has a `series` column:
+`1` for pull requests before then, `2` after. Views write `old-N` for the first and `N` for the second, so old and new
+numbers never collide. The idea register (356 records) still covers 18 October to 12 December.
 
 ## What, not who
 

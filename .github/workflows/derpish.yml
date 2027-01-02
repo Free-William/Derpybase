@@ -4,7 +4,7 @@ name: derpish
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "semantic-layer/ux/pagekit/**", "modules/cloud-trials/conditions/**", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
+    paths: ["modules/derpish/**", "modules/terrain/derpish-gaps/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "semantic-layer/ux/pagekit/**", "modules/cloud-trials/conditions/**", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
   push:
     branches: [master]
     paths: ["modules/derpish/**"]
@@ -39,11 +39,24 @@ jobs:
           modules/derpish/findings/kernel/test_fact_guarantees.py
           modules/derpish/findings/lineage/test_lineage.py
           modules/derpish/findings/teach-qwen/test_qa1.py
+          modules/derpish/test_c59_high_faces_people.py
           TESTS
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build
           git diff --exit-code modules/derpish/views
+
+  registers-and-gaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -W error modules/derpish/test_registers_roundtrip.py
+      - run: python -W error modules/terrain/derpish-gaps/test_gaps.py
+      - run: python tools/mutate/run.py modules/terrain/derpish-gaps
 
   b35-c55:
     runs-on: ubuntu-latest

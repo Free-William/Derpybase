@@ -112,3 +112,11 @@ VISIT_2023,GWEM213,local stand-in,,,"office or telehealth visit (the code list a
 VISIT_2023,GWEM349,local stand-in,,,"home visit (the code list as it stood in 2023, kept to show what a frozen list misses)"
 FLU_CVX,150,CVX,,,Gearwell quadrivalent influenza vaccine
 FLU_CVX,171,CVX,,,Gearwell trivalent influenza vaccine
+FLU_LABEL,flu,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,flu shot,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,influenza,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,influenza vaccine,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,influenza quadrivalent,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,influenza trivalent,text,,,Positive registry label after case folding and trimming
+FLU_LABEL,"influenza, injectable, quadrivalent",text,,,Positive registry label after case folding and trimming
+FLU_LABEL,"influenza, injectable, trivalent",text,,,Positive registry label after case folding and trimming

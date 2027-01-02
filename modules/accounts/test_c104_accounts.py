@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """C104 fail-first adversarial security tests for modules/accounts/accounts.py (C104-F01, F03..F08, F12)."""
+import os
 import sys
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.path.abspath(__file__)).parent
 ROOT = HERE.parents[1]
 for p in (HERE, ROOT / "kernel", ROOT / "modules" / "rights"):
     if str(p) not in sys.path:

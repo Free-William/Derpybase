@@ -7,15 +7,15 @@ import unittest
 import warnings
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.path.abspath(__file__)).parent
 ROOT = HERE.parents[1]
 for p in (HERE, ROOT / "kernel", ROOT / "modules" / "accounts"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+import rights as rt  # first: accounts.py puts its own rights folder on the path
 import accounts as ac
 import derpybase_mini as k
-import rights as rt
 
 NOW = "2026-12-12T06:00Z"
 TODAY = "2026-12-12"

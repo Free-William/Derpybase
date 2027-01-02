@@ -1,0 +1,9 @@
+family: antigravity
+round: 1
+author: antigravity-beast
+sealed_utc: 2027-01-02T06:14:53Z
+blind_hygiene: zero reads of claude or codex entry-team-mission folders
+main_file: index.html
+22825fddb166376bb491dc5e4de743af450ae5ff12699cc02b8bee5b817f4c61  index.html  (168424 bytes)
+0787d4a3a77b9bff3f9ca966a419e67e93245c6f7104fa8d09addd79ebac0898  decision-tree.csv  (9922 bytes)
+d51c88242b929d32477e2f8c0606f3437985fefbda87d122acc91c0491115f01  README.md  (7695 bytes)
